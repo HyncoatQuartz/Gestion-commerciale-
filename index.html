@@ -5,22 +5,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#1e3a8a">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Inventaire Pro">
-    <title>Inventaire Pro | إدارة المخزون والمبيعات السحابية</title>
+    <title>Inventaire Pro | إدارة المخزون والمبيعات</title>
 
-    <!-- خطوط عربية عصرية -->
+    <!-- خطوط عربية واضحة -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-    
-    <!-- Tailwind CSS -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS & Lucide Icons -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- أيقونات Lucide -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
-    <!-- إعدادات Tailwind -->
     <script>
         tailwind.config = {
             theme: {
@@ -44,10 +39,6 @@
         }
     </script>
 
-    <!-- أيقونة التطبيق المدمجة و Manifest للتثبيت (PWA) -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%231d4ed8'/%3E%3Cpath d='M30 38L50 26L70 38V62L50 74L30 62V38Z' fill='none' stroke='white' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M30 38L50 50L70 38M50 50V74' fill='none' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%231d4ed8'/%3E%3Cpath d='M30 38L50 26L70 38V62L50 74L30 62V38Z' fill='none' stroke='white' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M30 38L50 50L70 38M50 50V74' fill='none' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
-
     <style>
         body {
             font-family: 'Tajawal', sans-serif;
@@ -59,20 +50,6 @@
             font-family: 'Inter', 'Tajawal', sans-serif;
             direction: ltr;
             display: inline-block;
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        @keyframes pulse-dot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.5; transform: scale(1.25); }
-        }
-        .sync-dot {
-            animation: pulse-dot 2s infinite ease-in-out;
         }
         @media print {
             body * {
@@ -87,8 +64,7 @@
                 top: 0;
                 width: 100%;
                 background: white !important;
-                padding: 24px !important;
-                box-shadow: none !important;
+                padding: 20px !important;
             }
             .no-print {
                 display: none !important;
@@ -96,9 +72,9 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col pb-20 md:pb-0">
+<body class="min-h-screen flex flex-col pb-24 md:pb-6">
 
-    <!-- حاوية الإشعارات العائمة (Toast) -->
+    <!-- إشعارات عائمة (Toast) -->
     <div id="toast-container" class="fixed top-4 left-4 right-4 sm:right-auto sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- الشريط العلوي (Header) -->
@@ -111,32 +87,22 @@
                         <i data-lucide="layers" class="w-6 h-6"></i>
                     </div>
                     <div>
-                        <div class="flex items-center gap-2">
-                            <h1 class="text-base sm:text-xl font-black text-slate-900 tracking-tight">Inventaire Pro</h1>
-                            <!-- مؤشر المزامنة السحابية -->
-                            <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                                <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-500 sync-dot"></span>
-                                <span id="sync-status-text">جاري الاتصال...</span>
-                            </span>
-                        </div>
-                        <p class="text-[11px] text-slate-500 hidden sm:block">مزامنة فورية بين الهاتف والحاسوب</p>
+                        <h1 class="text-base sm:text-xl font-black text-slate-900 tracking-tight">Inventaire Pro</h1>
+                        <p class="text-[11px] text-slate-500 hidden sm:block">إدارة المخزون، المبيعات، الزبناء والمصاريف</p>
                     </div>
                 </div>
 
-                <!-- أزرار الربط بين الأجهزة والتثبيت -->
-                <div class="flex items-center gap-1.5 sm:gap-2">
-                    <!-- زر رمز الربط (Workspace Sync Code) -->
-                    <button onclick="openSyncModal()" title="ربط الهاتف بالحاسوب" class="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 rounded-xl transition">
-                        <i data-lucide="smartphone" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">ربط الأجهزة</span>
-                        <span id="header-workspace-code" class="num-font bg-white px-1.5 py-0.5 rounded text-[11px] border border-brand-200">---</span>
+                <!-- أزرار النسخ الاحتياطي (حفظ / استرجاع البيانات) -->
+                <div class="flex items-center gap-2">
+                    <button onclick="downloadBackupJSON()" title="حفظ نسخة احتياطية على جهازك" class="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>حفظ البيانات</span>
                     </button>
-
-                    <!-- زر تثبيت التطبيق على الهاتف/الحاسوب -->
-                    <button onclick="openInstallModal()" class="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition">
-                        <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
-                        <span>تثبيت التطبيق</span>
-                    </button>
+                    <label title="استرجاع البيانات من ملف" class="cursor-pointer flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition">
+                        <i data-lucide="upload" class="w-4 h-4 text-brand-600"></i>
+                        <span class="hidden sm:inline">استرجاع</span>
+                        <input type="file" id="restore-file-input" accept=".json" onchange="restoreBackupJSON(event)" class="hidden">
+                    </label>
                 </div>
             </div>
 
@@ -168,8 +134,8 @@
         </div>
     </header>
 
-    <!-- شريط التنقل السفلي للهاتف (Mobile Bottom Navigation) -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-30 flex justify-around items-center py-1.5 px-1 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] no-print" id="mobile-nav">
+    <!-- شريط التنقل السفلي للهاتف (Mobile Bottom Bar) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-30 flex justify-around items-center py-1.5 px-1 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] no-print" id="mobile-nav">
         <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-brand-600 font-bold text-[11px] flex-1">
             <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i>
             <span>الرئيسية</span>
@@ -200,14 +166,14 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 no-print">
 
         <!-- ========================================== -->
-        <!-- 1. قسم لوحة القيادة (Dashboard) -->
+        <!-- 1. لوحة القيادة (Dashboard) -->
         <!-- ========================================== -->
         <section id="tab-dashboard" class="tab-content space-y-5">
-            <!-- شريط الفلتر الشهري -->
+            <!-- شريط اختيار الشهر -->
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                 <div>
                     <h2 class="text-lg font-extrabold text-slate-900">ملخص الحسابات والأرباح الشهرية</h2>
-                    <p class="text-xs text-slate-500">تُحدث الأرقام تلقائياً وفورياً على جميع أجهزتك</p>
+                    <p class="text-xs text-slate-500">اختر الشهر لعرض المبيعات، المصاريف، والربح الصافي</p>
                 </div>
                 <div class="flex items-center gap-2 w-full sm:w-auto">
                     <label for="dashboard-month-filter" class="text-sm font-bold text-slate-700 whitespace-nowrap">الشهر:</label>
@@ -215,7 +181,7 @@
                 </div>
             </div>
 
-            <!-- 4 بطاقات KPI الرئيسية (بدون قيمة المخزون حسب طلبك) -->
+            <!-- 4 بطاقات إحصائية (بدون قيمة المخزون) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <!-- 1. مبيعات الشهر -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
@@ -292,9 +258,8 @@
                 </div>
             </div>
 
-            <!-- ملخص النشاط السريع -->
+            <!-- تنبيهات المخزون وآخر السندات -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <!-- تنبيهات نقص المخزون -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
                         <h3 class="font-extrabold text-slate-800 text-sm flex items-center gap-2">
@@ -306,7 +271,6 @@
                     <div id="dashboard-low-stock-list" class="p-4 divide-y divide-slate-100 max-h-72 overflow-y-auto"></div>
                 </div>
 
-                <!-- آخر عمليات البيع في الشهر -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
                         <h3 class="font-extrabold text-slate-800 text-sm flex items-center gap-2">
@@ -321,7 +285,7 @@
         </section>
 
         <!-- ========================================== -->
-        <!-- 2. قسم المخزون والمنتجات (Inventory) -->
+        <!-- 2. المخزون والمنتجات (Inventory) -->
         <!-- ========================================== -->
         <section id="tab-inventory" class="tab-content hidden space-y-5">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
@@ -373,7 +337,7 @@
         </section>
 
         <!-- ========================================== -->
-        <!-- 3. قسم المبيعات و Bon de Livraison -->
+        <!-- 3. المبيعات و Bon de Livraison -->
         <!-- ========================================== -->
         <section id="tab-sales" class="tab-content hidden space-y-5">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
@@ -424,7 +388,7 @@
         </section>
 
         <!-- ========================================== -->
-        <!-- 4. قسم الزبناء والديون (Clients & Debts) -->
+        <!-- 4. الزبناء والديون (Clients & Debts) -->
         <!-- ========================================== -->
         <section id="tab-clients" class="tab-content hidden space-y-5">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
@@ -473,7 +437,7 @@
         </section>
 
         <!-- ========================================== -->
-        <!-- 5. قسم المصاريف (Expenses) -->
+        <!-- 5. المصاريف (Expenses) -->
         <!-- ========================================== -->
         <section id="tab-expenses" class="tab-content hidden space-y-5">
             <div>
@@ -559,115 +523,7 @@
     <!-- النوافذ المنبثقة (Modals) -->
     <!-- ========================================== -->
 
-    <!-- 1. نافذة ربط الهاتف بالحاسوب (Workspace Sync Code Modal) -->
-    <div id="sync-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
-            <div class="flex justify-between items-center pb-3 border-b border-slate-100">
-                <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                    <i data-lucide="refresh-cw" class="w-5 h-5 text-brand-600"></i>
-                    مزامنة الهاتف والحاسوب
-                </h3>
-                <button onclick="closeModal('sync-modal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="bg-brand-50 border border-brand-200 p-4 rounded-xl text-center space-y-2">
-                <p class="text-xs font-bold text-brand-900">رمز المتجر السحابي الحالي (Workspace Code):</p>
-                <div class="flex items-center justify-center gap-2">
-                    <span id="modal-current-code" class="text-2xl font-black tracking-widest text-brand-700 bg-white px-4 py-2 rounded-xl border border-brand-200 num-font select-all">---</span>
-                    <button onclick="copyWorkspaceCode()" class="p-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl shadow-sm transition" title="نسخ الرمز">
-                        <i data-lucide="copy" class="w-5 h-5"></i>
-                    </button>
-                </div>
-                <p class="text-[11px] text-slate-600 leading-relaxed pt-1">
-                    لجعل المعلومات مشتركة بين هاتفك وحاسوبك، افتح التطبيق في الجهاز الثاني وأدخل نفس هذا الرمز في الأسفل.
-                </p>
-            </div>
-
-            <form onsubmit="switchWorkspaceCode(event)" class="space-y-3 pt-2 border-t border-slate-100">
-                <label class="block text-xs font-bold text-slate-700">الارتباط برمز متجر آخر (للمزامنة مع جهازك الآخر):</label>
-                <div class="flex gap-2">
-                    <input type="text" id="input-workspace-code" required placeholder="أدخل الرمز هنا (مثال: SHOP-8492)" class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-extrabold uppercase num-font text-center focus:ring-2 focus:ring-brand-500 outline-none">
-                    <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition">
-                        ربط الآن
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- 2. نافذة دليل تثبيت التطبيق على الهاتف والحاسوب (PWA Install Modal) -->
-    <div id="install-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center pb-3 border-b border-slate-100">
-                <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                    <i data-lucide="smartphone" class="w-5 h-5 text-emerald-600"></i>
-                    تثبيت التطبيق على هاتفك وحاسوبك
-                </h3>
-                <button onclick="closeModal('install-modal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <!-- زر التثبيت المباشر إذا كان المتصفح يدعمه -->
-            <div id="native-install-banner" class="hidden bg-emerald-50 border border-emerald-200 p-4 rounded-xl flex items-center justify-between gap-3">
-                <div>
-                    <p class="text-sm font-extrabold text-emerald-900">التثبيت المباشر متاح!</p>
-                    <p class="text-xs text-emerald-700">اضغط لتثبيت التطبيق مباشرة على جهازك.</p>
-                </div>
-                <button onclick="triggerNativeInstall()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold shadow-sm whitespace-nowrap">
-                    تثبيت الآن
-                </button>
-            </div>
-
-            <div class="space-y-4 text-sm">
-                <!-- أندرويد -->
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
-                    <h4 class="font-extrabold text-slate-900 flex items-center gap-2">
-                        <span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs">Android</span>
-                        على هاتف أندرويد (Chrome):
-                    </h4>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        1. افتح رابط التطبيق في متصفح <strong>Google Chrome</strong>.<br>
-                        2. اضغط على النقاط الثلاث <strong>(⋮)</strong> في أعلى الشاشة.<br>
-                        3. اختر <strong>"تثبيت التطبيق" (Install App)</strong> أو <strong>"الإضافة إلى الشاشة الرئيسية"</strong>.
-                    </p>
-                </div>
-
-                <!-- آيفون -->
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
-                    <h4 class="font-extrabold text-slate-900 flex items-center gap-2">
-                        <span class="bg-slate-200 text-slate-800 px-2 py-0.5 rounded text-xs">iPhone / iOS</span>
-                        على هاتف آيفون (Safari):
-                    </h4>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        1. افتح رابط التطبيق في متصفح <strong>Safari</strong>.<br>
-                        2. اضغط على زر المشاركة <strong>(Share)</strong> في أسفل الشاشة.<br>
-                        3. مرر للأسفل واختر <strong>"إضافة إلى الصفحة الرئيسية" (Add to Home Screen)</strong>.
-                    </p>
-                </div>
-
-                <!-- الحاسوب -->
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
-                    <h4 class="font-extrabold text-slate-900 flex items-center gap-2">
-                        <span class="bg-brand-100 text-brand-700 px-2 py-0.5 rounded text-xs">Windows / Mac</span>
-                        على الحاسوب (Chrome / Edge):
-                    </h4>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        1. افتح الرابط في متصفح <strong>Chrome</strong> أو <strong>Edge</strong>.<br>
-                        2. اضغط على أيقونة التثبيت الصغيرة في شريط العنوان بالأعلى، أو من القائمة اختر <strong>"تثبيت Inventaire Pro"</strong>.
-                    </p>
-                </div>
-            </div>
-
-            <button onclick="closeModal('install-modal')" class="w-full py-2.5 bg-slate-900 text-white rounded-xl text-sm font-bold">
-                فهمت، إغلاق
-            </button>
-        </div>
-    </div>
-
-    <!-- 3. نافذة إضافة / تعديل منتج -->
+    <!-- 1. نافذة إضافة / تعديل منتج -->
     <div id="product-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
             <div class="flex justify-between items-center pb-3 border-b border-slate-100">
@@ -714,7 +570,7 @@
         </div>
     </div>
 
-    <!-- 4. نافذة إنشاء Bon de Livraison جديد -->
+    <!-- 2. نافذة إنشاء Bon de Livraison جديد -->
     <div id="new-bl-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto no-print">
         <div class="bg-white rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl my-auto max-h-[95vh] flex flex-col">
             <div class="flex justify-between items-center pb-3 border-b border-slate-200">
@@ -825,7 +681,7 @@
         </div>
     </div>
 
-    <!-- 5. نافذة معاينة وطباعة وتصدير Excel لـ Bon de Livraison -->
+    <!-- 3. نافذة معاينة وطباعة وتصدير Excel لـ Bon de Livraison -->
     <div id="view-bl-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl my-auto">
             <div class="flex flex-wrap justify-between items-center gap-2 pb-4 border-b border-slate-200 no-print">
@@ -897,7 +753,7 @@
         </div>
     </div>
 
-    <!-- 6. نافذة تسجيل دفعة زبون -->
+    <!-- 4. نافذة تسجيل دفعة زبون -->
     <div id="pay-debt-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
             <div class="flex justify-between items-center pb-3 border-b border-slate-100">
@@ -934,30 +790,11 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- برمجة Firebase المزامنة السحابية ومنطق التطبيق -->
+    <!-- برمجة التطبيق والتخزين المحلي (localStorage) -->
     <!-- ========================================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <script>
+        const STORAGE_KEY = 'inventaire_pro_data_v1';
 
-        // --- إعدادات المتجر السحابي (Workspace Code) ---
-        // نستخدم رمزاً فريداً محفوظاً في الرابط أو ذاكرة الجلسة لربط الهاتف والحاسوب بنفس قاعدة البيانات السحابية
-        const urlParams = new URLSearchParams(window.location.search);
-        let workspaceCode = (urlParams.get('shop') || sessionStorage.getItem('inv_workspace_code') || '').toUpperCase().trim();
-        
-        if (!workspaceCode) {
-            const randomNum = Math.floor(1000 + Math.random() * 9000);
-            workspaceCode = `SHOP-${randomNum}`;
-        }
-        sessionStorage.setItem('inv_workspace_code', workspaceCode);
-
-        // تحديث الرابط ليتضمن رمز المتجر ليسهل مشاركته وفتحه على الجهاز الآخر
-        const newUrl = new URL(window.location);
-        newUrl.searchParams.set('shop', workspaceCode);
-        window.history.replaceState({}, '', newUrl);
-
-        // حالة البيانات المشتركة
         let appData = {
             products: [],
             sales: [],
@@ -966,68 +803,38 @@
         };
 
         let currentBLCart = [];
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-        let unsubscribeSnapshot = null;
-        let deferredInstallPrompt = null;
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'inventaire-pro-cloud';
-
-        // --- تهيئة PWA Service Worker & Install Prompt ---
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredInstallPrompt = e;
-            const banner = document.getElementById('native-install-banner');
-            if (banner) banner.classList.remove('hidden');
-        });
-
-        window.triggerNativeInstall = async () => {
-            if (!deferredInstallPrompt) return;
-            deferredInstallPrompt.prompt();
-            const { outcome } = await deferredInstallPrompt.userChoice;
-            if (outcome === 'accepted') {
-                showToast('جاري تثبيت التطبيق على جهازك...');
-            }
-            deferredInstallPrompt = null;
-            document.getElementById('native-install-banner').classList.add('hidden');
-        };
-
-        // إنشاء Manifest ديناميكي لدعم التثبيت على Android و Desktop
-        (function setupDynamicManifest() {
-            const manifest = {
-                name: "Inventaire Pro - إدارة المخزون والمبيعات",
-                short_name: "Inventaire Pro",
-                start_url: window.location.href,
-                display: "standalone",
-                background_color: "#f1f5f9",
-                theme_color: "#1e3a8a",
-                dir: "rtl",
-                lang: "ar",
-                icons: [
-                    {
-                        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%231d4ed8'/%3E%3Cpath d='M56 72L96 48L136 72V120L96 144L56 120V72Z' fill='none' stroke='white' stroke-width='12' stroke-linejoin='round'/%3E%3Cpath d='M56 72L96 96L136 72M96 96V144' fill='none' stroke='white' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E",
-                        sizes: "192x192",
-                        type: "image/svg+xml"
-                    }
-                ]
-            };
-            const stringManifest = JSON.stringify(manifest);
-            const blob = new Blob([stringManifest], { type: 'application/json' });
-            const manifestURL = URL.createObjectURL(blob);
-            const link = document.createElement('link');
-            link.rel = 'manifest';
-            link.href = manifestURL;
-            document.head.appendChild(link);
-        })();
-
-        // --- بدء التشغيل وتهيئة التواريخ و Firebase ---
-        window.addEventListener('DOMContentLoaded', async () => {
+        // تحميل البيانات عند فتح الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLocalData();
             initDates();
-            updateWorkspaceUI();
-            lucide.createIcons();
-            await initFirebaseCloud();
+            refreshAllViews();
         });
+
+        function loadLocalData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appData = {
+                        products: Array.isArray(parsed.products) ? parsed.products : [],
+                        sales: Array.isArray(parsed.sales) ? parsed.sales : [],
+                        expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+                        blCounter: Number(parsed.blCounter) || 1
+                    };
+                }
+            } catch (e) {
+                console.error('Error loading local data:', e);
+            }
+        }
+
+        function saveLocalData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                showToast('حدث خطأ أثناء حفظ البيانات في المتصفح', 'error');
+            }
+        }
 
         function initDates() {
             const today = new Date().toISOString().split('T')[0];
@@ -1039,153 +846,54 @@
             document.getElementById('bl-date').value = today;
         }
 
-        function updateWorkspaceUI() {
-            document.getElementById('header-workspace-code').textContent = workspaceCode;
-            document.getElementById('modal-current-code').textContent = workspaceCode;
+        // --- النسخ الاحتياطي (حفظ واسترجاع ملف JSON) ---
+        function downloadBackupJSON() {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStr = new Date().toISOString().split('T')[0];
+            a.href = url;
+            a.download = `Inventaire_Backup_${dateStr}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تحميل ملف النسخة الاحتياطية على جهازك');
         }
 
-        function setSyncStatus(state, text) {
-            const badge = document.getElementById('sync-status-badge');
-            const dot = document.getElementById('sync-status-dot');
-            const label = document.getElementById('sync-status-text');
-            label.textContent = text;
+        function restoreBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
 
-            if (state === 'connected') {
-                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 sync-dot';
-            } else if (state === 'syncing') {
-                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200';
-                dot.className = 'w-2 h-2 rounded-full bg-blue-500 sync-dot';
-            } else {
-                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200';
-                dot.className = 'w-2 h-2 rounded-full bg-rose-500';
-            }
-        }
-
-        async function initFirebaseCloud() {
-            try {
-                if (typeof __firebase_config === 'undefined') {
-                    setSyncStatus('error', 'وضع غير متصل');
-                    return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.products) && Array.isArray(imported.sales)) {
+                        appData = {
+                            products: imported.products,
+                            sales: imported.sales,
+                            expenses: Array.isArray(imported.expenses) ? imported.expenses : [],
+                            blCounter: Number(imported.blCounter) || 1
+                        };
+                        saveLocalData();
+                        refreshAllViews();
+                        showToast('تم استرجاع جميع البيانات بنجاح!');
+                    } else {
+                        showToast('صيغة الملف غير صالحة', 'error');
+                    }
+                } catch (err) {
+                    showToast('تعذر قراءة الملف', 'error');
                 }
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                // المصادقة أولاً (RULE 3)
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
-                }
-
-                subscribeToWorkspace(workspaceCode);
-            } catch (err) {
-                console.error('Firebase Init Error:', err);
-                setSyncStatus('error', 'خطأ في الاتصال السحابي');
-                showToast('تعذر الاتصال بالسحابة، يرجى التحقق من الإنترنت', 'error');
-            }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
         }
-
-        function subscribeToWorkspace(code) {
-            if (!db || !currentUser) return;
-            if (unsubscribeSnapshot) {
-                unsubscribeSnapshot();
-            }
-
-            setSyncStatus('syncing', 'جاري المزامنة...');
-            // استخدام المسار العام المشترك للمتجر (RULE 1) لكي يتمكن الهاتف والحاسوب من الوصول لنفس البيانات
-            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'workspaces', code);
-
-            unsubscribeSnapshot = onSnapshot(docRef, (snap) => {
-                if (snap.exists()) {
-                    const data = snap.data();
-                    appData = {
-                        products: Array.isArray(data.products) ? data.products : [],
-                        sales: Array.isArray(data.sales) ? data.sales : [],
-                        expenses: Array.isArray(data.expenses) ? data.expenses : [],
-                        blCounter: Number(data.blCounter) || 1
-                    };
-                } else {
-                    // إنشاء وثيقة المتجر لأول مرة
-                    appData = { products: [], sales: [], expenses: [], blCounter: 1 };
-                    setDoc(docRef, appData).catch(e => console.error(e));
-                }
-                setSyncStatus('connected', 'متصل بالسحابة');
-                refreshAllViews();
-            }, (error) => {
-                console.error('Firestore Snapshot Error:', error);
-                setSyncStatus('error', 'انقطع الاتصال');
-                showToast('حدث خطأ أثناء مزامنة البيانات', 'error');
-            });
-        }
-
-        async function saveCloudData() {
-            if (!db || !currentUser) {
-                showToast('غير متصل بالسحابة حالياً', 'error');
-                return;
-            }
-            setSyncStatus('syncing', 'جاري الحفظ...');
-            try {
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'workspaces', workspaceCode);
-                await setDoc(docRef, {
-                    products: appData.products,
-                    sales: appData.sales,
-                    expenses: appData.expenses,
-                    blCounter: appData.blCounter,
-                    updatedAt: new Date().toISOString()
-                });
-                setSyncStatus('connected', 'متصل بالسحابة');
-            } catch (err) {
-                console.error('Save Cloud Error:', err);
-                setSyncStatus('error', 'فشل الحفظ');
-                showToast('تعذر حفظ التغييرات على السحابة', 'error');
-            }
-        }
-
-        // --- تغيير رمز المتجر للربط بين الأجهزة ---
-        window.openSyncModal = () => {
-            updateWorkspaceUI();
-            document.getElementById('input-workspace-code').value = '';
-            openModal('sync-modal');
-        };
-
-        window.copyWorkspaceCode = () => {
-            const tempInput = document.createElement('input');
-            tempInput.value = workspaceCode;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            showToast('تم نسخ رمز المتجر: ' + workspaceCode);
-        };
-
-        window.switchWorkspaceCode = (e) => {
-            e.preventDefault();
-            const newCode = document.getElementById('input-workspace-code').value.trim().toUpperCase();
-            if (!newCode) return;
-            workspaceCode = newCode;
-            sessionStorage.setItem('inv_workspace_code', workspaceCode);
-            const updatedUrl = new URL(window.location);
-            updatedUrl.searchParams.set('shop', workspaceCode);
-            window.history.replaceState({}, '', updatedUrl);
-            updateWorkspaceUI();
-            subscribeToWorkspace(workspaceCode);
-            closeModal('sync-modal');
-            showToast(`تم الربط بنجاح مع المتجر: ${workspaceCode}`);
-        };
-
-        window.openInstallModal = () => openModal('install-modal');
 
         // --- التنقل وتحديث الواجهات ---
-        window.switchTab = (tabId) => {
+        function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             document.getElementById(`tab-${tabId}`).classList.remove('hidden');
 
-            // Desktop buttons
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 if (btn.dataset.tab === tabId) {
                     btn.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
@@ -1196,7 +904,6 @@
                 }
             });
 
-            // Mobile bottom bar buttons
             document.querySelectorAll('.mob-nav-btn').forEach(btn => {
                 if (btn.dataset.tab === tabId) {
                     btn.classList.add('text-brand-600');
@@ -1208,7 +915,7 @@
             });
 
             refreshAllViews();
-        };
+        }
 
         function refreshAllViews() {
             renderDashboard();
@@ -1230,7 +937,7 @@
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            const bg = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+            const bg = type === 'success' ? 'bg-emerald-600' : 'bg-rose-600';
             toast.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition-all`;
             toast.innerHTML = `<span>${message}</span>`;
             container.appendChild(toast);
@@ -1240,13 +947,14 @@
             }, 3000);
         }
 
-        window.openModal = (id) => {
+        function openModal(id) {
             document.getElementById(id).classList.remove('hidden');
             lucide.createIcons();
-        };
-        window.closeModal = (id) => {
+        }
+
+        function closeModal(id) {
             document.getElementById(id).classList.add('hidden');
-        };
+        }
 
         function updateBadges() {
             const lowStockCount = appData.products.filter(p => Number(p.stock) < 5).length;
@@ -1272,7 +980,7 @@
         // ==========================================
         // 1. لوحة القيادة (Dashboard)
         // ==========================================
-        window.renderDashboard = () => {
+        function renderDashboard() {
             const selectedMonth = document.getElementById('dashboard-month-filter').value;
 
             const monthlySalesList = appData.sales.filter(s => s.date && s.date.startsWith(selectedMonth));
@@ -1291,7 +999,7 @@
             const monthlyExpensesList = appData.expenses.filter(e => e.date && e.date.startsWith(selectedMonth));
             const monthlyExpensesTotal = monthlyExpensesList.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
 
-            // الربح الصافي = (مبيعات الشهر - تكلفة شراء السلع المباعة) - مصاريف الشهر
+            // الربح الصافي للشهر
             const netProfit = (monthlySalesTotal - monthlyCOGS) - monthlyExpensesTotal;
 
             const clientsMap = aggregateClients();
@@ -1307,7 +1015,7 @@
             document.getElementById('stat-total-debts').textContent = formatMoney(totalDebts);
             document.getElementById('stat-debtors-count').textContent = debtorsCount;
 
-            // تنبيهات نقص المخزون
+            // تنبيهات المخزون المنخفض
             const lowStockContainer = document.getElementById('dashboard-low-stock-list');
             const lowStockProducts = appData.products.filter(p => Number(p.stock) < 5);
             if (lowStockProducts.length === 0) {
@@ -1347,12 +1055,12 @@
                     </div>
                 `).join('');
             }
-        };
+        }
 
         // ==========================================
         // 2. المخزون والمنتجات (Inventory)
         // ==========================================
-        window.openProductModal = (productId = null) => {
+        function openProductModal(productId = null) {
             document.getElementById('product-form').reset();
             document.getElementById('prod-id').value = '';
             document.getElementById('prod-date').value = new Date().toISOString().split('T')[0];
@@ -1372,9 +1080,9 @@
                 document.getElementById('product-modal-title').textContent = 'إضافة منتج جديد';
             }
             openModal('product-modal');
-        };
+        }
 
-        window.handleSaveProduct = async (e) => {
+        function handleSaveProduct(e) {
             e.preventDefault();
             const id = document.getElementById('prod-id').value;
             const name = document.getElementById('prod-name').value.trim();
@@ -1402,17 +1110,19 @@
             }
 
             closeModal('product-modal');
-            await saveCloudData();
-            showToast(id ? 'تم تحديث المنتج ومزامنته' : 'تمت إضافة المنتج ومزامنته');
-        };
+            saveLocalData();
+            refreshAllViews();
+            showToast(id ? 'تم تحديث المنتج بنجاح' : 'تمت إضافة المنتج إلى المخزون');
+        }
 
-        window.deleteProduct = async (id) => {
+        function deleteProduct(id) {
             appData.products = appData.products.filter(p => p.id !== id);
-            await saveCloudData();
+            saveLocalData();
+            refreshAllViews();
             showToast('تم حذف المنتج');
-        };
+        }
 
-        window.renderInventory = () => {
+        function renderInventory() {
             const query = document.getElementById('inventory-search').value.toLowerCase().trim();
             const filtered = appData.products.filter(p => p.name.toLowerCase().includes(query));
 
@@ -1450,9 +1160,9 @@
                     </tr>
                 `;
             }).join('');
-        };
+        }
 
-        window.exportInventoryCSV = () => {
+        function exportInventoryCSV() {
             if (appData.products.length === 0) {
                 showToast('لا توجد منتجات لتصديرها', 'error');
                 return;
@@ -1463,12 +1173,12 @@
             });
             downloadCSVFile(csv, `Inventaire_Stock_${new Date().toISOString().split('T')[0]}.csv`);
             showToast('تم تصدير المخزون إلى Excel');
-        };
+        }
 
         // ==========================================
         // 3. المبيعات و Bon de Livraison
         // ==========================================
-        window.openNewBLModal = () => {
+        function openNewBLModal() {
             currentBLCart = [];
             const nextNum = String(appData.blCounter).padStart(3, '0');
             document.getElementById('bl-preview-number').textContent = `BL-${nextNum}`;
@@ -1494,9 +1204,9 @@
 
             renderBLCart();
             openModal('new-bl-modal');
-        };
+        }
 
-        window.onSelectProductForBL = () => {
+        function onSelectProductForBL() {
             const prodId = document.getElementById('bl-select-product').value;
             const prod = appData.products.find(p => p.id === prodId);
             if (prod) {
@@ -1505,9 +1215,9 @@
             } else {
                 document.getElementById('bl-item-price').value = '';
             }
-        };
+        }
 
-        window.addItemToBLCart = () => {
+        function addItemToBLCart() {
             const prodId = document.getElementById('bl-select-product').value;
             const sellPrice = parseFloat(document.getElementById('bl-item-price').value);
             const qty = parseInt(document.getElementById('bl-item-qty').value);
@@ -1545,12 +1255,12 @@
             document.getElementById('bl-item-price').value = '';
             document.getElementById('bl-item-qty').value = '1';
             renderBLCart();
-        };
+        }
 
-        window.removeBLCartItem = (index) => {
+        function removeBLCartItem(index) {
             currentBLCart.splice(index, 1);
             renderBLCart();
-        };
+        }
 
         function renderBLCart() {
             const tbody = document.getElementById('bl-cart-body');
@@ -1575,14 +1285,14 @@
             lucide.createIcons();
         }
 
-        window.onBLPaymentStatusChange = () => {
+        function onBLPaymentStatusChange() {
             const status = document.getElementById('bl-payment-status').value;
             const box = document.getElementById('bl-partial-amount-box');
             status === 'partial' ? box.classList.remove('hidden') : box.classList.add('hidden');
             updateBLTotals();
-        };
+        }
 
-        window.updateBLTotals = () => {
+        function updateBLTotals() {
             const total = currentBLCart.reduce((sum, item) => sum + (item.sellPrice * item.qty), 0);
             const status = document.getElementById('bl-payment-status').value;
             let paid = 0;
@@ -1597,9 +1307,9 @@
             document.getElementById('bl-total-amount').textContent = formatMoney(total);
             document.getElementById('bl-display-paid').textContent = formatMoney(paid);
             document.getElementById('bl-display-remaining').textContent = formatMoney(remaining);
-        };
+        }
 
-        window.confirmAndSaveBL = async () => {
+        function confirmAndSaveBL() {
             const clientName = document.getElementById('bl-client-name').value.trim() || 'زبون عابر';
             const date = document.getElementById('bl-date').value;
             const status = document.getElementById('bl-payment-status').value;
@@ -1641,14 +1351,15 @@
             });
 
             closeModal('new-bl-modal');
-            await saveCloudData();
-            showToast(`تم إتمام ${blNumber} وخصم المخزون ومزامنته`);
-        };
+            saveLocalData();
+            refreshAllViews();
+            showToast(`تم إتمام ${blNumber} وخصم المخزون بنجاح`);
+        }
 
-        window.deleteSale = async (saleId) => {
+        function deleteSale(saleId) {
             const sale = appData.sales.find(s => s.id === saleId);
             if (!sale) return;
-            // استرجاع الكميات للمخزون عند إلغاء/حذف السند
+            // استرجاع الكميات للمخزون عند إلغاء السند
             (sale.items || []).forEach(item => {
                 const prod = appData.products.find(p => p.id === item.productId);
                 if (prod) {
@@ -1656,9 +1367,10 @@
                 }
             });
             appData.sales = appData.sales.filter(s => s.id !== saleId);
-            await saveCloudData();
+            saveLocalData();
+            refreshAllViews();
             showToast(`تم إلغاء ${sale.number} وإرجاع السلع للمخزون`);
-        };
+        }
 
         function getPaymentBadgeHTML(remaining, total) {
             if (remaining <= 0.01) {
@@ -1670,7 +1382,7 @@
             }
         }
 
-        window.renderSales = () => {
+        function renderSales() {
             const query = document.getElementById('sales-search').value.toLowerCase().trim();
             const statusFilter = document.getElementById('sales-status-filter').value;
 
@@ -1716,9 +1428,9 @@
                     </td>
                 </tr>
             `).join('');
-        };
+        }
 
-        window.downloadBLExcel = (saleId) => {
+        function downloadBLExcel(saleId) {
             const sale = appData.sales.find(s => s.id === saleId);
             if (!sale) return;
 
@@ -1745,9 +1457,9 @@
 
             downloadCSVFile(csv, `${sale.number}_${sale.clientName.replace(/\s+/g, '_')}.csv`);
             showToast(`تم تحميل ${sale.number} بصيغة Excel`);
-        };
+        }
 
-        window.viewAndPrintBL = (saleId) => {
+        function viewAndPrintBL(saleId) {
             const sale = appData.sales.find(s => s.id === saleId);
             if (!sale) return;
 
@@ -1771,7 +1483,7 @@
             document.getElementById('print-bl-remaining').textContent = `${formatMoney(sale.remainingAmount)} DH`;
 
             openModal('view-bl-modal');
-        };
+        }
 
         // ==========================================
         // 4. الزبناء والديون (Clients & Debts)
@@ -1791,7 +1503,7 @@
             return map;
         }
 
-        window.renderClients = () => {
+        function renderClients() {
             const query = document.getElementById('clients-search').value.toLowerCase().trim();
             const filter = document.getElementById('clients-filter').value;
 
@@ -1842,9 +1554,9 @@
                     </tr>
                 `;
             }).join('');
-        };
+        }
 
-        window.openPayDebtModal = (clientName) => {
+        function openPayDebtModal(clientName) {
             const client = aggregateClients()[clientName];
             if (!client || client.remaining <= 0.01) return;
 
@@ -1854,13 +1566,13 @@
             document.getElementById('pay-amount-input').value = '';
             document.getElementById('pay-amount-input').max = client.remaining.toFixed(2);
             openModal('pay-debt-modal');
-        };
+        }
 
-        window.fillFullDebtAmount = () => {
+        function fillFullDebtAmount() {
             document.getElementById('pay-amount-input').value = document.getElementById('pay-amount-input').max;
-        };
+        }
 
-        window.handleClientPayment = async (e) => {
+        function handleClientPayment(e) {
             e.preventDefault();
             const clientName = document.getElementById('pay-client-name-hidden').value;
             let payment = parseFloat(document.getElementById('pay-amount-input').value) || 0;
@@ -1876,14 +1588,15 @@
             });
 
             closeModal('pay-debt-modal');
-            await saveCloudData();
-            showToast('تم تسجيل الدفعة وتحديث الحساب سحابياً');
-        };
+            saveLocalData();
+            refreshAllViews();
+            showToast('تم تسجيل الدفعة وتحديث حساب الزبون');
+        }
 
         // ==========================================
         // 5. المصاريف (Expenses)
         // ==========================================
-        window.onExpenseCategoryChange = () => {
+        function onExpenseCategoryChange() {
             const category = document.getElementById('exp-category').value;
             const customBox = document.getElementById('exp-custom-title-box');
             const customInput = document.getElementById('exp-custom-title');
@@ -1895,9 +1608,9 @@
                 customInput.required = false;
                 customInput.value = '';
             }
-        };
+        }
 
-        window.handleSaveExpense = async (e) => {
+        function handleSaveExpense(e) {
             e.preventDefault();
             const category = document.getElementById('exp-category').value;
             const customTitle = document.getElementById('exp-custom-title').value.trim();
@@ -1919,17 +1632,19 @@
 
             document.getElementById('exp-custom-title').value = '';
             document.getElementById('exp-amount').value = '';
-            await saveCloudData();
+            saveLocalData();
+            refreshAllViews();
             showToast('تمت إضافة المصروف وخصمه من الأرباح الشهرية');
-        };
+        }
 
-        window.deleteExpense = async (id) => {
+        function deleteExpense(id) {
             appData.expenses = appData.expenses.filter(e => e.id !== id);
-            await saveCloudData();
+            saveLocalData();
+            refreshAllViews();
             showToast('تم حذف المصروف وتحديث الأرباح');
-        };
+        }
 
-        window.renderExpenses = () => {
+        function renderExpenses() {
             const selectedMonth = document.getElementById('expenses-month-filter').value;
             const filtered = [...appData.expenses]
                 .filter(e => !selectedMonth || (e.date && e.date.startsWith(selectedMonth)))
@@ -1956,7 +1671,7 @@
                     </td>
                 </tr>
             `).join('');
-        };
+        }
 
         // --- دوال مساعدة ---
         function downloadCSVFile(csvContent, filename) {
