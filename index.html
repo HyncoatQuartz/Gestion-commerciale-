@@ -5,12 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#1e3a8a">
-    <title>Inventaire Pro | إدارة المخزون ورأس المال والمبيعات</title>
+    <title>Inventaire Pro | HYNCOAT QUARTZ SARL</title>
 
-    <!-- خطوط عربية واضحة وعصرية -->
+    <!-- خطوط Google Fonts: Cairo للواجهة العربية و Inter للأرقام والفاتورة -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS & Lucide Icons -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -21,7 +21,7 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Tajawal', 'Inter', 'sans-serif'],
+                        sans: ['Cairo', 'Inter', 'sans-serif'],
                         num: ['Inter', 'sans-serif'],
                     },
                     colors: {
@@ -41,30 +41,74 @@
 
     <style>
         body {
-            font-family: 'Tajawal', sans-serif;
+            font-family: 'Cairo', sans-serif;
             background-color: #f1f5f9;
             color: #0f172a;
             -webkit-tap-highlight-color: transparent;
         }
         .num-font {
-            font-family: 'Inter', 'Tajawal', sans-serif;
+            font-family: 'Inter', sans-serif;
             direction: ltr;
             display: inline-block;
         }
+        .bl-document {
+            font-family: 'Inter', 'Cairo', sans-serif;
+            direction: ltr;
+            text-align: left;
+            background: #ffffff;
+            color: #222222;
+        }
+
+        /* تنسيقات الطباعة الاحترافية لـ Bon de Livraison مطابق للصورة */
         @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+            html, body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                height: 100% !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
             body * {
                 visibility: hidden;
             }
+            #view-bl-modal {
+                position: fixed !important;
+                inset: 0 !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                display: block !important;
+                overflow: visible !important;
+            }
+            #view-bl-modal-box {
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
             #printable-bl-area, #printable-bl-area * {
-                visibility: visible;
+                visibility: visible !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
             #printable-bl-area {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                background: white !important;
-                padding: 20px !important;
+                position: relative !important;
+                width: 100% !important;
+                min-height: 297mm !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
             }
             .no-print {
                 display: none !important;
@@ -75,36 +119,31 @@
 <body class="min-h-screen flex flex-col pb-24 md:pb-8">
 
     <!-- حاوية الإشعارات العائمة (Toast) -->
-    <div id="toast-container" class="fixed top-4 left-4 right-4 sm:right-auto sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed top-4 left-4 right-4 sm:right-auto sm:w-80 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
 
     <!-- ========================================== -->
-    <!-- الشريط العلوي (Top Header Bar) -->
+    <!-- 1. الشريط العلوي (HEADER & BACKUP SYSTEM) -->
     <!-- ========================================== -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16 gap-2">
-                <!-- الشعار والعنوان -->
+                <!-- الشعار وعنوان الشركة -->
                 <div class="flex items-center gap-2.5">
-                    <div class="bg-gradient-to-br from-brand-600 to-brand-900 text-white p-2.5 rounded-xl shadow-md">
-                        <i data-lucide="warehouse" class="w-6 h-6"></i>
+                    <div class="bg-gradient-to-br from-slate-900 via-brand-900 to-emerald-600 text-white p-2.5 rounded-xl shadow-md">
+                        <i data-lucide="layers" class="w-6 h-6"></i>
                     </div>
                     <div>
-                        <h1 class="text-base sm:text-xl font-black text-slate-900 tracking-tight">Inventaire Pro</h1>
-                        <p class="text-[11px] text-slate-500 hidden sm:block">إدارة المخزون، رأس المال، المبيعات والمصاريف</p>
+                        <h1 class="text-base sm:text-xl font-black text-slate-900 tracking-tight leading-none">Inventaire Pro</h1>
+                        <p class="text-[11px] font-bold text-emerald-700 tracking-wide mt-0.5 num-font">HYNCOAT QUARTZ SARL</p>
                     </div>
                 </div>
 
-                <!-- أزرار النسخ الاحتياطي والاسترجاع -->
+                <!-- زر حفظ واسترجاع البيانات -->
                 <div class="flex items-center gap-2">
-                    <button onclick="downloadBackupJSON()" title="حفظ نسخة احتياطية كاملة على جهازك" class="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition">
-                        <i data-lucide="download" class="w-4 h-4"></i>
-                        <span>حفظ نسخة (JSON)</span>
+                    <button onclick="openModal('backup-modal')" class="flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl transition shadow-sm">
+                        <i data-lucide="database-backup" class="w-4 h-4 text-brand-600"></i>
+                        <span>حفظ واسترجاع البيانات</span>
                     </button>
-                    <label title="استرجاع البيانات من ملف JSON" class="cursor-pointer flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition">
-                        <i data-lucide="upload" class="w-4 h-4 text-brand-600"></i>
-                        <span class="hidden sm:inline">استرجاع نسخة</span>
-                        <input type="file" id="restore-file-input" accept=".json" onchange="restoreBackupJSON(event)" class="hidden">
-                    </label>
                 </div>
             </div>
 
@@ -136,7 +175,7 @@
         </div>
     </header>
 
-    <!-- شريط التنقل السفلي للهاتف (Mobile Bottom Bar) -->
+    <!-- شريط التنقل السفلي للهاتف -->
     <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-30 flex justify-around items-center py-1.5 px-1 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] no-print" id="mobile-nav">
         <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-brand-600 font-bold text-[11px] flex-1">
             <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i>
@@ -170,25 +209,25 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 no-print">
 
         <!-- ========================================== -->
-        <!-- 1. لوحة القيادة (Dashboard) -->
+        <!-- 2. لوحة القيادة (DASHBOARD) -->
         <!-- ========================================== -->
         <section id="tab-dashboard" class="tab-content space-y-5">
-            <!-- شريط إشعار البيانات التجريبية (يظهر فقط إذا كانت البيانات تجريبية) -->
+            <!-- شريط البيانات التجريبية -->
             <div id="demo-banner" class="hidden bg-indigo-50 border border-indigo-200 p-3.5 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                 <div class="flex items-center gap-2.5 text-xs sm:text-sm text-indigo-900">
-                    <i data-lucide="info" class="w-5 h-5 text-indigo-600 shrink-0"></i>
-                    <span>تم تحميل <strong>بيانات تجريبية</strong> لتوضيح طريقة عمل التطبيق. يمكنك مسحها في أي وقت والبدء بإدخال منتجاتك الحقيقية.</span>
+                    <i data-lucide="sparkles" class="w-5 h-5 text-indigo-600 shrink-0"></i>
+                    <span>تم تحميل <strong>بيانات تجريبية</strong> لشركة HYNCOAT QUARTZ SARL لتجربة النظام. يمكنك مسحها والبدء ببياناتك الحقيقية.</span>
                 </div>
                 <button onclick="clearAllDemoData()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold whitespace-nowrap transition shadow-sm">
                     مسح البيانات التجريبية
                 </button>
             </div>
 
-            <!-- شريط اختيار الشهر -->
+            <!-- اختيار الشهر -->
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                 <div>
                     <h2 class="text-lg font-extrabold text-slate-900">لوحة القيادة والملخص المالي</h2>
-                    <p class="text-xs text-slate-500">متابعة رأس المال الحالي في المخزون، والأرباح والمبيعات حسب الشهر</p>
+                    <p class="text-xs text-slate-500">متابعة رأس المال بثمن الشراء، المبيعات الشهرية، المصاريف، والربح الصافي</p>
                 </div>
                 <div class="flex items-center gap-2 w-full sm:w-auto">
                     <label for="dashboard-month-filter" class="text-sm font-bold text-slate-700 whitespace-nowrap">الشهر:</label>
@@ -196,12 +235,12 @@
                 </div>
             </div>
 
-            <!-- بطاقة رأس المال في المخزون (بثمن الشراء) - بارزة في الأعلى -->
+            <!-- البطاقة 1: رأس المال في المخزون (بثمن الشراء) -->
             <div class="bg-gradient-to-l from-slate-900 via-brand-900 to-brand-700 p-5 sm:p-6 rounded-2xl text-white shadow-lg border border-brand-800">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div class="space-y-1">
                         <div class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1 rounded-full text-xs font-bold text-blue-100">
-                            <i data-lucide="coins" class="w-3.5 h-3.5"></i>
+                            <i data-lucide="coins" class="w-3.5 h-3.5 text-emerald-400"></i>
                             <span>قيمة المخزون الحالي (بثمن الشراء فقط)</span>
                         </div>
                         <h3 class="text-sm sm:text-base font-bold text-blue-100 pt-1">رأس المال في المخزون (بثمن الشراء)</h3>
@@ -209,7 +248,7 @@
                             <span id="stat-capital-buy" class="num-font">0.00</span> <span class="text-lg font-bold text-blue-200">DH</span>
                         </div>
                         <p class="text-xs text-blue-200 pt-1">
-                            مجموع (ثمن الشراء × الكمية المتوفرة) لـ <strong id="stat-total-units" class="num-font text-white">0</strong> قطعة عبر <strong id="stat-total-skus" class="num-font text-white">0</strong> منتج
+                            مجموع (ثمن الشراء × عدد المخزون) لـ <strong id="stat-total-units" class="num-font text-white">0</strong> وحدة عبر <strong id="stat-total-skus" class="num-font text-white">0</strong> منتج
                         </p>
                     </div>
                     <div class="flex sm:flex-col gap-2 w-full sm:w-auto">
@@ -227,7 +266,7 @@
 
             <!-- 4 بطاقات إحصائية للشهر والديون -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- 1. مبيعات الشهر -->
+                <!-- 2. مبيعات الشهر -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                     <div class="flex justify-between items-start">
                         <div>
@@ -241,11 +280,11 @@
                         </div>
                     </div>
                     <p class="text-xs text-slate-500 mt-3 pt-2.5 border-t border-slate-100">
-                        عدد السندات: <span id="stat-monthly-bons-count" class="font-bold text-slate-800 num-font">0</span> | القطع المباعة: <span id="stat-monthly-items-count" class="font-bold text-slate-800 num-font">0</span>
+                        السندات: <span id="stat-monthly-bons-count" class="font-bold text-slate-800 num-font">0</span> | الكمية المباعة: <span id="stat-monthly-items-count" class="font-bold text-slate-800 num-font">0</span>
                     </p>
                 </div>
 
-                <!-- 2. مصاريف الشهر -->
+                <!-- 3. مصاريف الشهر -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                     <div class="flex justify-between items-start">
                         <div>
@@ -264,7 +303,7 @@
                     </div>
                 </div>
 
-                <!-- 3. الربح الصافي للشهر -->
+                <!-- 4. الربح الصافي للشهر -->
                 <div class="bg-gradient-to-br from-emerald-600 to-teal-800 p-5 rounded-2xl text-white shadow-md">
                     <div class="flex justify-between items-start">
                         <div>
@@ -282,7 +321,7 @@
                     </p>
                 </div>
 
-                <!-- 4. مجموع الديون عند الزبناء -->
+                <!-- 5. مجموع الديون عند الزبناء -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                     <div class="flex justify-between items-start">
                         <div>
@@ -308,7 +347,7 @@
                     <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
                         <h3 class="font-extrabold text-slate-800 text-sm flex items-center gap-2">
                             <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-500"></i>
-                            تنبيهات المخزون المنخفض (أقل من 5 قطع)
+                            تنبيهات المخزون المنخفض (أقل من 5)
                         </h3>
                         <button onclick="switchTab('inventory')" class="text-xs font-bold text-brand-600 hover:underline">المخزون</button>
                     </div>
@@ -329,7 +368,7 @@
         </section>
 
         <!-- ========================================== -->
-        <!-- 2. المخزون والمنتجات (Inventory) -->
+        <!-- 3. المخزون والمنتجات (INVENTORY) -->
         <!-- ========================================== -->
         <section id="tab-inventory" class="tab-content hidden space-y-5">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
@@ -387,13 +426,13 @@
         </section>
 
         <!-- ========================================== -->
-        <!-- 3. المبيعات و Bon de Livraison -->
+        <!-- 4. المبيعات و Bon de Livraison -->
         <!-- ========================================== -->
         <section id="tab-sales" class="tab-content hidden space-y-5">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                 <div>
                     <h2 class="text-xl font-extrabold text-slate-900">المبيعات وسندات التسليم (Bon de Livraison)</h2>
-                    <p class="text-xs text-slate-500">إتمام أي Bon يخصم الكمية تلقائياً من المخزون ويُحدّث حساب الزبون ورأس المال</p>
+                    <p class="text-xs text-slate-500">إتمام أي Bon يخصم الكمية من المخزون ويُنشئ سنداً جاهزاً للطباعة بترويسة HYNCOAT QUARTZ SARL</p>
                 </div>
                 <button onclick="openNewBLModal()" class="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-extrabold shadow-md transition">
                     <i data-lucide="file-plus" class="w-5 h-5"></i>
@@ -410,9 +449,9 @@
                 <input type="month" id="sales-month-filter" onchange="renderSales()" title="تصفية بالشهر" class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none">
                 <select id="sales-status-filter" onchange="renderSales()" class="px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none">
                     <option value="all">جميع السندات</option>
-                    <option value="paid">خالص بالكامل</option>
-                    <option value="partial">دفعة جزئية</option>
-                    <option value="unpaid">غير خالص (كريدي)</option>
+                    <option value="paid">خالص (Payé)</option>
+                    <option value="partial">دفعة جزئية (Partiel)</option>
+                    <option value="unpaid">غير خالص (Non payé)</option>
                 </select>
             </div>
 
@@ -422,14 +461,14 @@
                     <table class="w-full text-right border-collapse">
                         <thead>
                             <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs font-extrabold">
-                                <th class="py-3.5 px-4">رقم السند</th>
+                                <th class="py-3.5 px-4">N° de BL</th>
                                 <th class="py-3.5 px-4">التاريخ</th>
                                 <th class="py-3.5 px-4">الزبون</th>
                                 <th class="py-3.5 px-4">الإجمالي</th>
                                 <th class="py-3.5 px-4">المؤدى</th>
                                 <th class="py-3.5 px-4">الباقي</th>
                                 <th class="py-3.5 px-4">الحالة</th>
-                                <th class="py-3.5 px-4 text-center">Excel / طباعة / إلغاء</th>
+                                <th class="py-3.5 px-4 text-center">معاينة / Excel / إلغاء</th>
                             </tr>
                         </thead>
                         <tbody id="sales-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -439,7 +478,7 @@
         </section>
 
         <!-- ========================================== -->
-        <!-- 4. الزبناء والديون (Clients & Debts) -->
+        <!-- 5. الزبناء والديون (CLIENTS & CREDITS) -->
         <!-- ========================================== -->
         <section id="tab-clients" class="tab-content hidden space-y-5">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
@@ -453,7 +492,6 @@
                 </div>
             </div>
 
-            <!-- فلتر الزبناء -->
             <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
                 <div class="relative flex-1">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-3"></i>
@@ -466,7 +504,6 @@
                 </select>
             </div>
 
-            <!-- جدول الزبناء -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-right border-collapse">
@@ -488,7 +525,7 @@
         </section>
 
         <!-- ========================================== -->
-        <!-- 5. المصاريف (Expenses) -->
+        <!-- 6. المصاريف (EXPENSES) -->
         <!-- ========================================== -->
         <section id="tab-expenses" class="tab-content hidden space-y-5">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
@@ -502,7 +539,7 @@
                 </button>
             </div>
 
-            <!-- نموذج إضافة مصروف (Inline Top Form) -->
+            <!-- نموذج إضافة مصروف -->
             <div class="bg-white p-5 rounded-2xl border-2 border-rose-100 shadow-sm">
                 <h3 class="font-extrabold text-slate-900 mb-3.5 flex items-center gap-2 text-base">
                     <span class="p-1.5 bg-rose-100 text-rose-600 rounded-xl">
@@ -543,7 +580,6 @@
                 </form>
             </div>
 
-            <!-- شريط تصفية المصاريف والجدول -->
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-3">
                 <div class="flex items-center gap-2 w-full sm:w-auto">
                     <label class="text-xs font-bold text-slate-700">تصفية بالشهر:</label>
@@ -578,6 +614,41 @@
     <!-- النوافذ المنبثقة (Modals) -->
     <!-- ========================================== -->
 
+    <!-- 0. نافذة حفظ واسترجاع البيانات (Backup & Full Excel) -->
+    <div id="backup-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+                <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="database-backup" class="w-5 h-5 text-brand-600"></i>
+                    حفظ واسترجاع البيانات
+                </h3>
+                <button onclick="closeModal('backup-modal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                احتفظ بنسخة احتياطية من جميع بياناتك (المخزون، سندات التسليم، الزبناء، والمصاريف) على هاتفك أو حاسوبك لاسترجاعها في أي وقت.
+            </p>
+            <div class="space-y-2.5">
+                <button onclick="downloadBackupJSON()" class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow transition">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    تحميل نسخة احتياطية كاملة (JSON)
+                </button>
+
+                <label class="w-full py-3 px-4 bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition">
+                    <i data-lucide="upload" class="w-4 h-4"></i>
+                    استرجاع البيانات من ملف (JSON)
+                    <input type="file" id="restore-file-input" accept=".json" onchange="restoreBackupJSON(event)" class="hidden">
+                </label>
+
+                <button onclick="exportFullExcelCSV()" class="w-full py-3 px-4 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+                    تصدير التقرير الشامل إلى Excel (CSV)
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- 1. نافذة إضافة / تعديل منتج -->
     <div id="product-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
@@ -591,7 +662,7 @@
                 <input type="hidden" id="prod-id">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">اسم المنتج *</label>
-                    <input type="text" id="prod-name" required placeholder="أدخل اسم المنتج..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                    <input type="text" id="prod-name" required placeholder="مثال: CENTARI MASTERTINT 2" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -606,14 +677,13 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">عدد المخزون *</label>
-                        <input type="number" id="prod-stock" step="1" min="0" required oninput="updateModalCapitalPreview()" placeholder="0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold num-font text-right focus:ring-2 focus:ring-brand-500 outline-none">
+                        <input type="number" id="prod-stock" step="0.01" min="0" required oninput="updateModalCapitalPreview()" placeholder="0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold num-font text-right focus:ring-2 focus:ring-brand-500 outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ الإدخال *</label>
                         <input type="date" id="prod-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
                     </div>
                 </div>
-                <!-- معاينة رأس مال هذا المنتج -->
                 <div class="bg-brand-50 border border-brand-200 p-3 rounded-xl flex justify-between items-center text-xs">
                     <span class="font-bold text-brand-900">رأس مال هذا المنتج (بثمن الشراء):</span>
                     <span class="font-black text-brand-700 text-sm"><span id="modal-prod-capital-preview" class="num-font">0.00</span> DH</span>
@@ -634,9 +704,9 @@
     <div id="new-bl-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto no-print">
         <div class="bg-white rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl my-auto max-h-[95vh] flex flex-col">
             <div class="flex justify-between items-center pb-3 border-b border-slate-200">
-                <div class="flex items-center gap-2">
-                    <span class="bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-lg text-xs font-black num-font" id="bl-preview-number">BL-001</span>
-                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">إنشاء Bon de Livraison</h3>
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">إنشاء Bon de Livraison جديد</h3>
+                    <p class="text-[11px] font-bold text-emerald-700 num-font">HYNCOAT QUARTZ SARL</p>
                 </div>
                 <button onclick="closeModal('new-bl-modal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -644,34 +714,46 @@
             </div>
 
             <div class="overflow-y-auto flex-1 py-4 space-y-4 pr-1">
-                <!-- معلومات الزبون والتاريخ -->
+                <!-- الرقم التسلسلي والتاريخ ومعلومات الزبون -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">اسم الزبون *</label>
-                        <input type="text" id="bl-client-name" list="clients-datalist" placeholder="اكتب اسم الزبون..." class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-brand-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">رقم التسلسل (N° de BL) *</label>
+                        <input type="text" id="bl-number-input" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm font-black text-brand-700 num-font text-right focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">التاريخ (Date) *</label>
+                        <input type="date" id="bl-date" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">اسم الزبون (Client / Livrer à) *</label>
+                        <input type="text" id="bl-client-name" list="clients-datalist" placeholder="مثال: Restore Automotive Morocco" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-brand-500 outline-none">
                         <datalist id="clients-datalist"></datalist>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">التاريخ *</label>
-                        <input type="date" id="bl-date" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">ICE الزبون (اختياري)</label>
+                        <input type="text" id="bl-client-ice" placeholder="مثال: 000281221000096" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm num-font text-right focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">عنوان التسليم / Expédier à (اختياري)</label>
+                        <input type="text" id="bl-ship-address" placeholder="مثال: N°07 Hors bab fes salé" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
                     </div>
                 </div>
 
                 <!-- إضافة منتج للسند -->
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end bg-blue-50/60 p-3 rounded-xl border border-blue-100">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end bg-emerald-50/70 p-3 rounded-xl border border-emerald-200">
                     <div class="sm:col-span-5">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">اختر المنتج</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">اختر المنتج</label>
                         <select id="bl-select-product" onchange="onSelectProductForBL()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-medium outline-none">
                             <option value="">-- اختر منتجاً --</option>
                         </select>
                     </div>
                     <div class="sm:col-span-3">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">ثمن البيع (DH)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">ثمن البيع (MAD)</label>
                         <input type="number" id="bl-item-price" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-bold num-font text-right outline-none">
                     </div>
                     <div class="sm:col-span-2">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">الكمية</label>
-                        <input type="number" id="bl-item-qty" min="1" value="1" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-bold num-font text-right outline-none">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الكمية (Qté)</label>
+                        <input type="number" id="bl-item-qty" step="0.01" min="0.01" value="1" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-bold num-font text-right outline-none">
                     </div>
                     <div class="sm:col-span-2">
                         <button type="button" onclick="addItemToBLCart()" class="w-full py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-bold transition flex items-center justify-center gap-1">
@@ -684,12 +766,12 @@
                 <!-- جدول المنتجات المضافة -->
                 <div class="border border-slate-200 rounded-xl overflow-hidden">
                     <table class="w-full text-right text-sm">
-                        <thead class="bg-slate-100 text-slate-600 text-xs font-bold">
+                        <thead class="bg-slate-800 text-white text-xs font-bold">
                             <tr>
-                                <th class="py-2 px-3">المنتج</th>
-                                <th class="py-2 px-3">الثمن</th>
-                                <th class="py-2 px-3">الكمية</th>
-                                <th class="py-2 px-3">المجموع</th>
+                                <th class="py-2 px-3">المنتج (Description)</th>
+                                <th class="py-2 px-3">الثمن (Prix)</th>
+                                <th class="py-2 px-3">الكمية (Qté)</th>
+                                <th class="py-2 px-3">المجموع (Total)</th>
                                 <th class="py-2 px-3 text-center">حذف</th>
                             </tr>
                         </thead>
@@ -715,15 +797,15 @@
                     <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-col justify-center space-y-1.5 text-sm">
                         <div class="flex justify-between">
                             <span class="text-slate-500">المجموع الإجمالي:</span>
-                            <span class="font-black text-base text-slate-900"><span id="bl-total-amount" class="num-font">0.00</span> DH</span>
+                            <span class="font-black text-base text-slate-900"><span id="bl-total-amount" class="num-font">0.00</span> MAD</span>
                         </div>
                         <div class="flex justify-between">
                             <span class="text-slate-500">المبلغ المؤدى:</span>
-                            <span class="font-bold text-emerald-600"><span id="bl-display-paid" class="num-font">0.00</span> DH</span>
+                            <span class="font-bold text-emerald-600"><span id="bl-display-paid" class="num-font">0.00</span> MAD</span>
                         </div>
                         <div class="flex justify-between pt-1.5 border-t border-slate-100">
                             <span class="text-slate-700 font-bold">الباقي (كريدي):</span>
-                            <span class="font-black text-rose-600"><span id="bl-display-remaining" class="num-font">0.00</span> DH</span>
+                            <span class="font-black text-rose-600"><span id="bl-display-remaining" class="num-font">0.00</span> MAD</span>
                         </div>
                     </div>
                 </div>
@@ -741,19 +823,22 @@
         </div>
     </div>
 
-    <!-- 3. نافذة معاينة وطباعة وتصدير Excel لـ Bon de Livraison -->
-    <div id="view-bl-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl my-auto">
-            <div class="flex flex-wrap justify-between items-center gap-2 pb-4 border-b border-slate-200 no-print">
-                <h3 class="font-extrabold text-slate-900">معاينة سند التسليم (Bon de Livraison)</h3>
+    <!-- ========================================================================= -->
+    <!-- 3. نافذة معاينة وطباعة BON DE LIVRAISON بنفس تصميم HYNCOAT QUARTZ SARL -->
+    <!-- ========================================================================= -->
+    <div id="view-bl-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div id="view-bl-modal-box" class="bg-white rounded-2xl max-w-3xl w-full p-3 sm:p-5 shadow-2xl my-auto">
+            <!-- شريط التحكم (يختفي عند الطباعة) -->
+            <div class="flex flex-wrap justify-between items-center gap-2 pb-3 mb-3 border-b border-slate-200 no-print">
+                <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">معاينة Bon de Livraison - HYNCOAT QUARTZ SARL</h3>
                 <div class="flex items-center gap-2">
                     <button id="modal-download-bl-excel-btn" onclick="" class="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold transition">
                         <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                         تحميل Excel
                     </button>
-                    <button onclick="window.print()" class="flex items-center gap-1.5 px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs sm:text-sm font-bold transition">
-                        <i data-lucide="printer" class="w-4 h-4"></i>
-                        طباعة
+                    <button onclick="window.print()" class="flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow">
+                        <i data-lucide="printer" class="w-4 h-4 text-emerald-400"></i>
+                        طباعة Bon de Livraison
                     </button>
                     <button onclick="closeModal('view-bl-modal')" class="p-2 text-slate-400 hover:text-slate-600 rounded-lg">
                         <i data-lucide="x" class="w-5 h-5"></i>
@@ -761,53 +846,105 @@
                 </div>
             </div>
 
-            <div id="printable-bl-area" class="py-6 space-y-6">
-                <div class="flex justify-between items-start border-b-2 border-slate-800 pb-4">
-                    <div>
-                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">سند تسليم / BON DE LIVRAISON</h2>
-                        <p class="text-sm text-slate-500 mt-1">رقم السند: <span id="print-bl-id" class="font-extrabold text-slate-900 num-font"></span></p>
+            <!-- ورقة السند الرسمية بتصميم HYNCOAT QUARTZ SARL -->
+            <div id="printable-bl-area" class="bl-document border border-slate-300 shadow-sm overflow-hidden flex flex-col justify-between min-h-[760px]">
+                <div>
+                    <!-- التموج العلوي الأخضر والأسود مطابق للصورة -->
+                    <div class="w-full overflow-hidden leading-none">
+                        <svg viewBox="0 0 1200 110" preserveAspectRatio="none" class="w-full h-14 sm:h-20 block">
+                            <!-- الشريط الأخضر العلوي -->
+                            <path d="M0,0 L1200,0 L1200,55 Q750,5 0,38 Z" fill="#39d318"></path>
+                            <!-- الشريط الأسود المائل تحته -->
+                            <path d="M0,25 Q580,2 1200,68 L1200,90 Q600,18 0,32 Z" fill="#111111"></path>
+                        </svg>
                     </div>
-                    <div class="text-left">
-                        <p class="text-xs text-slate-500">التاريخ:</p>
-                        <p id="print-bl-date" class="font-bold text-slate-800 num-font"></p>
+
+                    <div class="px-6 sm:px-10 pt-1 pb-6">
+                        <!-- حالة الأداء في المنتصف بالأحمر/البرتقالي تماماً مثل Payé في الصورة -->
+                        <div class="text-center mb-3">
+                            <span id="print-bl-status-text" class="text-2xl sm:text-3xl font-bold tracking-tight" style="color: #d96b43;">Payé</span>
+                        </div>
+
+                        <!-- معلومات الشركة على اليسار وعنوان الوثيقة على اليمين -->
+                        <div class="flex flex-col sm:flex-row justify-between items-start gap-4 mb-5">
+                            <div class="text-xs sm:text-[13px] leading-relaxed text-slate-700">
+                                <h2 class="text-base sm:text-lg font-extrabold text-slate-800 tracking-tight">HYNCOAT QUARTZ SARL</h2>
+                                <p>Avenu Hassan II zankat Abdri imm 3 eme étage appt n 9 Rabat</p>
+                                <p>: +212655170223/+212538818667</p>
+                            </div>
+                            <div class="sm:text-right self-end sm:self-start">
+                                <h1 class="text-2xl sm:text-4xl font-bold text-slate-700 tracking-tight">Bon de Livraison</h1>
+                            </div>
+                        </div>
+
+                        <!-- التاريخ والرقم التسلسلي -->
+                        <div class="text-xs sm:text-[13px] text-slate-800 space-y-1 mb-5">
+                            <div class="flex items-center gap-6">
+                                <span class="font-bold w-24">Date:</span>
+                                <span id="print-bl-date" class="font-medium"></span>
+                            </div>
+                            <div class="flex items-center gap-6">
+                                <span class="font-bold w-24">N° de BL:</span>
+                                <span id="print-bl-id" class="font-bold text-slate-900"></span>
+                            </div>
+                        </div>
+
+                        <!-- معلومات الزبون وعنوان التسليم (عمودان مثل Facturer à / Expédier à) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-[13px] text-slate-800 mb-6">
+                            <div>
+                                <p class="font-bold text-slate-900 mb-0.5">Client / Livrer à :</p>
+                                <p id="print-bl-client" class="font-semibold text-slate-800"></p>
+                                <p id="print-bl-client-ice" class="text-slate-600 mt-0.5"></p>
+                            </div>
+                            <div id="print-bl-ship-box">
+                                <p class="font-bold text-slate-900 mb-0.5">Expédier à :</p>
+                                <p id="print-bl-ship-address" class="text-slate-700"></p>
+                            </div>
+                        </div>
+
+                        <!-- جدول السلع برأس رمادي داكن #333333 مطابق للصورة -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full border-collapse text-xs sm:text-[13px]">
+                                <thead>
+                                    <tr style="background-color: #333333; color: #ffffff;">
+                                        <th class="py-2.5 px-3 text-center font-semibold w-20">Qté</th>
+                                        <th class="py-2.5 px-3 text-left font-semibold">Description</th>
+                                        <th class="py-2.5 px-3 text-right font-semibold w-32">Prix</th>
+                                        <th class="py-2.5 px-3 text-right font-semibold w-36">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="print-bl-items" class="divide-y divide-slate-200 border-b border-slate-300"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- ملخص المبالغ في الأسفل -->
+                        <div class="flex justify-end mt-5">
+                            <div class="w-full sm:w-72 space-y-1.5 text-xs sm:text-[13px] border-t-2 border-slate-800 pt-3">
+                                <div class="flex justify-between font-extrabold text-sm sm:text-base text-slate-900">
+                                    <span>Total :</span>
+                                    <span id="print-bl-total"></span>
+                                </div>
+                                <div class="flex justify-between font-semibold text-emerald-700">
+                                    <span>Montant Payé :</span>
+                                    <span id="print-bl-paid"></span>
+                                </div>
+                                <div class="flex justify-between font-bold text-rose-700 border-t border-slate-200 pt-1.5">
+                                    <span>Reste à Payer :</span>
+                                    <span id="print-bl-remaining"></span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex justify-between items-center">
-                    <div>
-                        <span class="text-xs text-slate-500 block">الزبون / Client:</span>
-                        <span id="print-bl-client" class="text-lg font-extrabold text-slate-900"></span>
-                    </div>
-                    <div id="print-bl-status-badge"></div>
-                </div>
-
-                <table class="w-full text-right border-collapse border border-slate-300 text-sm">
-                    <thead>
-                        <tr class="bg-slate-100 border-b border-slate-300">
-                            <th class="py-2.5 px-3 border-l border-slate-300">المنتج / Désignation</th>
-                            <th class="py-2.5 px-3 border-l border-slate-300">الكمية</th>
-                            <th class="py-2.5 px-3 border-l border-slate-300">ثمن الوحدة</th>
-                            <th class="py-2.5 px-3">المجموع</th>
-                        </tr>
-                    </thead>
-                    <tbody id="print-bl-items" class="divide-y divide-slate-200"></tbody>
-                </table>
-
-                <div class="flex justify-end">
-                    <div class="w-full sm:w-72 bg-slate-50 p-4 rounded-xl border border-slate-300 space-y-2 text-sm">
-                        <div class="flex justify-between font-bold text-base">
-                            <span>المجموع الإجمالي:</span>
-                            <span id="print-bl-total" class="num-font"></span>
-                        </div>
-                        <div class="flex justify-between text-emerald-700 font-bold">
-                            <span>المبلغ المؤدى:</span>
-                            <span id="print-bl-paid" class="num-font"></span>
-                        </div>
-                        <div class="flex justify-between text-rose-700 font-extrabold border-t border-slate-300 pt-2">
-                            <span>المبلغ المتبقي:</span>
-                            <span id="print-bl-remaining" class="num-font"></span>
-                        </div>
-                    </div>
+                <!-- التموج السفلي الأسود والأخضر مطابق للصورة -->
+                <div class="w-full overflow-hidden leading-none mt-6">
+                    <svg viewBox="0 0 1200 100" preserveAspectRatio="none" class="w-full h-12 sm:h-16 block">
+                        <!-- الشريط الأسود المائل -->
+                        <path d="M0,45 Q550,95 1200,15 L1200,45 Q550,105 0,62 Z" fill="#111111"></path>
+                        <!-- الشريط الأخضر السفلي -->
+                        <path d="M0,58 Q550,102 1200,32 L1200,100 L0,100 Z" fill="#39d318"></path>
+                    </svg>
                 </div>
             </div>
         </div>
@@ -853,7 +990,13 @@
     <!-- البرمجة والتخزين المحلي (JavaScript) -->
     <!-- ========================================== -->
     <script>
-        const STORAGE_KEY = 'inventaire_pro_capital_v1';
+        const STORAGE_KEY = 'hyncoat_inventaire_pro_v1';
+
+        const COMPANY_INFO = {
+            name: 'HYNCOAT QUARTZ SARL',
+            address: 'Avenu Hassan II zankat Abdri imm 3 eme étage appt n 9 Rabat',
+            phone: '+212655170223/+212538818667'
+        };
 
         let appData = {
             products: [],
@@ -865,7 +1008,6 @@
 
         let currentBLCart = [];
 
-        // التشغيل الأولي عند فتح التطبيق
         window.addEventListener('DOMContentLoaded', () => {
             loadLocalData();
             initDates();
@@ -885,31 +1027,34 @@
                         isDemo: Boolean(parsed.isDemo)
                     };
                 } else {
-                    // بيانات تجريبية أولية فقط إذا كان التخزين فارغاً تماماً
                     const today = new Date().toISOString().split('T')[0];
                     appData = {
                         products: [
-                            { id: 'demo_p1', name: 'فلتر زيت محرك (Filtre à huile)', buyPrice: 45, sellPrice: 70, stock: 24, date: today },
-                            { id: 'demo_p2', name: 'بطارية سيارة 70Ah', buyPrice: 520, sellPrice: 680, stock: 6, date: today },
-                            { id: 'demo_p3', name: 'صفائح فرامل أمامية (Plaquettes)', buyPrice: 140, sellPrice: 210, stock: 3, date: today }
+                            { id: 'demo_p1', name: 'CENTARI MASTERTINT 2', buyPrice: 600, sellPrice: 800, stock: 12, date: today },
+                            { id: 'demo_p2', name: 'CENTARI MASTERTINT 20', buyPrice: 850, sellPrice: 1100, stock: 8.5, date: today },
+                            { id: 'demo_p3', name: 'VERNIS 2K 400ML', buyPrice: 22, sellPrice: 35, stock: 30, date: today },
+                            { id: 'demo_p4', name: 'DURCISSEUR ACRYL 200ML', buyPrice: 20, sellPrice: 35, stock: 4, date: today }
                         ],
                         sales: [
                             {
                                 id: 'demo_s1',
                                 number: 'BL-001',
                                 date: today,
-                                clientName: 'كراج الأمان - محمد',
+                                clientName: 'Restore Automotive Morocco',
+                                clientIce: '000281221000096',
+                                shipAddress: 'N°07 Hors bab fes salé',
                                 items: [
-                                    { productId: 'demo_p1', name: 'فلتر زيت محرك (Filtre à huile)', buyPrice: 45, sellPrice: 70, qty: 4 },
-                                    { productId: 'demo_p2', name: 'بطارية سيارة 70Ah', buyPrice: 520, sellPrice: 680, qty: 1 }
+                                    { productId: 'demo_p1', name: 'CENTARI MASTERTINT 2', buyPrice: 600, sellPrice: 800, qty: 0.5 },
+                                    { productId: 'demo_p2', name: 'CENTARI MASTERTINT 20', buyPrice: 850, sellPrice: 1100, qty: 0.5 },
+                                    { productId: 'demo_p3', name: 'VERNIS 2K 400ML', buyPrice: 22, sellPrice: 35, qty: 3 }
                                 ],
-                                totalAmount: 960,
-                                paidAmount: 500,
-                                remainingAmount: 460
+                                totalAmount: 1055,
+                                paidAmount: 1055,
+                                remainingAmount: 0
                             }
                         ],
                         expenses: [
-                            { id: 'demo_e1', title: 'ماء وكهرباء', amount: 180, date: today }
+                            { id: 'demo_e1', title: 'نقل وتوصيل', amount: 150, date: today }
                         ],
                         blCounter: 2,
                         isDemo: true
@@ -980,7 +1125,7 @@
             }
         }
 
-        // --- النسخ الاحتياطي والاسترجاع (JSON) ---
+        // --- النسخ الاحتياطي والاسترجاع ---
         function downloadBackupJSON() {
             const dataStr = JSON.stringify(appData, null, 2);
             const blob = new Blob([dataStr], { type: 'application/json' });
@@ -988,9 +1133,10 @@
             const a = document.createElement('a');
             const dateStr = new Date().toISOString().split('T')[0];
             a.href = url;
-            a.download = `Inventaire_Pro_Backup_${dateStr}.json`;
+            a.download = `HYNCOAT_Backup_${dateStr}.json`;
             a.click();
             URL.revokeObjectURL(url);
+            closeModal('backup-modal');
             showToast('تم تحميل ملف النسخة الاحتياطية (JSON)');
         }
 
@@ -1012,6 +1158,7 @@
                         };
                         saveLocalData();
                         refreshAllViews();
+                        closeModal('backup-modal');
                         showToast('تم استرجاع جميع البيانات بنجاح!');
                     } else {
                         showToast('ملف النسخة الاحتياطية غير صالح', 'error');
@@ -1022,6 +1169,36 @@
                 event.target.value = '';
             };
             reader.readAsText(file);
+        }
+
+        function exportFullExcelCSV() {
+            let csv = '\uFEFF';
+            csv += `"${COMPANY_INFO.name}"\n`;
+            csv += `"${COMPANY_INFO.address}"\n`;
+            csv += `"${COMPANY_INFO.phone}"\n\n`;
+
+            csv += `"=== 1. المخزون ورأس المال ==="\n`;
+            csv += `"اسم المنتج","ثمن الشراء (DH)","ثمن البيع (DH)","المخزون","رأس المال (DH)","التاريخ"\n`;
+            appData.products.forEach(p => {
+                const cap = (Number(p.buyPrice) || 0) * (Number(p.stock) || 0);
+                csv += `"${p.name.replace(/"/g, '""')}",${p.buyPrice},${p.sellPrice},${p.stock},${cap.toFixed(2)},"${p.date}"\n`;
+            });
+            csv += `"","","","إجمالي رأس المال (DH)",${calculateTotalBuyCapital().toFixed(2)},""\n\n`;
+
+            csv += `"=== 2. سندات التسليم (Bon de Livraison) ==="\n`;
+            csv += `"N° de BL","التاريخ","الزبون","الإجمالي (MAD)","المؤدى (MAD)","الباقي (MAD)"\n`;
+            appData.sales.forEach(s => {
+                csv += `"${s.number}","${s.date}","${s.clientName.replace(/"/g, '""')}",${s.totalAmount},${s.paidAmount},${s.remainingAmount}\n`;
+            });
+            csv += `\n"=== 3. المصاريف ==="\n`;
+            csv += `"التاريخ","نوع المصروف","القيمة (DH)"\n`;
+            appData.expenses.forEach(e => {
+                csv += `"${e.date}","${e.title.replace(/"/g, '""')}",${e.amount}\n`;
+            });
+
+            downloadCSVFile(csv, `HYNCOAT_Full_Report_${new Date().toISOString().split('T')[0]}.csv`);
+            closeModal('backup-modal');
+            showToast('تم تصدير التقرير الشامل بصيغة Excel');
         }
 
         // --- التنقل وتحديث الواجهات ---
@@ -1118,7 +1295,7 @@
         }
 
         // ==========================================
-        // 1. لوحة القيادة وحساب رأس المال بثمن الشراء
+        // 2. لوحة القيادة وحساب رأس المال بثمن الشراء
         // ==========================================
         function calculateTotalBuyCapital() {
             return appData.products.reduce((sum, p) => {
@@ -1131,14 +1308,12 @@
         function renderDashboard() {
             const selectedMonth = document.getElementById('dashboard-month-filter').value;
 
-            // 1. رأس المال في المخزون بثمن الشراء
             const totalCapitalBuy = calculateTotalBuyCapital();
             const totalUnits = appData.products.reduce((sum, p) => sum + (Number(p.stock) || 0), 0);
             document.getElementById('stat-capital-buy').textContent = formatMoney(totalCapitalBuy);
-            document.getElementById('stat-total-units').textContent = totalUnits;
+            document.getElementById('stat-total-units').textContent = Number(totalUnits.toFixed(2));
             document.getElementById('stat-total-skus').textContent = appData.products.length;
 
-            // 2. مبيعات وأرباح الشهر المختار
             const monthlySalesList = appData.sales.filter(s => s.date && s.date.startsWith(selectedMonth));
             let monthlySalesTotal = 0;
             let monthlyCOGS = 0;
@@ -1152,14 +1327,10 @@
                 });
             });
 
-            // 3. مصاريف الشهر
             const monthlyExpensesList = appData.expenses.filter(e => e.date && e.date.startsWith(selectedMonth));
             const monthlyExpensesTotal = monthlyExpensesList.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-
-            // 4. الربح الصافي للشهر
             const netProfit = (monthlySalesTotal - monthlyCOGS) - monthlyExpensesTotal;
 
-            // 5. مجموع الديون عند الزبناء
             const clientsMap = aggregateClients();
             const clientsArr = Object.values(clientsMap);
             const totalDebts = clientsArr.reduce((sum, c) => sum + c.remaining, 0);
@@ -1167,13 +1338,12 @@
 
             document.getElementById('stat-monthly-sales').textContent = formatMoney(monthlySalesTotal);
             document.getElementById('stat-monthly-bons-count').textContent = monthlySalesList.length;
-            document.getElementById('stat-monthly-items-count').textContent = monthlyItemsSold;
+            document.getElementById('stat-monthly-items-count').textContent = Number(monthlyItemsSold.toFixed(2));
             document.getElementById('stat-monthly-expenses').textContent = formatMoney(monthlyExpensesTotal);
             document.getElementById('stat-net-profit').textContent = formatMoney(netProfit);
             document.getElementById('stat-total-debts').textContent = formatMoney(totalDebts);
             document.getElementById('stat-debtors-count').textContent = debtorsCount;
 
-            // تنبيهات المخزون المنخفض
             const lowStockContainer = document.getElementById('dashboard-low-stock-list');
             const lowStockProducts = appData.products.filter(p => Number(p.stock) < 5);
             if (lowStockProducts.length === 0) {
@@ -1183,7 +1353,7 @@
                     <div class="py-2.5 flex justify-between items-center">
                         <div>
                             <p class="font-bold text-slate-800 text-sm">${escapeHTML(p.name)}</p>
-                            <p class="text-xs text-slate-400">ثمن الشراء: <span class="num-font">${formatMoney(p.buyPrice)}</span> DH | البيع: <span class="num-font">${formatMoney(p.sellPrice)}</span> DH</p>
+                            <p class="text-xs text-slate-400">الشراء: <span class="num-font">${formatMoney(p.buyPrice)}</span> DH | البيع: <span class="num-font">${formatMoney(p.sellPrice)}</span> DH</p>
                         </div>
                         <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${Number(p.stock) === 0 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">
                             المتبقي: <span class="num-font">${p.stock}</span>
@@ -1192,7 +1362,6 @@
                 `).join('');
             }
 
-            // سندات الشهر
             const recentSalesContainer = document.getElementById('dashboard-recent-sales');
             const monthSalesRev = [...monthlySalesList].reverse();
             if (monthSalesRev.length === 0) {
@@ -1216,11 +1385,11 @@
         }
 
         // ==========================================
-        // 2. المخزون والمنتجات (Inventory)
+        // 3. المخزون والمنتجات (INVENTORY)
         // ==========================================
         function updateModalCapitalPreview() {
             const buy = parseFloat(document.getElementById('prod-buy-price').value) || 0;
-            const stock = parseInt(document.getElementById('prod-stock').value) || 0;
+            const stock = parseFloat(document.getElementById('prod-stock').value) || 0;
             document.getElementById('modal-prod-capital-preview').textContent = formatMoney(buy * stock);
         }
 
@@ -1254,7 +1423,7 @@
             const name = document.getElementById('prod-name').value.trim();
             const buyPrice = parseFloat(document.getElementById('prod-buy-price').value) || 0;
             const sellPrice = parseFloat(document.getElementById('prod-sell-price').value) || 0;
-            const stock = parseInt(document.getElementById('prod-stock').value) || 0;
+            const stock = parseFloat(document.getElementById('prod-stock').value) || 0;
             const date = document.getElementById('prod-date').value;
 
             if (!name) return;
@@ -1312,7 +1481,7 @@
                         <td class="py-3.5 px-4 font-bold text-emerald-700"><span class="num-font">${formatMoney(p.sellPrice)}</span> DH</td>
                         <td class="py-3.5 px-4">
                             <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-extrabold ${isLow ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-800'}">
-                                <span class="num-font">${p.stock}</span> قطعة
+                                <span class="num-font">${p.stock}</span>
                             </span>
                         </td>
                         <td class="py-3.5 px-4 font-black text-brand-700"><span class="num-font">${formatMoney(itemCapital)}</span> DH</td>
@@ -1337,24 +1506,27 @@
                 showToast('لا توجد منتجات لتصديرها', 'error');
                 return;
             }
-            let csv = '\uFEFF"اسم المنتج","ثمن الشراء (DH)","ثمن البيع (DH)","عدد المخزون","رأس المال بثمن الشراء (DH)","تاريخ الإدخال"\n';
+            let csv = '\uFEFF"HYNCOAT QUARTZ SARL - Inventaire"\n';
+            csv += '"اسم المنتج","ثمن الشراء (DH)","ثمن البيع (DH)","عدد المخزون","رأس المال بثمن الشراء (DH)","تاريخ الإدخال"\n';
             appData.products.forEach(p => {
                 const itemCap = (Number(p.buyPrice) || 0) * (Number(p.stock) || 0);
                 csv += `"${p.name.replace(/"/g, '""')}",${p.buyPrice},${p.sellPrice},${p.stock},${itemCap.toFixed(2)},"${p.date}"\n`;
             });
             csv += `\n"","","","المجموع الكلي لرأس المال (DH)",${calculateTotalBuyCapital().toFixed(2)},""\n`;
-            downloadCSVFile(csv, `Inventaire_Stock_${new Date().toISOString().split('T')[0]}.csv`);
+            downloadCSVFile(csv, `HYNCOAT_Inventaire_${new Date().toISOString().split('T')[0]}.csv`);
             showToast('تم تصدير المخزون ورأس المال إلى Excel');
         }
 
         // ==========================================
-        // 3. المبيعات و Bon de Livraison
+        // 4. المبيعات و Bon de Livraison
         // ==========================================
         function openNewBLModal() {
             currentBLCart = [];
-            const nextNum = String(appData.blCounter).padStart(3, '0');
-            document.getElementById('bl-preview-number').textContent = `BL-${nextNum}`;
+            const nextNum = `BL-${String(appData.blCounter).padStart(3, '0')}`;
+            document.getElementById('bl-number-input').value = nextNum;
             document.getElementById('bl-client-name').value = '';
+            document.getElementById('bl-client-ice').value = '';
+            document.getElementById('bl-ship-address').value = '';
             document.getElementById('bl-date').value = new Date().toISOString().split('T')[0];
             document.getElementById('bl-payment-status').value = 'paid';
             document.getElementById('bl-partial-amount-box').classList.add('hidden');
@@ -1366,7 +1538,7 @@
             select.innerHTML = `<option value="">-- اختر منتجاً --</option>` + 
                 appData.products.map(p => `
                     <option value="${p.id}" ${Number(p.stock) <= 0 ? 'disabled' : ''}>
-                        ${escapeHTML(p.name)} (المخزون: ${p.stock} | الثمن: ${formatMoney(p.sellPrice)} DH)
+                        ${escapeHTML(p.name)} (المخزون: ${p.stock} | الثمن: ${formatMoney(p.sellPrice)} MAD)
                     </option>
                 `).join('');
 
@@ -1392,7 +1564,7 @@
         function addItemToBLCart() {
             const prodId = document.getElementById('bl-select-product').value;
             const sellPrice = parseFloat(document.getElementById('bl-item-price').value);
-            const qty = parseInt(document.getElementById('bl-item-qty').value);
+            const qty = parseFloat(document.getElementById('bl-item-qty').value);
 
             if (!prodId || isNaN(sellPrice) || sellPrice < 0 || isNaN(qty) || qty <= 0) {
                 showToast('يرجى اختيار المنتج وإدخال الثمن والكمية', 'error');
@@ -1405,13 +1577,13 @@
             const existing = currentBLCart.find(item => item.productId === prodId);
             const alreadyQty = existing ? existing.qty : 0;
 
-            if (alreadyQty + qty > Number(prod.stock)) {
-                showToast(`الكمية المطلوبة أكبر من المتوفر (${prod.stock} قطعة)`, 'error');
+            if (alreadyQty + qty > Number(prod.stock) + 0.0001) {
+                showToast(`الكمية المطلوبة أكبر من المتوفر (${prod.stock})`, 'error');
                 return;
             }
 
             if (existing) {
-                existing.qty += qty;
+                existing.qty = Number((existing.qty + qty).toFixed(3));
                 existing.sellPrice = sellPrice;
             } else {
                 currentBLCart.push({
@@ -1442,9 +1614,9 @@
                 tbody.innerHTML = currentBLCart.map((item, idx) => `
                     <tr>
                         <td class="py-2 px-3 font-bold text-slate-800">${escapeHTML(item.name)}</td>
-                        <td class="py-2 px-3 num-font">${formatMoney(item.sellPrice)} DH</td>
+                        <td class="py-2 px-3 num-font">${formatMoney(item.sellPrice)} MAD</td>
                         <td class="py-2 px-3 font-bold num-font">${item.qty}</td>
-                        <td class="py-2 px-3 font-extrabold text-brand-700 num-font">${formatMoney(item.sellPrice * item.qty)} DH</td>
+                        <td class="py-2 px-3 font-extrabold text-brand-700 num-font">${formatMoney(item.sellPrice * item.qty)} MAD</td>
                         <td class="py-2 px-3 text-center">
                             <button type="button" onclick="removeBLCartItem(${idx})" class="text-rose-500 hover:text-rose-700 p-1">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -1482,7 +1654,10 @@
         }
 
         function confirmAndSaveBL() {
-            const clientName = document.getElementById('bl-client-name').value.trim() || 'زبون عابر';
+            const blNumber = document.getElementById('bl-number-input').value.trim() || `BL-${String(appData.blCounter).padStart(3, '0')}`;
+            const clientName = document.getElementById('bl-client-name').value.trim() || 'Client Passager';
+            const clientIce = document.getElementById('bl-client-ice').value.trim();
+            const shipAddress = document.getElementById('bl-ship-address').value.trim();
             const date = document.getElementById('bl-date').value;
             const status = document.getElementById('bl-payment-status').value;
 
@@ -1491,52 +1666,57 @@
                 return;
             }
 
-            const totalAmount = currentBLCart.reduce((sum, item) => sum + (item.sellPrice * item.qty), 0);
+            const totalAmount = Number(currentBLCart.reduce((sum, item) => sum + (item.sellPrice * item.qty), 0).toFixed(2));
             let paidAmount = 0;
             if (status === 'paid') paidAmount = totalAmount;
             else if (status === 'partial') {
                 paidAmount = parseFloat(document.getElementById('bl-paid-amount').value) || 0;
                 if (paidAmount > totalAmount) paidAmount = totalAmount;
             }
-            const remainingAmount = Math.max(0, totalAmount - paidAmount);
+            paidAmount = Number(paidAmount.toFixed(2));
+            const remainingAmount = Number(Math.max(0, totalAmount - paidAmount).toFixed(2));
 
             // خصم الكميات المباعة من المخزون تلقائياً
             currentBLCart.forEach(cartItem => {
                 const prod = appData.products.find(p => p.id === cartItem.productId);
                 if (prod) {
-                    prod.stock = Math.max(0, Number(prod.stock) - Number(cartItem.qty));
+                    prod.stock = Number(Math.max(0, Number(prod.stock) - Number(cartItem.qty)).toFixed(3));
                 }
             });
 
-            const blNumber = `BL-${String(appData.blCounter).padStart(3, '0')}`;
             appData.blCounter += 1;
 
-            appData.sales.push({
+            const newSale = {
                 id: 'sale_' + Date.now(),
                 number: blNumber,
                 date,
                 clientName,
+                clientIce,
+                shipAddress,
                 items: [...currentBLCart],
                 totalAmount,
                 paidAmount,
                 remainingAmount
-            });
+            };
 
+            appData.sales.push(newSale);
             appData.isDemo = false;
             closeModal('new-bl-modal');
             saveLocalData();
             refreshAllViews();
             showToast(`تم إتمام ${blNumber} وخصم المخزون بنجاح`);
+
+            // فتح معاينة السند مباشرة بعد الإنشاء
+            viewAndPrintBL(newSale.id);
         }
 
         function deleteSale(saleId) {
             const sale = appData.sales.find(s => s.id === saleId);
             if (!sale) return;
-            // استرجاع الكميات للمخزون عند إلغاء السند
             (sale.items || []).forEach(item => {
                 const prod = appData.products.find(p => p.id === item.productId);
                 if (prod) {
-                    prod.stock = Number(prod.stock) + Number(item.qty);
+                    prod.stock = Number((Number(prod.stock) + Number(item.qty)).toFixed(3));
                 }
             });
             appData.sales = appData.sales.filter(s => s.id !== saleId);
@@ -1547,11 +1727,11 @@
 
         function getPaymentBadgeHTML(remaining, total) {
             if (remaining <= 0.01) {
-                return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">خالص</span>`;
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Payé (خالص)</span>`;
             } else if (remaining < total) {
-                return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">دفعة جزئية</span>`;
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Partiel (جزئي)</span>`;
             } else {
-                return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">غير خالص</span>`;
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Non payé</span>`;
             }
         }
 
@@ -1578,25 +1758,26 @@
 
             tbody.innerHTML = filtered.map(s => `
                 <tr class="hover:bg-slate-50 transition">
-                    <td class="py-3.5 px-4 font-black text-brand-600 num-font">${s.number}</td>
+                    <td class="py-3.5 px-4 font-black text-brand-600 num-font">${escapeHTML(s.number)}</td>
                     <td class="py-3.5 px-4 text-slate-500 text-xs num-font">${s.date}</td>
                     <td class="py-3.5 px-4 font-bold text-slate-800">${escapeHTML(s.clientName)}</td>
-                    <td class="py-3.5 px-4 font-extrabold text-slate-800"><span class="num-font">${formatMoney(s.totalAmount)}</span> DH</td>
-                    <td class="py-3.5 px-4 font-bold text-emerald-600"><span class="num-font">${formatMoney(s.paidAmount)}</span> DH</td>
+                    <td class="py-3.5 px-4 font-extrabold text-slate-800"><span class="num-font">${formatMoney(s.totalAmount)}</span> MAD</td>
+                    <td class="py-3.5 px-4 font-bold text-emerald-600"><span class="num-font">${formatMoney(s.paidAmount)}</span> MAD</td>
                     <td class="py-3.5 px-4 font-extrabold ${s.remainingAmount > 0.01 ? 'text-rose-600' : 'text-slate-400'}">
-                        <span class="num-font">${formatMoney(s.remainingAmount)}</span> DH
+                        <span class="num-font">${formatMoney(s.remainingAmount)}</span> MAD
                     </td>
                     <td class="py-3.5 px-4">${getPaymentBadgeHTML(s.remainingAmount, s.totalAmount)}</td>
                     <td class="py-3.5 px-4 text-center">
                         <div class="flex items-center justify-center gap-1">
-                            <button onclick="downloadBLExcel('${s.id}')" title="تحميل Bon على شكل Excel" class="flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-bold transition">
-                                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                            <button onclick="viewAndPrintBL('${s.id}')" title="معاينة وطباعة Bon de Livraison" class="flex items-center gap-1 px-2.5 py-1.5 bg-slate-900 text-white hover:bg-slate-800 rounded-lg text-xs font-bold transition">
+                                <i data-lucide="printer" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                <span>طباعة</span>
+                            </button>
+                            <button onclick="downloadBLExcel('${s.id}')" title="تحميل Excel" class="flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-bold transition">
+                                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
                                 <span>Excel</span>
                             </button>
-                            <button onclick="viewAndPrintBL('${s.id}')" title="معاينة وطباعة" class="p-2 text-brand-600 hover:bg-brand-50 rounded-lg transition">
-                                <i data-lucide="printer" class="w-4 h-4"></i>
-                            </button>
-                            <button onclick="deleteSale('${s.id}')" title="إلغاء السند وإرجاع المخزون" class="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition">
+                            <button onclick="deleteSale('${s.id}')" title="إلغاء السند" class="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -1610,25 +1791,30 @@
             if (!sale) return;
 
             const statusLabel = sale.remainingAmount <= 0.01 
-                ? 'خالص بالكامل' 
-                : (sale.paidAmount > 0.01 ? 'دفعة جزئية' : 'غير خالص (كريدي)');
+                ? 'Payé' 
+                : (sale.paidAmount > 0.01 ? 'Partiel' : 'Non payé');
 
             let csv = '\uFEFF';
-            csv += `"سند تسليم / BON DE LIVRAISON"\n`;
-            csv += `"رقم السند","${sale.number}"\n`;
-            csv += `"الزبون","${sale.clientName.replace(/"/g, '""')}"\n`;
-            csv += `"التاريخ","${sale.date}"\n`;
-            csv += `"حالة الأداء","${statusLabel}"\n\n`;
+            csv += `"${COMPANY_INFO.name}"\n`;
+            csv += `"${COMPANY_INFO.address}"\n`;
+            csv += `"${COMPANY_INFO.phone}"\n\n`;
+            csv += `"BON DE LIVRAISON"\n`;
+            csv += `"N° de BL","${sale.number}"\n`;
+            csv += `"Date","${sale.date}"\n`;
+            csv += `"Client","${sale.clientName.replace(/"/g, '""')}"\n`;
+            if (sale.clientIce) csv += `"ICE","${sale.clientIce}"\n`;
+            if (sale.shipAddress) csv += `"Expédier à","${sale.shipAddress.replace(/"/g, '""')}"\n`;
+            csv += `"Statut","${statusLabel}"\n\n`;
 
-            csv += `"المنتج","الكمية","ثمن الوحدة (DH)","المجموع (DH)"\n`;
+            csv += `"Qté","Description","Prix (MAD)","Total (MAD)"\n`;
             (sale.items || []).forEach(item => {
                 const lineTotal = (Number(item.sellPrice) || 0) * (Number(item.qty) || 0);
-                csv += `"${item.name.replace(/"/g, '""')}",${item.qty},${Number(item.sellPrice).toFixed(2)},${lineTotal.toFixed(2)}\n`;
+                csv += `${item.qty},"${item.name.replace(/"/g, '""')}",${Number(item.sellPrice).toFixed(2)},${lineTotal.toFixed(2)}\n`;
             });
 
-            csv += `\n"","","المجموع الإجمالي (DH)",${Number(sale.totalAmount).toFixed(2)}\n`;
-            csv += `"","","المبلغ المؤدى (DH)",${Number(sale.paidAmount).toFixed(2)}\n`;
-            csv += `"","","المبلغ المتبقي (DH)",${Number(sale.remainingAmount).toFixed(2)}\n`;
+            csv += `\n"","","Total (MAD)",${Number(sale.totalAmount).toFixed(2)}\n`;
+            csv += `"","","Montant Payé (MAD)",${Number(sale.paidAmount).toFixed(2)}\n`;
+            csv += `"","","Reste à Payer (MAD)",${Number(sale.remainingAmount).toFixed(2)}\n`;
 
             downloadCSVFile(csv, `${sale.number}_${sale.clientName.replace(/\s+/g, '_')}.csv`);
             showToast(`تم تحميل ${sale.number} بصيغة Excel`);
@@ -1639,29 +1825,60 @@
             if (!sale) return;
 
             document.getElementById('modal-download-bl-excel-btn').setAttribute('onclick', `downloadBLExcel('${sale.id}')`);
-            document.getElementById('print-bl-id').textContent = sale.number;
-            document.getElementById('print-bl-date').textContent = sale.date;
-            document.getElementById('print-bl-client').textContent = sale.clientName;
-            document.getElementById('print-bl-status-badge').innerHTML = getPaymentBadgeHTML(sale.remainingAmount, sale.totalAmount);
 
-            document.getElementById('print-bl-items').innerHTML = (sale.items || []).map(item => `
-                <tr>
-                    <td class="py-2.5 px-3 border-l border-slate-300 font-bold">${escapeHTML(item.name)}</td>
-                    <td class="py-2.5 px-3 border-l border-slate-300 num-font">${item.qty}</td>
-                    <td class="py-2.5 px-3 border-l border-slate-300 num-font">${formatMoney(item.sellPrice)} DH</td>
-                    <td class="py-2.5 px-3 font-bold num-font">${formatMoney(item.sellPrice * item.qty)} DH</td>
+            // حالة الأداء في أعلى الورقة مثل الصورة (Payé / Partiel / Non payé)
+            const statusEl = document.getElementById('print-bl-status-text');
+            if (sale.remainingAmount <= 0.01) {
+                statusEl.textContent = 'Payé';
+                statusEl.style.color = '#d96b43';
+            } else if (sale.paidAmount > 0.01) {
+                statusEl.textContent = 'Partiel';
+                statusEl.style.color = '#d97706';
+            } else {
+                statusEl.textContent = 'Non payé';
+                statusEl.style.color = '#dc2626';
+            }
+
+            document.getElementById('print-bl-date').textContent = sale.date;
+            document.getElementById('print-bl-id').textContent = sale.number;
+            document.getElementById('print-bl-client').textContent = sale.clientName;
+
+            const iceEl = document.getElementById('print-bl-client-ice');
+            if (sale.clientIce) {
+                iceEl.textContent = `ICE: ${sale.clientIce}`;
+                iceEl.classList.remove('hidden');
+            } else {
+                iceEl.classList.add('hidden');
+            }
+
+            const shipBox = document.getElementById('print-bl-ship-box');
+            const shipAddr = document.getElementById('print-bl-ship-address');
+            if (sale.shipAddress) {
+                shipAddr.textContent = sale.shipAddress;
+                shipBox.classList.remove('hidden');
+            } else {
+                shipAddr.textContent = '-';
+                shipBox.classList.remove('hidden');
+            }
+
+            document.getElementById('print-bl-items').innerHTML = (sale.items || []).map((item, idx) => `
+                <tr class="${idx % 2 === 1 ? 'bg-slate-50/70' : 'bg-white'}">
+                    <td class="py-2.5 px-3 text-center text-slate-700 font-medium">${item.qty}</td>
+                    <td class="py-2.5 px-3 text-left font-medium text-slate-800">${escapeHTML(item.name)}</td>
+                    <td class="py-2.5 px-3 text-right text-slate-700">${formatMoney(item.sellPrice)}MAD</td>
+                    <td class="py-2.5 px-3 text-right font-semibold text-slate-900">${formatMoney(item.sellPrice * item.qty)}MAD</td>
                 </tr>
             `).join('');
 
-            document.getElementById('print-bl-total').textContent = `${formatMoney(sale.totalAmount)} DH`;
-            document.getElementById('print-bl-paid').textContent = `${formatMoney(sale.paidAmount)} DH`;
-            document.getElementById('print-bl-remaining').textContent = `${formatMoney(sale.remainingAmount)} DH`;
+            document.getElementById('print-bl-total').textContent = `${formatMoney(sale.totalAmount)} MAD`;
+            document.getElementById('print-bl-paid').textContent = `${formatMoney(sale.paidAmount)} MAD`;
+            document.getElementById('print-bl-remaining').textContent = `${formatMoney(sale.remainingAmount)} MAD`;
 
             openModal('view-bl-modal');
         }
 
         // ==========================================
-        // 4. الزبناء والديون (Clients & Debts)
+        // 5. الزبناء والديون (CLIENTS & CREDITS)
         // ==========================================
         function aggregateClients() {
             const map = {};
@@ -1756,8 +1973,8 @@
             appData.sales.forEach(sale => {
                 if (sale.clientName.trim() === clientName && sale.remainingAmount > 0 && payment > 0) {
                     const payForThisSale = Math.min(sale.remainingAmount, payment);
-                    sale.paidAmount = Number(sale.paidAmount) + payForThisSale;
-                    sale.remainingAmount = Math.max(0, Number(sale.remainingAmount) - payForThisSale);
+                    sale.paidAmount = Number((Number(sale.paidAmount) + payForThisSale).toFixed(2));
+                    sale.remainingAmount = Number(Math.max(0, Number(sale.remainingAmount) - payForThisSale).toFixed(2));
                     payment -= payForThisSale;
                 }
             });
@@ -1769,7 +1986,7 @@
         }
 
         // ==========================================
-        // 5. المصاريف (Expenses)
+        // 6. المصاريف (EXPENSES)
         // ==========================================
         function onExpenseCategoryChange() {
             const category = document.getElementById('exp-category').value;
@@ -1854,11 +2071,12 @@
                 showToast('لا توجد مصاريف لتصديرها', 'error');
                 return;
             }
-            let csv = '\uFEFF"التاريخ","نوع المصروف","قيمة المصروف (DH)"\n';
+            let csv = '\uFEFF"HYNCOAT QUARTZ SARL - Dépenses"\n';
+            csv += '"التاريخ","نوع المصروف","قيمة المصروف (DH)"\n';
             appData.expenses.forEach(e => {
                 csv += `"${e.date}","${e.title.replace(/"/g, '""')}",${Number(e.amount).toFixed(2)}\n`;
             });
-            downloadCSVFile(csv, `Depenses_${new Date().toISOString().split('T')[0]}.csv`);
+            downloadCSVFile(csv, `HYNCOAT_Depenses_${new Date().toISOString().split('T')[0]}.csv`);
             showToast('تم تصدير المصاريف إلى Excel');
         }
 
