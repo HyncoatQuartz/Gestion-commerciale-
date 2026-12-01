@@ -207,6 +207,11 @@
                         الموردون
                         <span id="badge-suppliers-desk" class="hidden bg-rose-600 text-white text-[11px] px-1.5 py-0.5 rounded-full num-font">0</span>
                     </button>
+                    <button onclick="switchTab('checks')" data-tab="checks" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="landmark" class="w-4 h-4"></i>
+                        تقرير الشيكات
+                        <span id="badge-checks-desk" class="hidden bg-purple-600 text-white text-[11px] px-1.5 py-0.5 rounded-full num-font">0</span>
+                    </button>
                     <button onclick="switchTab('expenses')" data-tab="expenses" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-slate-600 hover:bg-slate-100">
                         <i data-lucide="wallet" class="w-4 h-4"></i>
                         المصاريف
@@ -215,35 +220,40 @@
             </div>
         </header>
 
-        <!-- شريط التنقل السفلي للهاتف (6 عناصر متناسقة ومرفوعة عن أزرار الهاتف) -->
-        <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-30 flex justify-around items-end px-1 shadow-[0_-6px_18px_rgba(0,0,0,0.08)] no-print" id="mobile-nav">
-            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-1 rounded-xl text-brand-600 font-bold text-[10px] leading-tight flex-1">
-                <i data-lucide="layout-dashboard" class="w-4 h-4 mb-1"></i>
+        <!-- شريط التنقل السفلي للهاتف (متناسق ومرفوع عن أزرار الهاتف) -->
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-30 flex justify-around items-end px-0.5 shadow-[0_-6px_18px_rgba(0,0,0,0.08)] no-print" id="mobile-nav">
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-brand-600 font-bold text-[9.5px] leading-tight flex-1">
+                <i data-lucide="layout-dashboard" class="w-4 h-4 mb-0.5"></i>
                 <span>الرئيسية</span>
             </button>
-            <button onclick="switchTab('inventory')" data-tab="inventory" class="mob-nav-btn relative flex flex-col items-center justify-center py-1 px-1 rounded-xl text-slate-500 font-bold text-[10px] leading-tight flex-1">
-                <i data-lucide="package" class="w-4 h-4 mb-1"></i>
+            <button onclick="switchTab('inventory')" data-tab="inventory" class="mob-nav-btn relative flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-slate-500 font-bold text-[9.5px] leading-tight flex-1">
+                <i data-lucide="package" class="w-4 h-4 mb-0.5"></i>
                 <span>المخزون</span>
-                <span id="badge-low-stock-mob" class="hidden absolute top-0 right-1 bg-rose-500 text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full num-font">0</span>
+                <span id="badge-low-stock-mob" class="hidden absolute top-0 right-0.5 bg-rose-500 text-white text-[8px] w-3.5 h-3.5 flex items-center justify-center rounded-full num-font">0</span>
             </button>
-            <button onclick="switchTab('sales')" data-tab="sales" class="mob-nav-btn relative flex flex-col items-center justify-end py-1 px-1 rounded-xl text-slate-500 font-bold text-[10px] leading-tight flex-1">
-                <div class="bg-emerald-600 text-white p-2 rounded-2xl -mt-7 mb-0.5 shadow-lg border-2 border-white">
+            <button onclick="switchTab('sales')" data-tab="sales" class="mob-nav-btn relative flex flex-col items-center justify-end py-1 px-0.5 rounded-xl text-slate-500 font-bold text-[9.5px] leading-tight flex-1">
+                <div class="bg-emerald-600 text-white p-1.5 rounded-2xl -mt-7 mb-0.5 shadow-lg border-2 border-white">
                     <i data-lucide="file-text" class="w-4 h-4"></i>
                 </div>
                 <span class="text-emerald-700 font-extrabold">المبيعات</span>
             </button>
-            <button onclick="switchTab('clients')" data-tab="clients" class="mob-nav-btn relative flex flex-col items-center justify-center py-1 px-1 rounded-xl text-slate-500 font-bold text-[10px] leading-tight flex-1">
-                <i data-lucide="users" class="w-4 h-4 mb-1"></i>
+            <button onclick="switchTab('clients')" data-tab="clients" class="mob-nav-btn relative flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-slate-500 font-bold text-[9.5px] leading-tight flex-1">
+                <i data-lucide="users" class="w-4 h-4 mb-0.5"></i>
                 <span>الزبناء</span>
-                <span id="badge-debts-mob" class="hidden absolute top-0 right-1 bg-amber-500 text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full num-font">0</span>
+                <span id="badge-debts-mob" class="hidden absolute top-0 right-0.5 bg-amber-500 text-white text-[8px] w-3.5 h-3.5 flex items-center justify-center rounded-full num-font">0</span>
             </button>
-            <button onclick="switchTab('suppliers')" data-tab="suppliers" class="mob-nav-btn relative flex flex-col items-center justify-center py-1 px-1 rounded-xl text-slate-500 font-bold text-[10px] leading-tight flex-1">
-                <i data-lucide="truck" class="w-4 h-4 mb-1"></i>
+            <button onclick="switchTab('suppliers')" data-tab="suppliers" class="mob-nav-btn relative flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-slate-500 font-bold text-[9.5px] leading-tight flex-1">
+                <i data-lucide="truck" class="w-4 h-4 mb-0.5"></i>
                 <span>الموردون</span>
-                <span id="badge-suppliers-mob" class="hidden absolute top-0 right-1 bg-rose-600 text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full num-font">0</span>
+                <span id="badge-suppliers-mob" class="hidden absolute top-0 right-0.5 bg-rose-600 text-white text-[8px] w-3.5 h-3.5 flex items-center justify-center rounded-full num-font">0</span>
             </button>
-            <button onclick="switchTab('expenses')" data-tab="expenses" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-1 rounded-xl text-slate-500 font-bold text-[10px] leading-tight flex-1">
-                <i data-lucide="wallet" class="w-4 h-4 mb-1"></i>
+            <button onclick="switchTab('checks')" data-tab="checks" class="mob-nav-btn relative flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-slate-500 font-bold text-[9.5px] leading-tight flex-1">
+                <i data-lucide="landmark" class="w-4 h-4 mb-0.5"></i>
+                <span>الشيكات</span>
+                <span id="badge-checks-mob" class="hidden absolute top-0 right-0.5 bg-purple-600 text-white text-[8px] w-3.5 h-3.5 flex items-center justify-center rounded-full num-font">0</span>
+            </button>
+            <button onclick="switchTab('expenses')" data-tab="expenses" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-slate-500 font-bold text-[9.5px] leading-tight flex-1">
+                <i data-lucide="wallet" class="w-4 h-4 mb-0.5"></i>
                 <span>المصاريف</span>
             </button>
         </nav>
@@ -317,14 +327,17 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <!-- مبيعات الشهر -->
                     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="flex justify-between items-start">
+                        <div class="flex justify-between items-start gap-2">
                             <div>
-                                <p class="text-xs font-bold text-slate-500">مبيعات الشهر</p>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <p class="text-xs font-bold text-slate-500">مبيعات الشهر</p>
+                                    <span id="comp-sales-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-600 num-font">0%</span>
+                                </div>
                                 <h3 class="text-2xl font-black text-emerald-600 mt-1.5">
                                     <span id="stat-monthly-sales" class="num-font">0.00</span> <span class="text-sm font-bold">DH</span>
                                 </h3>
                             </div>
-                            <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                            <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl shrink-0">
                                 <i data-lucide="trending-up" class="w-6 h-6"></i>
                             </div>
                         </div>
@@ -352,7 +365,7 @@
                         </div>
                     </div>
 
-                    <!-- الربح الصافي للشهر + نسبة الربح الصافي (%) -->
+                    <!-- الربح الصافي للشهر + نسبة الربح الصافي (%) + مقارنة بالشهر السابق -->
                     <div class="bg-gradient-to-br from-emerald-600 to-teal-800 p-5 rounded-2xl text-white shadow-md">
                         <div class="flex justify-between items-start gap-2">
                             <div>
@@ -370,9 +383,9 @@
                                 <i data-lucide="percent" class="w-6 h-6 text-white"></i>
                             </div>
                         </div>
-                        <div class="text-[11px] text-emerald-100 mt-3 pt-2.5 border-t border-white/15 flex justify-between items-center">
-                            <span>نسبة الربح الصافي: <strong id="stat-net-margin-text" class="num-font text-white">0.0%</strong></span>
-                            <span>الخام: <strong id="stat-gross-margin-text" class="num-font text-white">0.0%</strong></span>
+                        <div class="text-[11px] text-emerald-100 mt-3 pt-2.5 border-t border-white/15 flex justify-between items-center gap-1">
+                            <span>نسبة الربح: <strong id="stat-net-margin-text" class="num-font text-white">0.0%</strong></span>
+                            <span id="comp-profit-badge" class="px-1.5 py-0.5 rounded bg-white/15 text-white font-bold num-font">0% عن السابق</span>
                         </div>
                     </div>
 
@@ -395,6 +408,77 @@
                         <div class="text-xs mt-2.5 pt-2 border-t border-slate-100 flex justify-between items-center">
                             <button onclick="switchTab('clients')" class="text-amber-700 font-extrabold hover:underline">الزبناء (<span id="stat-debtors-count" class="num-font">0</span>)</button>
                             <button onclick="switchTab('suppliers')" class="text-rose-700 font-extrabold hover:underline">الموردون (<span id="stat-suppliers-overdue-dash" class="num-font">0</span> متأخرة)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- بطاقة المقارنة الشهرية (الشهر المختار مقابل الشهر السابق) -->
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pb-3 mb-3 border-b border-slate-100">
+                        <h3 class="font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                            <span class="p-1.5 bg-indigo-50 text-indigo-600 rounded-xl">
+                                <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                            </span>
+                            <span>المقارنة الشهرية (<span id="comp-current-label" class="text-brand-700 num-font">--</span> مقابل <span id="comp-prev-label" class="text-slate-500 num-font">--</span>)</span>
+                        </h3>
+                        <span class="text-[11px] font-bold text-slate-400">مقارنة تلقائية للأداء المالي</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <!-- مقارنة المبيعات -->
+                        <div class="bg-slate-50 border border-slate-200/80 p-3.5 rounded-xl">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-xs font-bold text-slate-600">تطور المبيعات</span>
+                                <span id="comp-card-sales-pct" class="px-2 py-0.5 rounded-full text-[11px] font-black bg-slate-200 text-slate-700 num-font">0.0%</span>
+                            </div>
+                            <div class="flex items-baseline justify-between mt-1.5">
+                                <div>
+                                    <div class="text-[10px] text-slate-400">الشهر الحالي</div>
+                                    <div class="text-sm font-black text-slate-900 num-font"><span id="comp-cur-sales">0.00</span> DH</div>
+                                </div>
+                                <div class="text-left">
+                                    <div class="text-[10px] text-slate-400">الشهر السابق</div>
+                                    <div class="text-xs font-bold text-slate-500 num-font"><span id="comp-prev-sales">0.00</span> DH</div>
+                                </div>
+                            </div>
+                            <div id="comp-diff-sales" class="text-[11px] font-bold text-slate-500 mt-1.5 pt-1.5 border-t border-slate-200/70 num-font">الفرق: 0.00 DH</div>
+                        </div>
+
+                        <!-- مقارنة المصاريف -->
+                        <div class="bg-slate-50 border border-slate-200/80 p-3.5 rounded-xl">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-xs font-bold text-slate-600">تطور المصاريف</span>
+                                <span id="comp-card-exp-pct" class="px-2 py-0.5 rounded-full text-[11px] font-black bg-slate-200 text-slate-700 num-font">0.0%</span>
+                            </div>
+                            <div class="flex items-baseline justify-between mt-1.5">
+                                <div>
+                                    <div class="text-[10px] text-slate-400">الشهر الحالي</div>
+                                    <div class="text-sm font-black text-rose-600 num-font"><span id="comp-cur-exp">0.00</span> DH</div>
+                                </div>
+                                <div class="text-left">
+                                    <div class="text-[10px] text-slate-400">الشهر السابق</div>
+                                    <div class="text-xs font-bold text-slate-500 num-font"><span id="comp-prev-exp">0.00</span> DH</div>
+                                </div>
+                            </div>
+                            <div id="comp-diff-exp" class="text-[11px] font-bold text-slate-500 mt-1.5 pt-1.5 border-t border-slate-200/70 num-font">الفرق: 0.00 DH</div>
+                        </div>
+
+                        <!-- مقارنة الربح الصافي -->
+                        <div class="bg-slate-50 border border-slate-200/80 p-3.5 rounded-xl">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-xs font-bold text-slate-600">تطور الربح الصافي</span>
+                                <span id="comp-card-profit-pct" class="px-2 py-0.5 rounded-full text-[11px] font-black bg-slate-200 text-slate-700 num-font">0.0%</span>
+                            </div>
+                            <div class="flex items-baseline justify-between mt-1.5">
+                                <div>
+                                    <div class="text-[10px] text-slate-400">الشهر الحالي</div>
+                                    <div class="text-sm font-black text-emerald-700 num-font"><span id="comp-cur-profit">0.00</span> DH</div>
+                                </div>
+                                <div class="text-left">
+                                    <div class="text-[10px] text-slate-400">الشهر السابق</div>
+                                    <div class="text-xs font-bold text-slate-500 num-font"><span id="comp-prev-profit">0.00</span> DH</div>
+                                </div>
+                            </div>
+                            <div id="comp-diff-profit" class="text-[11px] font-bold text-slate-500 mt-1.5 pt-1.5 border-t border-slate-200/70 num-font">الفرق: 0.00 DH</div>
                         </div>
                     </div>
                 </div>
@@ -721,6 +805,92 @@
                                 </tr>
                             </thead>
                             <tbody id="supplier-invoices-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 6.5 تقرير الشيكات والكمبيالات (CHECKS & EFFETS) -->
+            <!-- ========================================== -->
+            <section id="tab-checks" class="tab-content hidden space-y-5">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900">تقرير الشيكات والكمبيالات (Chèques &amp; Effets)</h2>
+                        <p class="text-xs text-slate-500">تتبع الشيكات الواردة من الزبناء والصادرة للموردين وتواريخ استحقاقها وحالة صرفها</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                        <button onclick="exportChecksReportPDF()" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 rounded-xl text-xs sm:text-sm font-bold transition shadow-sm">
+                            <i data-lucide="file-down" class="w-4 h-4 text-rose-600"></i>
+                            تصدير تقرير الشيكات PDF
+                        </button>
+                        <button onclick="openCheckModal()" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs sm:text-sm font-extrabold shadow-md transition">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            إضافة شيك / كمبيالة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4 بطاقات إحصائية للشيكات -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-xs font-bold text-slate-500">شيكات واردة (في الانتظار)</p>
+                        <h3 class="text-lg sm:text-2xl font-black text-emerald-600 mt-1"><span id="chk-stat-in-pending" class="num-font">0.00</span> <span class="text-xs font-bold">DH</span></h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">من الزبناء (لنا)</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-xs font-bold text-slate-500">شيكات صادرة (في الانتظار)</p>
+                        <h3 class="text-lg sm:text-2xl font-black text-rose-600 mt-1"><span id="chk-stat-out-pending" class="num-font">0.00</span> <span class="text-xs font-bold">DH</span></h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">للموردين (علينا)</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-xs font-bold text-slate-500">قريبة / مستحقة الصرف</p>
+                        <h3 class="text-lg sm:text-2xl font-black text-amber-600 mt-1"><span id="chk-stat-due-soon" class="num-font">0</span> <span class="text-xs font-bold">شيك</span></h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">خلال 7 أيام أو متأخرة</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-xs font-bold text-slate-500">شيكات مرجعة (Impayés)</p>
+                        <h3 class="text-lg sm:text-2xl font-black text-slate-800 mt-1"><span id="chk-stat-bounced" class="num-font">0</span> <span class="text-xs font-bold">شيك</span></h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">تحتاج متابعة</p>
+                    </div>
+                </div>
+
+                <!-- شريط البحث والتصفية للشيكات -->
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-3"></i>
+                        <input type="text" id="checks-search" oninput="renderChecks()" placeholder="بحث برقم الشيك، اسم الزبون/المورد، أو اسم البنك..." class="w-full pr-10 pl-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                    </div>
+                    <select id="checks-direction-filter" onchange="renderChecks()" class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-700 outline-none">
+                        <option value="all">جميع الشيكات (واردة وصادرة)</option>
+                        <option value="incoming">واردة من زبون (Client)</option>
+                        <option value="outgoing">صادرة لمورد (Fournisseur)</option>
+                    </select>
+                    <select id="checks-status-filter" onchange="renderChecks()" class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-700 outline-none">
+                        <option value="all">جميع الحالات</option>
+                        <option value="pending">في الانتظار (En attente)</option>
+                        <option value="cashed">تم الصرف / مؤدى (Encaissé / Payé)</option>
+                        <option value="bounced">مرجع / مرفوض (Impayé / Rejeté)</option>
+                    </select>
+                </div>
+
+                <!-- جدول الشيكات والكمبيالات -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs font-extrabold">
+                                    <th class="py-3.5 px-4">النوع</th>
+                                    <th class="py-3.5 px-4">الطرف (زبون / مورد)</th>
+                                    <th class="py-3.5 px-4">رقم الشيك / الكمبيالة</th>
+                                    <th class="py-3.5 px-4">البنك</th>
+                                    <th class="py-3.5 px-4">المبلغ (DH)</th>
+                                    <th class="py-3.5 px-4">تاريخ الاستحقاق</th>
+                                    <th class="py-3.5 px-4">الحالة</th>
+                                    <th class="py-3.5 px-4 text-center">تحديث الحالة وإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="checks-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
                         </table>
                     </div>
                 </div>
@@ -1574,6 +1744,92 @@
             </div>
         </div>
 
+        <!-- 9. نافذة إضافة / تعديل شيك أو كمبيالة -->
+        <div id="check-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+            <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+                <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+                    <h3 id="check-modal-title" class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="landmark" class="w-5 h-5 text-purple-600"></i>
+                        <span>إضافة شيك / كمبيالة جديدة</span>
+                    </h3>
+                    <button onclick="closeModal('check-modal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <form id="check-form" onsubmit="handleSaveCheck(event)" class="space-y-3.5 mt-4">
+                    <input type="hidden" id="chk-edit-id">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">اتجاه الشيك / الكمبيالة *</label>
+                            <select id="chk-direction" onchange="handleCheckPartyInput()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 outline-none">
+                                <option value="incoming">وارد من زبون (Chèque Client)</option>
+                                <option value="outgoing">صادر لمورد (Chèque Fournisseur)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">الحالة *</label>
+                            <select id="chk-status" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 outline-none">
+                                <option value="pending">في الانتظار (En attente)</option>
+                                <option value="cashed">تم الصرف / مؤدى (Encaissé)</option>
+                                <option value="bounced">مرجع / مرفوض (Impayé)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- الطرف (زبون أو مورد مع إكمال تلقائي ذكي) -->
+                    <div class="relative">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">اسم الزبون أو المورد *</label>
+                        <input type="text" id="chk-party-name" required autocomplete="off"
+                            onfocus="handleCheckPartyInput()"
+                            oninput="handleCheckPartyInput()"
+                            placeholder="اكتب الحرف الأول أو اسم الطرف..."
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-purple-500 outline-none">
+                        <div id="chk-party-dropdown" class="smart-dropdown hidden"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">رقم الشيك / الكمبيالة (N°) *</label>
+                            <input type="text" id="chk-number" required placeholder="مثال: CHK-458921" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-black num-font text-right focus:ring-2 focus:ring-purple-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">اسم البنك (Banque)</label>
+                            <input type="text" id="chk-bank" placeholder="مثال: Attijariwafa / BCP / BMCE" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">المبلغ (DH) *</label>
+                            <input type="number" id="chk-amount" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-black num-font text-right focus:ring-2 focus:ring-purple-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ الإصدار</label>
+                            <input type="date" id="chk-issue-date" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-purple-700 mb-1">تاريخ الاستحقاق *</label>
+                            <input type="date" id="chk-due-date" required class="w-full px-3 py-2.5 bg-purple-50/50 border border-purple-300 rounded-xl text-xs sm:text-sm font-bold outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات (اختياري)</label>
+                        <input type="text" id="chk-notes" placeholder="مرتبط بفاتورة أو سند رقم..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                    </div>
+
+                    <div class="flex gap-2 pt-2">
+                        <button type="submit" class="flex-1 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-sm font-extrabold transition shadow">
+                            حفظ الشيك / الكمبيالة
+                        </button>
+                        <button type="button" onclick="closeModal('check-modal')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-bold transition">
+                            إلغاء
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <!-- 8D. نافذة تتبع حالة المورد وكشف الحساب (Supplier Statement Modal) -->
         <div id="supplier-statement-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-40 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto no-print">
             <div class="bg-white rounded-2xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl my-auto max-h-[92vh] flex flex-col">
@@ -1711,6 +1967,7 @@
             suppliers: [],
             supplierInvoices: [],
             supplierPayments: [],
+            checks: [],
             expenses: [],
             blCounter: 1,
             isDemo: false
@@ -1745,7 +2002,8 @@
             const pairs = [
                 ['bl-client-name', 'bl-client-dropdown'],
                 ['bl-product-input', 'bl-product-dropdown'],
-                ['sup-inv-supplier-name', 'sup-inv-dropdown']
+                ['sup-inv-supplier-name', 'sup-inv-dropdown'],
+                ['chk-party-name', 'chk-party-dropdown']
             ];
             pairs.forEach(([inputId, dropId]) => {
                 const inp = document.getElementById(inputId);
@@ -1770,6 +2028,7 @@
                         suppliers: Array.isArray(parsed.suppliers) ? parsed.suppliers : [],
                         supplierInvoices: Array.isArray(parsed.supplierInvoices) ? parsed.supplierInvoices : [],
                         supplierPayments: Array.isArray(parsed.supplierPayments) ? parsed.supplierPayments : [],
+                        checks: Array.isArray(parsed.checks) ? parsed.checks : [],
                         expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
                         blCounter: Number(parsed.blCounter) || 1,
                         isDemo: Boolean(parsed.isDemo)
@@ -1842,6 +2101,20 @@
                             }
                         ],
                         supplierPayments: [],
+                        checks: [
+                            {
+                                id: 'demo_chk1',
+                                direction: 'incoming',
+                                partyName: 'Restore Automotive Morocco',
+                                number: 'CHK-884120',
+                                bank: 'Attijariwafa Bank',
+                                amount: 2000,
+                                issueDate: today,
+                                dueDate: nextWeek,
+                                status: 'pending',
+                                notes: 'دفعة على BL-2026-001'
+                            }
+                        ],
                         expenses: [
                             { id: 'demo_e1', title: 'نقل وتوصيل', note: 'توصيل طلبية الرباط', amount: 150, date: today }
                         ],
@@ -1915,6 +2188,7 @@
                 suppliers: [],
                 supplierInvoices: [],
                 supplierPayments: [],
+                checks: [],
                 expenses: [],
                 blCounter: 1,
                 isDemo: false
@@ -2022,6 +2296,7 @@
                             suppliers: Array.isArray(imported.suppliers) ? imported.suppliers : [],
                             supplierInvoices: Array.isArray(imported.supplierInvoices) ? imported.supplierInvoices : [],
                             supplierPayments: Array.isArray(imported.supplierPayments) ? imported.supplierPayments : [],
+                            checks: Array.isArray(imported.checks) ? imported.checks : [],
                             expenses: Array.isArray(imported.expenses) ? imported.expenses : [],
                             blCounter: Number(imported.blCounter) || 1,
                             isDemo: false
@@ -2082,6 +2357,7 @@
             renderSales();
             renderClients();
             renderSuppliersModule();
+            renderChecks();
             renderExpenses();
             updateBadges();
             lucide.createIcons();
@@ -2144,13 +2420,78 @@
                     overdueCount > 0 ? el.classList.remove('hidden') : el.classList.add('hidden');
                 }
             });
+
+            const pendingChecksDueCount = appData.checks.filter(c => {
+                if (c.status !== 'pending') return false;
+                const in7Days = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
+                return c.dueDate && c.dueDate <= in7Days;
+            }).length;
+            ['badge-checks-desk', 'badge-checks-mob'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.textContent = pendingChecksDueCount;
+                    pendingChecksDueCount > 0 ? el.classList.remove('hidden') : el.classList.add('hidden');
+                }
+            });
         }
 
         // ==========================================
-        // 2. لوحة القيادة (DASHBOARD) + نسبة الربح
+        // 2. لوحة القيادة (DASHBOARD) + نسبة الربح + المقارنة الشهرية
         // ==========================================
+        function getPreviousMonthYM(ym) {
+            if (!ym || !ym.includes('-')) return '';
+            const [yStr, mStr] = ym.split('-');
+            let y = parseInt(yStr, 10);
+            let m = parseInt(mStr, 10) - 1;
+            if (m === 0) {
+                m = 12;
+                y -= 1;
+            }
+            return `${y}-${String(m).padStart(2, '0')}`;
+        }
+
+        function computeMonthMetrics(ym) {
+            const mSales = appData.sales.filter(s => s.date && s.date.startsWith(ym));
+            let revenue = 0;
+            let grossProfit = 0;
+            let itemsSold = 0;
+
+            mSales.forEach(sale => {
+                revenue += Number(sale.totalAmount) || 0;
+                (sale.items || []).forEach(item => {
+                    const qty = Number(item.qty) || 0;
+                    const sell = Number(item.sellPrice) || 0;
+                    const buy = Number(item.buyPrice) || 0;
+                    itemsSold += qty;
+                    grossProfit += (sell - buy) * qty;
+                });
+            });
+
+            const mExpenses = appData.expenses.filter(e => e.date && e.date.startsWith(ym));
+            const expenses = mExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+            const netProfit = grossProfit - expenses;
+
+            return {
+                bonsCount: mSales.length,
+                itemsSold,
+                revenue,
+                grossProfit,
+                expenses,
+                netProfit
+            };
+        }
+
+        function calcGrowthPct(currentVal, prevVal) {
+            if (Math.abs(prevVal) < 0.01) {
+                if (Math.abs(currentVal) < 0.01) return 0;
+                return currentVal > 0 ? 100 : -100;
+            }
+            return ((currentVal - prevVal) / Math.abs(prevVal)) * 100;
+        }
+
         function renderDashboard() {
             const selectedMonth = document.getElementById('dashboard-month-filter').value;
+            const prevMonth = getPreviousMonthYM(selectedMonth);
 
             let totalCapitalBuy = 0;
             let totalUnits = 0;
@@ -2165,29 +2506,20 @@
             document.getElementById('stat-total-units').textContent = Number(totalUnits.toFixed(2));
             document.getElementById('stat-total-skus').textContent = appData.products.length;
 
-            const monthSales = appData.sales.filter(s => s.date && s.date.startsWith(selectedMonth));
-            let monthlyRevenue = 0;
-            let monthlyGrossProfit = 0;
-            let monthlyItemsSold = 0;
+            const curMetrics = computeMonthMetrics(selectedMonth);
+            const prevMetrics = computeMonthMetrics(prevMonth);
 
-            monthSales.forEach(sale => {
-                monthlyRevenue += Number(sale.totalAmount) || 0;
-                (sale.items || []).forEach(item => {
-                    const qty = Number(item.qty) || 0;
-                    const sell = Number(item.sellPrice) || 0;
-                    const buy = Number(item.buyPrice) || 0;
-                    monthlyItemsSold += qty;
-                    monthlyGrossProfit += (sell - buy) * qty;
-                });
-            });
+            // حساب نسبة الربح الصافي (%)
+            const netMarginPct = curMetrics.revenue > 0 ? (curMetrics.netProfit / curMetrics.revenue) * 100 : 0;
 
-            const monthExpenses = appData.expenses.filter(e => e.date && e.date.startsWith(selectedMonth));
-            const totalMonthlyExpenses = monthExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-            const netProfit = monthlyGrossProfit - totalMonthlyExpenses;
+            // حساب نسب النمو مقارنة بالشهر السابق
+            const salesGrowthPct = calcGrowthPct(curMetrics.revenue, prevMetrics.revenue);
+            const expGrowthPct = calcGrowthPct(curMetrics.expenses, prevMetrics.expenses);
+            const profitGrowthPct = calcGrowthPct(curMetrics.netProfit, prevMetrics.netProfit);
 
-            // حساب نسبة الربح الصافي ونسبة الهامش الخام (%)
-            const netMarginPct = monthlyRevenue > 0 ? (netProfit / monthlyRevenue) * 100 : 0;
-            const grossMarginPct = monthlyRevenue > 0 ? (monthlyGrossProfit / monthlyRevenue) * 100 : 0;
+            const salesDiff = curMetrics.revenue - prevMetrics.revenue;
+            const expDiff = curMetrics.expenses - prevMetrics.expenses;
+            const profitDiff = curMetrics.netProfit - prevMetrics.netProfit;
 
             const clientsMap = aggregateClients();
             let totalDebts = 0;
@@ -2199,25 +2531,61 @@
                 }
             });
 
-            // ديون الموردين
             const totalSuppliersRemaining = appData.supplierInvoices.reduce((sum, inv) => sum + (Number(inv.remainingAmount) || 0), 0);
             const overdueInvoices = appData.supplierInvoices.filter(inv => getInvoiceDueStatus(inv).code === 'overdue');
 
-            document.getElementById('stat-monthly-sales').textContent = formatMoney(monthlyRevenue);
-            document.getElementById('stat-monthly-bons-count').textContent = monthSales.length;
-            document.getElementById('stat-monthly-items-count').textContent = Number(monthlyItemsSold.toFixed(2));
-            document.getElementById('stat-monthly-expenses').textContent = formatMoney(totalMonthlyExpenses);
+            document.getElementById('stat-monthly-sales').textContent = formatMoney(curMetrics.revenue);
+            document.getElementById('stat-monthly-bons-count').textContent = curMetrics.bonsCount;
+            document.getElementById('stat-monthly-items-count').textContent = Number(curMetrics.itemsSold.toFixed(2));
+            document.getElementById('stat-monthly-expenses').textContent = formatMoney(curMetrics.expenses);
 
-            document.getElementById('stat-net-profit').textContent = formatMoney(netProfit);
+            // شارة المقارنة على بطاقة المبيعات
+            const compSalesBadge = document.getElementById('comp-sales-badge');
+            compSalesBadge.textContent = `${salesGrowthPct >= 0 ? '+' : ''}${salesGrowthPct.toFixed(1)}%`;
+            compSalesBadge.className = salesGrowthPct >= 0
+                ? 'px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 num-font'
+                : 'px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 num-font';
+
+            // بطاقة الربح الصافي
+            document.getElementById('stat-net-profit').textContent = formatMoney(curMetrics.netProfit);
             const badgeEl = document.getElementById('stat-net-margin-badge');
             badgeEl.textContent = `${netMarginPct >= 0 ? '+' : ''}${netMarginPct.toFixed(1)}%`;
-            if (netMarginPct < 0) {
-                badgeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-100 text-rose-800 shadow-sm num-font';
-            } else {
-                badgeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-black bg-white text-emerald-800 shadow-sm num-font';
-            }
+            badgeEl.className = netMarginPct < 0
+                ? 'px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-100 text-rose-800 shadow-sm num-font'
+                : 'px-2 py-0.5 rounded-full text-[11px] font-black bg-white text-emerald-800 shadow-sm num-font';
             document.getElementById('stat-net-margin-text').textContent = `${netMarginPct.toFixed(1)}%`;
-            document.getElementById('stat-gross-margin-text').textContent = `${grossMarginPct.toFixed(1)}%`;
+            document.getElementById('comp-profit-badge').textContent = `${profitGrowthPct >= 0 ? '+' : ''}${profitGrowthPct.toFixed(1)}% عن السابق`;
+
+            // تعبئة بطاقة المقارنة الشهرية التفصيلية
+            document.getElementById('comp-current-label').textContent = selectedMonth;
+            document.getElementById('comp-prev-label').textContent = prevMonth;
+
+            document.getElementById('comp-cur-sales').textContent = formatMoney(curMetrics.revenue);
+            document.getElementById('comp-prev-sales').textContent = formatMoney(prevMetrics.revenue);
+            const cardSalesPct = document.getElementById('comp-card-sales-pct');
+            cardSalesPct.textContent = `${salesGrowthPct >= 0 ? '+' : ''}${salesGrowthPct.toFixed(1)}%`;
+            cardSalesPct.className = salesGrowthPct >= 0
+                ? 'px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800 num-font'
+                : 'px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-100 text-rose-800 num-font';
+            document.getElementById('comp-diff-sales').textContent = `الفرق: ${salesDiff >= 0 ? '+' : ''}${formatMoney(salesDiff)} DH`;
+
+            document.getElementById('comp-cur-exp').textContent = formatMoney(curMetrics.expenses);
+            document.getElementById('comp-prev-exp').textContent = formatMoney(prevMetrics.expenses);
+            const cardExpPct = document.getElementById('comp-card-exp-pct');
+            cardExpPct.textContent = `${expGrowthPct >= 0 ? '+' : ''}${expGrowthPct.toFixed(1)}%`;
+            cardExpPct.className = expGrowthPct <= 0
+                ? 'px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800 num-font'
+                : 'px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-800 num-font';
+            document.getElementById('comp-diff-exp').textContent = `الفرق: ${expDiff >= 0 ? '+' : ''}${formatMoney(expDiff)} DH`;
+
+            document.getElementById('comp-cur-profit').textContent = formatMoney(curMetrics.netProfit);
+            document.getElementById('comp-prev-profit').textContent = formatMoney(prevMetrics.netProfit);
+            const cardProfitPct = document.getElementById('comp-card-profit-pct');
+            cardProfitPct.textContent = `${profitGrowthPct >= 0 ? '+' : ''}${profitGrowthPct.toFixed(1)}%`;
+            cardProfitPct.className = profitGrowthPct >= 0
+                ? 'px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800 num-font'
+                : 'px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-100 text-rose-800 num-font';
+            document.getElementById('comp-diff-profit').textContent = `الفرق: ${profitDiff >= 0 ? '+' : ''}${formatMoney(profitDiff)} DH`;
 
             document.getElementById('stat-total-debts').textContent = formatMoney(totalDebts);
             document.getElementById('stat-debtors-count').textContent = debtorsCount;
@@ -2270,6 +2638,7 @@
             }
 
             // آخر سندات التسليم
+            const monthSales = appData.sales.filter(s => s.date && s.date.startsWith(selectedMonth));
             const recentSalesEl = document.getElementById('dashboard-recent-sales');
             const recentList = [...monthSales].reverse().slice(0, 6);
             if (recentList.length === 0) {
@@ -4042,6 +4411,272 @@
             }
 
             showToast('تم تسجيل الدفعة وتحديث حساب المورد');
+        }
+
+        // ==========================================
+        // 6.5 تقرير الشيكات والكمبيالات (CHECKS & EFFETS)
+        // ==========================================
+        function openCheckModal(editCheckId = null) {
+            document.getElementById('check-form').reset();
+            document.getElementById('chk-edit-id').value = '';
+            document.getElementById('chk-party-dropdown').classList.add('hidden');
+
+            const today = new Date().toISOString().split('T')[0];
+            const defaultDue = new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0];
+
+            if (editCheckId) {
+                const chk = appData.checks.find(c => c.id === editCheckId);
+                if (!chk) return;
+                document.getElementById('check-modal-title').innerHTML = `<i data-lucide="edit-3" class="w-5 h-5 text-purple-600"></i><span>تعديل شيك / كمبيالة</span>`;
+                document.getElementById('chk-edit-id').value = chk.id;
+                document.getElementById('chk-direction').value = chk.direction;
+                document.getElementById('chk-status').value = chk.status;
+                document.getElementById('chk-party-name').value = chk.partyName;
+                document.getElementById('chk-number').value = chk.number;
+                document.getElementById('chk-bank').value = chk.bank || '';
+                document.getElementById('chk-amount').value = chk.amount;
+                document.getElementById('chk-issue-date').value = chk.issueDate || today;
+                document.getElementById('chk-due-date').value = chk.dueDate;
+                document.getElementById('chk-notes').value = chk.notes || '';
+            } else {
+                document.getElementById('check-modal-title').innerHTML = `<i data-lucide="landmark" class="w-5 h-5 text-purple-600"></i><span>إضافة شيك / كمبيالة جديدة</span>`;
+                document.getElementById('chk-direction').value = 'incoming';
+                document.getElementById('chk-status').value = 'pending';
+                document.getElementById('chk-issue-date').value = today;
+                document.getElementById('chk-due-date').value = defaultDue;
+            }
+            openModal('check-modal');
+        }
+
+        function handleCheckPartyInput() {
+            const direction = document.getElementById('chk-direction').value;
+            const input = document.getElementById('chk-party-name');
+            const dropdown = document.getElementById('chk-party-dropdown');
+            const query = input.value.trim().toLowerCase();
+
+            const list = direction === 'incoming' ? appData.clients : appData.suppliers;
+            const matches = query
+                ? list.filter(item => item.name.toLowerCase().startsWith(query) || item.name.toLowerCase().includes(query))
+                : list;
+
+            if (matches.length === 0) {
+                dropdown.classList.add('hidden');
+                return;
+            }
+
+            dropdown.innerHTML = matches.map(item => `
+                <button type="button" onclick="selectCheckParty('${escapeAttr(item.name)}')" class="w-full text-right px-3.5 py-2 hover:bg-purple-50 border-b border-slate-100 last:border-none flex justify-between items-center text-xs sm:text-sm">
+                    <span class="font-bold text-slate-900">${escapeHTML(item.name)}</span>
+                    <span class="text-[11px] text-slate-400">${direction === 'incoming' ? 'زبون' : 'مورد'}</span>
+                </button>
+            `).join('');
+            dropdown.classList.remove('hidden');
+        }
+
+        function selectCheckParty(name) {
+            document.getElementById('chk-party-name').value = name;
+            document.getElementById('chk-party-dropdown').classList.add('hidden');
+        }
+
+        function handleSaveCheck(e) {
+            e.preventDefault();
+            const editId = document.getElementById('chk-edit-id').value;
+            const direction = document.getElementById('chk-direction').value;
+            const status = document.getElementById('chk-status').value;
+            const partyName = document.getElementById('chk-party-name').value.trim();
+            const number = document.getElementById('chk-number').value.trim();
+            const bank = document.getElementById('chk-bank').value.trim();
+            const amount = Number((parseFloat(document.getElementById('chk-amount').value) || 0).toFixed(2));
+            const issueDate = document.getElementById('chk-issue-date').value;
+            const dueDate = document.getElementById('chk-due-date').value;
+            const notes = document.getElementById('chk-notes').value.trim();
+
+            if (!partyName || !number || amount <= 0 || !dueDate) {
+                showToast('يرجى ملء جميع الحقول المطلوبة للشيك', 'error');
+                return;
+            }
+
+            if (editId) {
+                const idx = appData.checks.findIndex(c => c.id === editId);
+                if (idx !== -1) {
+                    appData.checks[idx] = { id: editId, direction, status, partyName, number, bank, amount, issueDate, dueDate, notes };
+                }
+                showToast('تم تحديث بيانات الشيك بنجاح');
+            } else {
+                appData.checks.push({
+                    id: 'chk_' + Date.now(),
+                    direction,
+                    status,
+                    partyName,
+                    number,
+                    bank,
+                    amount,
+                    issueDate,
+                    dueDate,
+                    notes
+                });
+                showToast('تم تسجيل الشيك / الكمبيالة بنجاح');
+            }
+
+            appData.isDemo = false;
+            closeModal('check-modal');
+            saveLocalData();
+            refreshAllViews();
+        }
+
+        function updateCheckStatusQuick(checkId, newStatus) {
+            const chk = appData.checks.find(c => c.id === checkId);
+            if (!chk) return;
+            chk.status = newStatus;
+            saveLocalData();
+            refreshAllViews();
+            showToast('تم تحديث حالة الشيك');
+        }
+
+        function deleteCheck(checkId) {
+            appData.checks = appData.checks.filter(c => c.id !== checkId);
+            saveLocalData();
+            refreshAllViews();
+            showToast('تم حذف الشيك من السجل');
+        }
+
+        function getCheckStatusBadgeHTML(chk) {
+            const today = new Date().toISOString().split('T')[0];
+            if (chk.status === 'cashed') {
+                return `<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">تم الصرف / مؤدى</span>`;
+            }
+            if (chk.status === 'bounced') {
+                return `<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800">مرجع / مرفوض</span>`;
+            }
+            if (chk.dueDate && chk.dueDate < today) {
+                return `<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900">مستحق الصرف الآن</span>`;
+            }
+            return `<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800">في الانتظار</span>`;
+        }
+
+        function renderChecks() {
+            const query = document.getElementById('checks-search').value.toLowerCase().trim();
+            const dirFilter = document.getElementById('checks-direction-filter').value;
+            const statusFilter = document.getElementById('checks-status-filter').value;
+
+            const today = new Date().toISOString().split('T')[0];
+            const in7Days = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
+
+            const inPending = appData.checks.filter(c => c.direction === 'incoming' && c.status === 'pending').reduce((s, c) => s + (Number(c.amount) || 0), 0);
+            const outPending = appData.checks.filter(c => c.direction === 'outgoing' && c.status === 'pending').reduce((s, c) => s + (Number(c.amount) || 0), 0);
+            const dueSoonCount = appData.checks.filter(c => c.status === 'pending' && c.dueDate && c.dueDate <= in7Days).length;
+            const bouncedCount = appData.checks.filter(c => c.status === 'bounced').length;
+
+            document.getElementById('chk-stat-in-pending').textContent = formatMoney(inPending);
+            document.getElementById('chk-stat-out-pending').textContent = formatMoney(outPending);
+            document.getElementById('chk-stat-due-soon').textContent = dueSoonCount;
+            document.getElementById('chk-stat-bounced').textContent = bouncedCount;
+
+            const filtered = [...appData.checks]
+                .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''))
+                .filter(c => {
+                    const blob = `${c.partyName} ${c.number} ${c.bank || ''} ${c.notes || ''}`.toLowerCase();
+                    if (!blob.includes(query)) return false;
+                    if (dirFilter !== 'all' && c.direction !== dirFilter) return false;
+                    if (statusFilter !== 'all' && c.status !== statusFilter) return false;
+                    return true;
+                });
+
+            const tbody = document.getElementById('checks-table-body');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400">لا توجد شيكات أو كمبيالات مطابقة.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(c => {
+                const isIncoming = c.direction === 'incoming';
+                const dirBadge = isIncoming
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">وارد (زبون)</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200">صادر (مورد)</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3.5 px-4">${dirBadge}</td>
+                        <td class="py-3.5 px-4 font-extrabold text-slate-900">${escapeHTML(c.partyName)}</td>
+                        <td class="py-3.5 px-4 font-black text-purple-700 num-font">${escapeHTML(c.number)}</td>
+                        <td class="py-3.5 px-4 text-slate-600 text-xs font-bold">${escapeHTML(c.bank || '-')}</td>
+                        <td class="py-3.5 px-4 font-black text-slate-900"><span class="num-font">${formatMoney(c.amount)}</span> DH</td>
+                        <td class="py-3.5 px-4 font-bold text-slate-800 text-xs num-font">${c.dueDate}</td>
+                        <td class="py-3.5 px-4">${getCheckStatusBadgeHTML(c)}</td>
+                        <td class="py-3.5 px-4 text-center">
+                            <div class="flex items-center justify-center gap-1 flex-wrap">
+                                ${c.status !== 'cashed' ? `
+                                    <button onclick="updateCheckStatusQuick('${c.id}', 'cashed')" title="تأكيد الصرف" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold">
+                                        صُرف
+                                    </button>
+                                ` : ''}
+                                ${c.status === 'pending' ? `
+                                    <button onclick="updateCheckStatusQuick('${c.id}', 'bounced')" title="تسجيل كمرجع" class="px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg text-[11px] font-bold">
+                                        مرجع
+                                    </button>
+                                ` : ''}
+                                <button onclick="openCheckModal('${c.id}')" title="تعديل" class="p-1.5 text-brand-600 hover:bg-brand-50 rounded-lg transition">
+                                    <i data-lucide="edit-3" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteCheck('${c.id}')" title="حذف" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function exportChecksReportPDF() {
+            if (appData.checks.length === 0) {
+                showToast('لا توجد شيكات لتصديرها', 'error');
+                return;
+            }
+            let inTotal = 0, outTotal = 0;
+            const rows = [...appData.checks]
+                .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''))
+                .map((c, idx) => {
+                    if (c.direction === 'incoming') inTotal += Number(c.amount) || 0;
+                    else outTotal += Number(c.amount) || 0;
+                    const statusLabel = c.status === 'cashed' ? 'تم الصرف' : c.status === 'bounced' ? 'مرجع / مرفوض' : 'في الانتظار';
+                    return `
+                        <tr style="background: ${idx % 2 === 1 ? '#f8fafc' : '#ffffff'};">
+                            <td style="border: 1px solid #cbd5e1; padding: 6px 8px; font-weight: 700;">${c.direction === 'incoming' ? 'وارد (زبون)' : 'صادر (مورد)'}</td>
+                            <td style="border: 1px solid #cbd5e1; padding: 6px 8px; font-weight: 800;">${escapeHTML(c.partyName)}</td>
+                            <td style="border: 1px solid #cbd5e1; padding: 6px 8px; font-weight: 800; color: #6d28d9;">${escapeHTML(c.number)}</td>
+                            <td style="border: 1px solid #cbd5e1; padding: 6px 8px;">${escapeHTML(c.bank || '-')}</td>
+                            <td style="border: 1px solid #cbd5e1; padding: 6px 8px; font-weight: 800;">${formatMoney(c.amount)} DH</td>
+                            <td style="border: 1px solid #cbd5e1; padding: 6px 8px;">${c.dueDate}</td>
+                            <td style="border: 1px solid #cbd5e1; padding: 6px 8px;">${statusLabel}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+            const html = `
+                <div class="ar-pdf-sheet" style="padding: 12px; width: 194mm;">
+                    ${buildReportHeaderHTML('تقرير الشيكات والكمبيالات (Chèques & Effets)', `عدد السندات البنكية: ${appData.checks.length}`)}
+                    <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+                        <thead>
+                            <tr style="background: #0f172a; color: #ffffff;">
+                                <th style="border: 1px solid #0f172a; padding: 7px 8px;">النوع</th>
+                                <th style="border: 1px solid #0f172a; padding: 7px 8px;">الطرف</th>
+                                <th style="border: 1px solid #0f172a; padding: 7px 8px;">رقم الشيك</th>
+                                <th style="border: 1px solid #0f172a; padding: 7px 8px;">البنك</th>
+                                <th style="border: 1px solid #0f172a; padding: 7px 8px;">المبلغ</th>
+                                <th style="border: 1px solid #0f172a; padding: 7px 8px;">تاريخ الاستحقاق</th>
+                                <th style="border: 1px solid #0f172a; padding: 7px 8px;">الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                    <div style="margin-top: 12px; padding: 10px 14px; background: #faf5ff; border: 1px solid #e9d5ff; border-radius: 8px; display: flex; justify-content: space-between; font-weight: 900; font-size: 12px;">
+                        <span style="color: #15803d;">مجموع الشيكات الواردة: ${formatMoney(inTotal)} DH</span>
+                        <span style="color: #b91c1c;">مجموع الشيكات الصادرة: ${formatMoney(outTotal)} DH</span>
+                    </div>
+                </div>
+            `;
+            downloadHTMLAsPDF(html, `Rapport_Cheques_HYNCOAT_${new Date().toISOString().split('T')[0]}.pdf`);
         }
 
         // ==========================================
