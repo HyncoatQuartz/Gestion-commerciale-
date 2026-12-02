@@ -27,16 +27,15 @@
   <!-- الشريط العلوي الثابت -->
   <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-md">
     <div class="max-w-6xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
-      <!-- أعلى اليمين: القائمة الرئيسية + لوحة التحكم + البحث -->
+      <!-- أعلى اليمين: القائمة الرئيسية + البحث -->
       <div class="flex items-center gap-1.5 sm:gap-2">
         <div class="relative">
           <button onclick="toggleMainMenu()" id="menuBtn" class="btn bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 text-xs sm:text-sm border border-slate-700">
             <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
             <span>القائمة الرئيسية</span>
           </button>
-          <!-- القائمة المنسدلة -->
           <div id="mainMenuDropdown" class="hidden absolute right-0 mt-2 w-60 bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-200 py-1.5 z-50 text-sm font-bold">
-            <button onclick="goView('dashboard')" class="w-full text-right px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>📊</span> لوحة التحكم</button>
+            <button onclick="goView('dashboard')" class="w-full text-right px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>📊</span> الرئيسية</button>
             <button onclick="goView('treasury')" class="w-full text-right px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>🏦</span> البنك والصندوق (Banque/Caisse)</button>
             <button onclick="goView('checks')" class="w-full text-right px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>🧾</span> الشيكات (Chèques)</button>
             <button onclick="goView('stock')" class="w-full text-right px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>📦</span> المخزون (Stock)</button>
@@ -50,18 +49,13 @@
           </div>
         </div>
 
-        <button onclick="goView('dashboard')" class="btn bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 text-xs sm:text-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-          <span>لوحة التحكم</span>
-        </button>
-
         <button onclick="openSearchModal()" title="بحث سريع (Ctrl+K)" class="btn bg-slate-800 hover:bg-slate-700 text-slate-200 p-2 border border-slate-700">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
         </button>
       </div>
 
       <!-- أعلى اليسار: اسم الشركة -->
-      <button onclick="openCompanyModal()" class="text-left truncate max-w-[140px] sm:max-w-[240px] hover:text-blue-300 transition">
+      <button onclick="openCompanyModal()" class="text-left truncate max-w-[150px] sm:max-w-[240px] hover:text-blue-300 transition">
         <div id="headerCompanyName" class="font-extrabold text-sm sm:text-base tracking-wide truncate">اسم الشركة</div>
       </button>
     </div>
@@ -69,9 +63,8 @@
 
   <main class="max-w-6xl mx-auto px-3 pt-4 space-y-4">
 
-    <!-- ==================== 1. لوحة التحكم (الرئيسية) ==================== -->
+    <!-- ==================== 1. الرئيسية ==================== -->
     <section id="view-dashboard" class="space-y-4">
-      <!-- بطاقات السيولة الحالية -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="card p-4 border-r-4 border-r-blue-600">
           <div class="text-xs font-bold text-slate-500">رصيد البنك (Banque)</div>
@@ -87,7 +80,6 @@
         </div>
       </div>
 
-      <!-- أزرار الخدمة السريعة -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <button onclick="openComptoirModal()" class="btn bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 px-4 text-base shadow-sm">
           <span>⚡ بيع سريع (Comptoir)</span>
@@ -100,7 +92,7 @@
         </button>
       </div>
 
-      <!-- قسم 1 مطوي: توقعات السيولة -->
+      <!-- قسم مطوي: توقعات السيولة -->
       <div class="card overflow-hidden">
         <button onclick="toggleAccordion('accLiquidity')" class="w-full p-4 flex items-center justify-between text-right font-extrabold text-slate-800 hover:bg-slate-50">
           <span class="flex items-center gap-2"><span>📈</span> توقعات السيولة (Chèques & Échéances)</span>
@@ -139,7 +131,7 @@
         </div>
       </div>
 
-      <!-- قسم 2 مطوي: ملخص المبيعات -->
+      <!-- قسم مطوي: ملخص المبيعات -->
       <div class="card overflow-hidden">
         <button onclick="toggleAccordion('accSummary')" class="w-full p-4 flex items-center justify-between text-right font-extrabold text-slate-800 hover:bg-slate-50">
           <span class="flex items-center gap-2"><span>💼</span> ملخص المبيعات ورأس المال</span>
@@ -167,7 +159,7 @@
         </div>
       </div>
 
-      <!-- قسم 3 مطوي: المقارنة الشهرية -->
+      <!-- قسم مطوي: المقارنة الشهرية -->
       <div class="card overflow-hidden">
         <button onclick="toggleAccordion('accCompare')" class="w-full p-4 flex items-center justify-between text-right font-extrabold text-slate-800 hover:bg-slate-50">
           <span class="flex items-center gap-2"><span>📊</span> المقارنة الشهرية (الشهر الحالي مقابل السابق)</span>
@@ -286,7 +278,7 @@
       <div id="salesTabComptoir" class="card overflow-x-auto">
         <table class="w-full text-right text-sm">
           <thead class="bg-slate-50 border-b text-xs text-slate-600">
-            <tr><th class="p-3">الرقم</th><th class="p-3">التاريخ</th><th class="p-3">المنتجات</th><th class="p-3">الدفع</th><th class="p-3">المجموع</th><th class="p-3">وصل Ticket</th></tr>
+            <tr><th class="p-3">الرقم</th><th class="p-3">التاريخ</th><th class="p-3">المنتجات</th><th class="p-3">الدفع</th><th class="p-3">المجموع</th></tr>
           </thead>
           <tbody id="comptoirTableBody" class="divide-y"></tbody>
         </table>
@@ -368,19 +360,16 @@
         <button onclick="closeModal('modalComptoir')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
       </div>
 
-      <!-- أزرار/أيقونات المنتجات الأكثر مبيعاً -->
       <div>
         <div class="text-xs font-bold text-slate-500 mb-1.5">الأكثر مبيعاً (إضافة بنقرة واحدة):</div>
         <div id="topProductsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
       </div>
 
-      <!-- خانة البحث مع قائمة منسدلة فورية -->
       <div class="relative">
         <input type="text" id="comptoirSearchInput" oninput="renderComptoirDropdown()" onfocus="renderComptoirDropdown()" placeholder="🔍 ابحث باسم المنتج أو المرجع..." class="input">
         <div id="comptoirDropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-48 overflow-y-auto z-30 divide-y"></div>
       </div>
 
-      <!-- السلة -->
       <div class="bg-slate-50 rounded-xl p-3 border space-y-2">
         <div class="text-xs font-extrabold text-slate-600">سلة المشتريات:</div>
         <div id="comptoirCartList" class="space-y-2 max-h-44 overflow-y-auto"></div>
@@ -390,7 +379,6 @@
         </div>
       </div>
 
-      <!-- طريقة الدفع (نقداً افتراضياً) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
         <div>
           <label class="text-xs font-bold text-slate-600">طريقة الدفع:</label>
@@ -409,28 +397,6 @@
       <button onclick="submitComptoirSale()" class="btn bg-emerald-600 hover:bg-emerald-700 text-white w-full py-3 text-base">
         ✓ تأكيد البيع وإضافة للصندوق
       </button>
-    </div>
-  </div>
-
-  <!-- ==================== نافذة تأكيد البيع السريع وطباعة TICKET ==================== -->
-  <div id="modalTicketSuccess" class="modal-bg">
-    <div class="card w-full max-w-sm p-5 text-center space-y-4">
-      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-2xl font-extrabold">✓</div>
-      <div>
-        <h3 class="font-extrabold text-lg">تم تسجيل البيع بنجاح!</h3>
-        <p id="ticketSuccessInfo" class="text-sm text-slate-500 mt-1"></p>
-      </div>
-      <div class="space-y-2">
-        <button id="btnDownloadLastTicket" class="btn bg-slate-900 hover:bg-slate-800 text-white w-full py-2.5 text-sm">
-          🧾 طباعة / تحميل وصل (Ticket PDF)
-        </button>
-        <button onclick="closeModal('modalTicketSuccess'); openComptoirModal();" class="btn bg-emerald-600 hover:bg-emerald-700 text-white w-full py-2.5 text-sm">
-          ⚡ بيع جديد (Comptoir)
-        </button>
-        <button onclick="closeModal('modalTicketSuccess')" class="btn bg-slate-100 text-slate-700 w-full py-2 text-xs">
-          إغلاق
-        </button>
-      </div>
     </div>
   </div>
 
@@ -481,7 +447,7 @@
     </div>
   </div>
 
-  <!-- ==================== نافذة حركة مالية ==================== -->
+  <!-- باقي النوافذ -->
   <div id="modalTx" class="modal-bg">
     <div class="card w-full max-w-md p-4 space-y-3">
       <div class="flex justify-between items-center border-b pb-2">
@@ -503,7 +469,6 @@
     </div>
   </div>
 
-  <!-- ==================== نافذة شيك ==================== -->
   <div id="modalCheck" class="modal-bg">
     <div class="card w-full max-w-md p-4 space-y-3">
       <div class="flex justify-between items-center border-b pb-2">
@@ -525,7 +490,6 @@
     </div>
   </div>
 
-  <!-- ==================== نافذة منتج ==================== -->
   <div id="modalProduct" class="modal-bg">
     <div class="card w-full max-w-md p-4 space-y-3">
       <div class="flex justify-between items-center border-b pb-2">
@@ -544,7 +508,6 @@
     </div>
   </div>
 
-  <!-- ==================== نافذة زبون / مورد ==================== -->
   <div id="modalParty" class="modal-bg">
     <div class="card w-full max-w-md p-4 space-y-3">
       <div class="flex justify-between items-center border-b pb-2">
@@ -560,7 +523,6 @@
     </div>
   </div>
 
-  <!-- ==================== نافذة فاتورة مورد ==================== -->
   <div id="modalSupplierBill" class="modal-bg">
     <div class="card w-full max-w-md p-4 space-y-3">
       <div class="flex justify-between items-center border-b pb-2">
@@ -577,7 +539,6 @@
     </div>
   </div>
 
-  <!-- ==================== نافذة مصروف ==================== -->
   <div id="modalExpense" class="modal-bg">
     <div class="card w-full max-w-md p-4 space-y-3">
       <div class="flex justify-between items-center border-b pb-2">
@@ -596,7 +557,6 @@
     </div>
   </div>
 
-  <!-- ==================== نافذة بيانات الشركة ==================== -->
   <div id="modalCompany" class="modal-bg">
     <div class="card w-full max-w-md p-4 space-y-3">
       <div class="flex justify-between items-center border-b pb-2">
@@ -616,7 +576,6 @@
     </div>
   </div>
 
-  <!-- ==================== نافذة المزامنة JSON ==================== -->
   <div id="modalSync" class="modal-bg">
     <div class="card w-full max-w-md p-4 space-y-3">
       <div class="flex justify-between items-center border-b pb-2">
@@ -632,7 +591,6 @@
     </div>
   </div>
 
-  <!-- ==================== نافذة البحث الشامل ==================== -->
   <div id="modalSearch" class="modal-bg">
     <div class="card w-full max-w-lg p-4 space-y-3">
       <div class="flex justify-between items-center border-b pb-2">
@@ -644,11 +602,9 @@
     </div>
   </div>
 
-  <!-- حاوية مخفية لتوليد PDF (Ticket 80mm و BL) -->
   <div id="pdfHiddenContainer" class="hidden"></div>
 
   <script>
-    // إزالة أي عقدة نصية خارج الهيكل لضمان نظافة الصفحة
     Array.from(document.body.childNodes).forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) n.remove(); });
 
     const STORAGE_KEY = 'erp_clean_pos_v1';
@@ -682,7 +638,6 @@
       return (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MAD';
     }
 
-    // التنقل والقوائم
     function toggleMainMenu() {
       document.getElementById('mainMenuDropdown').classList.toggle('hidden');
     }
@@ -710,7 +665,6 @@
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    // توقعات السيولة
     function setForecastDays(d) {
       forecastDays = Math.max(1, Number(d) || 30);
       document.getElementById('customForecastDays').value = forecastDays;
@@ -729,7 +683,6 @@
       document.getElementById('dashCash').textContent = fmt(db.cash);
       document.getElementById('dashTotalLiquid').textContent = fmt(liquid);
 
-      // حساب توقعات السيولة
       const limitDate = new Date();
       limitDate.setDate(limitDate.getDate() + forecastDays);
       const limitStr = limitDate.toISOString().slice(0, 10);
@@ -756,7 +709,6 @@
         netLbl.className = 'text-xs font-bold text-blue-800';
       }
 
-      // ملخص المبيعات والمقارنة الشهرية
       const now = new Date();
       const curYM = now.toISOString().slice(0, 7);
       const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
@@ -796,7 +748,6 @@
       document.getElementById('cmpProfitPct').textContent = pct(curProfit, prevProfit);
     }
 
-    // ==================== نقطة البيع السريعة COMPTOIR ====================
     function openComptoirModal() {
       comptoirCart = [];
       document.getElementById('comptoirSearchInput').value = '';
@@ -895,7 +846,6 @@
       const total = comptoirCart.reduce((s, x) => s + x.price * x.qty, 0);
       const cost = comptoirCart.reduce((s, x) => s + x.buy * x.qty, 0);
 
-      // خصم المخزون
       comptoirCart.forEach(item => {
         const p = db.products.find(x => x.id === item.id);
         if (p) {
@@ -904,7 +854,7 @@
         }
       });
 
-      const saleNum = 'TK-' + (db.comptoirSales.length + 1).toString().padStart(4, '0');
+      const saleNum = 'CP-' + (db.comptoirSales.length + 1).toString().padStart(4, '0');
       const now = new Date();
       const saleObj = {
         id: Date.now().toString(),
@@ -931,62 +881,8 @@
       db.comptoirSales.unshift(saleObj);
       saveDB();
       closeModal('modalComptoir');
-
-      document.getElementById('ticketSuccessInfo').textContent = `رقم الوصل: ${saleNum} | المجموع: ${fmt(total)}`;
-      document.getElementById('btnDownloadLastTicket').onclick = () => generateTicketPDF(saleObj);
-      openModal('modalTicketSuccess');
     }
 
-    function generateTicketPDF(sale) {
-      const container = document.getElementById('pdfHiddenContainer');
-      container.classList.remove('hidden');
-      container.innerHTML = `
-        <div id="ticket80mm" style="width:76mm; padding:4mm; font-family:'Cairo',sans-serif; direction:rtl; color:#000; background:#fff; font-size:11px;">
-          <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
-            <div style="font-size:15px; font-weight:800;">${db.company.name || 'وصل بيع'}</div>
-            ${db.company.address ? `<div>${db.company.address}</div>` : ''}
-            ${db.company.phone ? `<div>Tel: ${db.company.phone}</div>` : ''}
-          </div>
-          <div style="display:flex; justify-content:space-between; font-size:10px; margin-bottom:6px;">
-            <span>رقم: ${sale.num}</span>
-            <span>${sale.date} ${sale.time || ''}</span>
-          </div>
-          <table style="width:100%; border-collapse:collapse; font-size:10px; margin-bottom:6px;">
-            <thead>
-              <tr style="border-bottom:1px solid #000;">
-                <th style="text-align:right; padding:3px 0;">المنتج</th>
-                <th style="text-align:center;">الكمية</th>
-                <th style="text-align:left;">المجموع</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${sale.items.map(i => `
-                <tr>
-                  <td style="padding:3px 0;">${i.name}</td>
-                  <td style="text-align:center;">${i.qty}</td>
-                  <td style="text-align:left; direction:ltr;">${(i.price * i.qty).toFixed(2)}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-          <div style="border-top:1px dashed #000; padding-top:6px; display:flex; justify-content:space-between; font-weight:800; font-size:13px;">
-            <span>المجموع:</span>
-            <span style="direction:ltr;">${Number(sale.total).toFixed(2)} MAD</span>
-          </div>
-          <div style="text-align:center; margin-top:8px; font-size:10px;">شكراً لزيارتكم</div>
-        </div>
-      `;
-      const el = document.getElementById('ticket80mm');
-      html2pdf().set({
-        margin: 0,
-        filename: `${sale.num}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2 },
-        jsPDF: { unit: 'mm', format: [80, 140], orientation: 'portrait' }
-      }).from(el).save().then(() => { container.classList.add('hidden'); });
-    }
-
-    // ==================== سندات التسليم BL ====================
     function openBLModal() {
       blCart = [];
       document.getElementById('blDate').value = todayStr();
@@ -1106,7 +1002,6 @@
       document.getElementById('tabBtnBL').className = tab === 'bl' ? 'btn px-4 py-1.5 text-xs bg-blue-600 text-white' : 'btn px-4 py-1.5 text-xs bg-slate-200 text-slate-700';
     }
 
-    // ==================== الحركات المالية والشيكات والمخزون والأطراف ====================
     function openTxModal() { document.getElementById('txDate').value = todayStr(); openModal('modalTx'); }
     function submitTx() {
       const type = document.getElementById('txType').value;
@@ -1264,7 +1159,6 @@
       closeModal('modalCompany');
     }
 
-    // المزامنة JSON
     function openSyncModal() { document.getElementById('mainMenuDropdown').classList.add('hidden'); openModal('modalSync'); }
     function exportJSON() {
       const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
@@ -1293,7 +1187,6 @@
       location.reload();
     }
 
-    // البحث الشامل
     function openSearchModal() {
       document.getElementById('globalSearchInput').value = '';
       document.getElementById('globalSearchResults').innerHTML = '';
@@ -1318,7 +1211,6 @@
       html2pdf().from(document.getElementById(elId)).save(`${filename}_${todayStr()}.pdf`);
     }
 
-    // عرض الجداول
     function renderAll() {
       renderDashboard();
       document.getElementById('trBank').textContent = fmt(db.bank);
@@ -1350,8 +1242,7 @@
         <tr><td class="p-3 font-bold">${s.num}</td><td class="p-3">${s.date} ${s.time || ''}</td>
         <td class="p-3 text-xs">${s.items.map(i => `${i.name} (${i.qty})`).join('، ')}</td>
         <td class="p-3">${s.method === 'cash' ? 'نقداً' : s.method === 'check' ? 'شيك' : 'كريدي'}</td>
-        <td class="p-3 font-extrabold ltr">${fmt(s.total)}</td>
-        <td class="p-3"><button onclick='generateTicketPDF(${JSON.stringify(s)})' class="btn bg-slate-800 text-white px-2.5 py-1 text-xs">🧾 Ticket</button></td></tr>
+        <td class="p-3 font-extrabold ltr">${fmt(s.total)}</td></tr>
       `).join('');
 
       document.getElementById('blTableBody').innerHTML = db.bls.map(b => `
