@@ -2968,6 +2968,221 @@
 
     renderAll();
   </script>
+<script>
+(function () {
+  const CFG_KEY = 'hyncoat_supabase_sync_v1';
+  const SNAPSHOT_KEY = '__hyncoat_last_sync_snapshot__';
+
+  function loadCfg() {
+    try {
+      return JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveCfg(cfg) {
+    localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+  }
+
+  function collectAppState() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k === CFG_KEY || k === SNAPSHOT_KEY) continue;
+      const raw = localStorage.getItem(k);
+      try {
+        data[k] = JSON.parse(raw);
+      } catch (_) {
+        data[k] = raw;
+      }
+    }
+    return data;
+  }
+
+  function applyAppState(payload) {
+    if (!payload || typeof payload !== 'object') return;
+    Object.entries(payload).forEach(([k, v]) => {
+      if (k === CFG_KEY || k === SNAPSHOT_KEY) return;
+      localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+    });
+  }
+
+  function getHeaders(key, preferMerge = false) {
+    const h = {
+      'Content-Type': 'application/json',
+      'apikey': key.trim(),
+      'Authorization': 'Bearer ' + key.trim()
+    };
+    if (preferMerge) {
+      h['Prefer'] = 'resolution=merge-duplicates,return=representation';
+    }
+    return h;
+  }
+
+  function setStatus(msg, isError = false) {
+    const el = document.getElementById('sbSyncStatus');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.color = isError ? '#f87171' : '#4ade80';
+  }
+
+  async function pushToSupabase(silent = false) {
+    const cfg = loadCfg();
+    if (!cfg.url || !cfg.key || !cfg.workspaceId) {
+      if (!silent) setStatus('أدخل URL و Key و Workspace ID أولاً', true);
+      return;
+    }
+
+    const baseUrl = cfg.url.replace(/\/+$/, '');
+    const payload = collectAppState();
+    const serialized = JSON.stringify(payload);
+
+    if (silent && localStorage.getItem(SNAPSHOT_KEY) === serialized) return;
+
+    const endpoint = `${baseUrl}/rest/v1/app_state?on_conflict=workspace_id`;
+    const body = [{
+      workspace_id: cfg.workspaceId.trim(),
+      payload: payload,
+      updated_at: new Date().toISOString()
+    }];
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: getHeaders(cfg.key, true),
+      body: JSON.stringify(body)
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      if (!silent) setStatus('خطأ في الرفع: ' + errText, true);
+      throw new Error(errText);
+    }
+
+    localStorage.setItem(SNAPSHOT_KEY, serialized);
+    if (!silent) setStatus('تم رفع البيانات إلى Supabase بنجاح ✅');
+  }
+
+  async function pullFromSupabase(reloadAfter = true) {
+    const cfg = loadCfg();
+    if (!cfg.url || !cfg.key || !cfg.workspaceId) {
+      setStatus('أدخل URL و Key و Workspace ID أولاً', true);
+      return;
+    }
+
+    const baseUrl = cfg.url.replace(/\/+$/, '');
+    const ws = encodeURIComponent(cfg.workspaceId.trim());
+    const endpoint = `${baseUrl}/rest/v1/app_state?workspace_id=eq.${ws}&select=payload,updated_at`;
+
+    const res = await fetch(endpoint, {
+      method: 'GET',
+      headers: getHeaders(cfg.key, false)
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      setStatus('خطأ في السحب: ' + errText, true);
+      return;
+    }
+
+    const rows = await res.json();
+    if (!Array.isArray(rows) || rows.length === 0) {
+      setStatus('لا يوجد سجل لهذا Workspace ID بعد', true);
+      return;
+    }
+
+    const remotePayload = rows[0].payload;
+    applyAppState(remotePayload);
+    localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(remotePayload));
+    setStatus('تم سحب البيانات بنجاح ✅');
+
+    if (reloadAfter) {
+      setTimeout(() => location.reload(), 500);
+    }
+  }
+
+  function createUI() {
+    if (document.getElementById('sbSyncWidget')) return;
+
+    const wrap = document.createElement('div');
+    wrap.id = 'sbSyncWidget';
+    wrap.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:99999;font-family:sans-serif;direction:rtl;';
+
+    wrap.innerHTML = `
+      <button id="sbToggleBtn" type="button" style="background:#10b981;color:#fff;border:none;border-radius:999px;padding:10px 15px;font-size:13px;font-weight:bold;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);">
+        ☁️ Supabase
+      </button>
+      <div id="sbPanel" style="display:none;margin-top:8px;width:300px;max-width:92vw;background:#111827;color:#f9fafb;border:1px solid #374151;border-radius:12px;padding:12px;box-shadow:0 10px 25px rgba(0,0,0,.5);font-size:12px;">
+        <div style="font-weight:bold;margin-bottom:8px;font-size:13px;">إعدادات مزامنة Supabase</div>
+        <label style="display:block;margin-bottom:4px;">Project URL</label>
+        <input id="sbUrl" type="text" placeholder="https://xxxx.supabase.co" style="width:100%;box-sizing:border-box;padding:6px 8px;margin-bottom:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff;text-align:left;" />
+        <label style="display:block;margin-bottom:4px;">Anon / Publishable Key</label>
+        <input id="sbKey" type="password" placeholder="الصق المفتاح هنا" style="width:100%;box-sizing:border-box;padding:6px 8px;margin-bottom:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff;text-align:left;" />
+        <label style="display:block;margin-bottom:4px;">Workspace ID</label>
+        <input id="sbWs" type="text" placeholder="hyncoat-quartz-sarlau" style="width:100%;box-sizing:border-box;padding:6px 8px;margin-bottom:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff;text-align:left;" />
+        <label style="display:flex;align-items:center;gap:6px;margin-bottom:10px;cursor:pointer;">
+          <input id="sbAuto" type="checkbox" />
+          <span>مزامنة تلقائية عند التغيير (كل 6 ثوانٍ)</span>
+        </label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="sbSaveBtn" type="button" style="flex:1;background:#2563eb;color:#fff;border:none;border-radius:6px;padding:7px;cursor:pointer;font-weight:bold;">حفظ</button>
+          <button id="sbPushBtn" type="button" style="flex:1;background:#059669;color:#fff;border:none;border-radius:6px;padding:7px;cursor:pointer;font-weight:bold;">رفع الآن</button>
+          <button id="sbPullBtn" type="button" style="flex:1;background:#d97706;color:#fff;border:none;border-radius:6px;padding:7px;cursor:pointer;font-weight:bold;">سحب</button>
+        </div>
+        <div id="sbSyncStatus" style="margin-top:8px;min-height:16px;line-height:1.4;color:#9ca3af;"></div>
+      </div>
+    `;
+
+    document.body.appendChild(wrap);
+
+    const cfg = loadCfg();
+    document.getElementById('sbUrl').value = cfg.url || '';
+    document.getElementById('sbKey').value = cfg.key || '';
+    document.getElementById('sbWs').value = cfg.workspaceId || 'hyncoat-quartz-sarlau';
+    document.getElementById('sbAuto').checked = !!cfg.autoSync;
+
+    document.getElementById('sbToggleBtn').addEventListener('click', () => {
+      const p = document.getElementById('sbPanel');
+      p.style.display = (p.style.display === 'none' || !p.style.display) ? 'block' : 'none';
+    });
+
+    document.getElementById('sbSaveBtn').addEventListener('click', () => {
+      const nextCfg = {
+        url: document.getElementById('sbUrl').value.trim(),
+        key: document.getElementById('sbKey').value.trim(),
+        workspaceId: document.getElementById('sbWs').value.trim(),
+        autoSync: document.getElementById('sbAuto').checked
+      };
+      saveCfg(nextCfg);
+      setStatus('تم حفظ الإعدادات محلياً ✅');
+    });
+
+    document.getElementById('sbPushBtn').addEventListener('click', () => {
+      setStatus('جاري الرفع...');
+      pushToSupabase(false).catch(() => {});
+    });
+
+    document.getElementById('sbPullBtn').addEventListener('click', () => {
+      setStatus('جاري السحب...');
+      pullFromSupabase(true).catch(() => {});
+    });
+
+    setInterval(() => {
+      const currentCfg = loadCfg();
+      if (currentCfg.autoSync && currentCfg.url && currentCfg.key && currentCfg.workspaceId) {
+        pushToSupabase(true).catch(() => {});
+      }
+    }, 6000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', createUI);
+  } else {
+    createUI();
+  }
+})();
+</script>
+
 </body>
 </html>
 ```
