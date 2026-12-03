@@ -1,0 +1,3188 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>نظام التسيير التجاري وإدارة السيولة ونقطة البيع</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Cairo', sans-serif;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .card-bank {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      border-radius: 16px;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+    .card-cash {
+      background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+      border-radius: 16px;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(6, 78, 59, 0.12);
+    }
+    .btn {
+      transition: all 0.15s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 700;
+      border-radius: 10px;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn-pen {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-pen:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      outline: none;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      backdrop-filter: blur(2px);
+    }
+    .modal-bg.open {
+      display: flex;
+    }
+    .ltr {
+      direction: ltr;
+      display: inline-block;
+    }
+    .toast-box {
+      position: fixed;
+      bottom: calc(1.25rem + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast-box.show {
+      display: block;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 99px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- إشعار منبثق -->
+  <div id="toastMessage" class="toast-box"></div>
+
+  <!-- ==================== الشريط العلوي ==================== -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-xs">
+    <div class="max-w-6xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+
+      <!-- أعلى اليمين: القائمة الرئيسية + لوحة التحكم + بحث -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="relative">
+          <button type="button" onclick="toggleMainMenu(event)" id="menuBtn" class="btn bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 text-xs sm:text-sm">
+            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+            </svg>
+            <span>القائمة الرئيسية</span>
+          </button>
+
+          <!-- القائمة المنسدلة -->
+          <div id="mainMenuDropdown" class="hidden absolute right-0 mt-2 w-64 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 py-1.5 z-50 text-sm font-bold">
+            <button type="button" onclick="goView('dashboard')" class="w-full text-right px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>📊</span> الرئيسية</button>
+            <button type="button" onclick="goView('treasury')" class="w-full text-right px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>🏦</span> البنك والصندوق</button>
+            <button type="button" onclick="goView('checks')" class="w-full text-right px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>🧾</span> الشيكات</button>
+            <button type="button" onclick="goView('stock')" class="w-full text-right px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>📦</span> المخزون</button>
+            <button type="button" onclick="goView('sales')" class="w-full text-right px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>📄</span> السندات ومبيعات اليوم</button>
+            <button type="button" onclick="goView('sales'); switchSalesTab('factures');" class="w-full text-right px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>📑</span> الفواتير</button>
+            <button type="button" onclick="goView('clients')" class="w-full text-right px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>👥</span> الزبائن</button>
+            <button type="button" onclick="goView('suppliers')" class="w-full text-right px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>🚚</span> الموردون</button>
+            <button type="button" onclick="goView('expenses')" class="w-full text-right px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>💸</span> المصاريف</button>
+            <div class="border-t border-slate-100 my-1"></div>
+            <button type="button" onclick="openCompanyModal()" class="w-full text-right px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>🏢</span> بيانات الشركة</button>
+            <button type="button" onclick="openSyncModal()" class="w-full text-right px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>🔄</span> المزامنة JSON</button>
+          </div>
+        </div>
+
+        <button type="button" onclick="goView('dashboard')" class="btn bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 text-xs sm:text-sm">
+          <span>لوحة التحكم</span>
+        </button>
+
+        <button type="button" onclick="openSearchModal()" title="بحث شامل (Ctrl+K)" class="btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 text-xs sm:text-sm border border-slate-200">
+          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+          </svg>
+          <span>بحث</span>
+        </button>
+      </div>
+
+      <!-- أعلى اليسار: اسم الشركة -->
+      <button type="button" onclick="openCompanyModal()" class="flex items-center gap-2 text-left max-w-[155px] sm:max-w-[260px] group">
+        <div class="truncate">
+          <div id="headerCompanyName" class="font-extrabold text-xs sm:text-sm text-slate-900 group-hover:text-blue-600 transition truncate">اسم الشركة</div>
+          <div class="text-[10px] text-slate-400 truncate">اضغط لإدخال بيانات الشركة</div>
+        </div>
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+      </button>
+
+    </div>
+  </header>
+
+  <!-- ==================== المحتوى الرئيسي ==================== -->
+  <main class="max-w-6xl mx-auto px-3 pt-4 space-y-4">
+
+    <!-- 1. لوحة التحكم -->
+    <section id="view-dashboard" class="space-y-4">
+
+      <!-- البطاقات الثلاثة للسيولة -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+
+        <!-- البطاقة 1: حساب البنك (Banque) -->
+        <div class="card-bank p-4 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-blue-200 bg-white/10 px-2.5 py-1 rounded-lg">حساب البنك (Banque)</span>
+            <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+          </div>
+          <div id="dashBank" class="text-2xl sm:text-3xl font-extrabold tracking-tight ltr text-left">0.00 MAD</div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="openQuickBankModal('in')" class="btn bg-white/15 hover:bg-white/25 text-white py-1.5 px-2 text-xs border border-white/15">
+              + إيداع بنكي
+            </button>
+            <button type="button" onclick="openQuickBankModal('out')" class="btn bg-rose-500/25 hover:bg-rose-500/40 text-rose-100 py-1.5 px-2 text-xs border border-rose-400/25">
+              - سحب بنكي
+            </button>
+          </div>
+        </div>
+
+        <!-- البطاقة 2: حساب الصندوق (Caisse) -->
+        <div class="card-cash p-4 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-100 bg-white/10 px-2.5 py-1 rounded-lg">حساب الصندوق (Caisse)</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+          </div>
+          <div id="dashCash" class="text-2xl sm:text-3xl font-extrabold tracking-tight ltr text-left">0.00 MAD</div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="openQuickCashModal()" class="btn bg-white/15 hover:bg-white/25 text-white py-1.5 px-2 text-xs border border-white/15">
+              + دخول نقدي
+            </button>
+            <button type="button" onclick="openTransferModal()" class="btn bg-blue-500/30 hover:bg-blue-500/45 text-blue-100 py-1.5 px-2 text-xs border border-blue-300/25">
+              تحويل للبنك ⇄
+            </button>
+          </div>
+        </div>
+
+        <!-- البطاقة 3: مجموع السيولة الحالية -->
+        <div class="card p-4 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">مجموع السيولة الحالية</span>
+            <button type="button" onclick="goView('treasury')" class="btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 text-xs">
+              السجل
+            </button>
+          </div>
+          <div id="dashTotalLiquid" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight ltr text-left">0.00 MAD</div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-1.5 flex items-center justify-between text-xs">
+            <span class="text-slate-600 font-bold">مبيعات الكونطوار اليوم <strong id="dashTodayComptoir" class="text-emerald-700 ltr">0.00 MAD</strong></span>
+            <button type="button" onclick="goView('sales'); switchSalesTab('comptoir');" class="text-blue-600 font-extrabold hover:underline">السجل ←</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- صف الأزرار السريعة الثلاثة -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <button type="button" onclick="openComptoirModal()" class="btn bg-[#059669] hover:bg-emerald-700 text-white p-4 justify-between text-right shadow-sm">
+          <div class="space-y-0.5">
+            <div class="font-extrabold text-sm sm:text-base">بيع سريع (Comptoir)</div>
+            <div class="text-[11px] text-emerald-100 font-normal">بيع بالتقسيط + وصل Ticket 80mm</div>
+          </div>
+          <span class="bg-white/20 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0">سريع ⚡</span>
+        </button>
+
+        <button type="button" onclick="openBLModal()" class="btn bg-[#0f172a] hover:bg-slate-800 text-white p-4 justify-between text-right shadow-sm">
+          <div class="space-y-0.5">
+            <div class="font-extrabold text-sm sm:text-base">سند تسليم (+ BL)</div>
+            <div class="text-[11px] text-slate-300 font-normal">للجملة والزبائن الرسميين (PDF)</div>
+          </div>
+          <span class="w-3 h-3 rounded-full bg-slate-700 shrink-0"></span>
+        </button>
+
+        <button type="button" onclick="openTxModal('in')" class="btn bg-[#2563eb] hover:bg-blue-700 text-white p-4 justify-between text-right shadow-sm">
+          <div class="space-y-0.5">
+            <div class="font-extrabold text-sm sm:text-base">حركة مالية (+ / -)</div>
+            <div class="text-[11px] text-blue-100 font-normal">دفعة زبون، دفعة مورد، مصروف، أو تحويل</div>
+          </div>
+          <span class="w-3 h-3 rounded-full bg-blue-400/50 shrink-0"></span>
+        </button>
+      </div>
+
+      <!-- الأقسام الثلاثة المطوية -->
+      <div class="space-y-2.5">
+
+        <!-- القسم 1: توقعات السيولة -->
+        <div class="card overflow-hidden">
+          <button type="button" onclick="toggleAccordion('accLiquidity')" class="w-full p-4 flex items-center justify-between gap-3 text-right hover:bg-slate-50/80 transition">
+            <div>
+              <div class="font-extrabold text-sm sm:text-base text-slate-900">توقعات السيولة</div>
+              <div class="text-xs text-slate-400 mt-0.5">اضغط لمعرفة الفائض أو المبلغ الواجب توفيره خلال المدة القادمة</div>
+            </div>
+            <span id="icon-accLiquidity" class="text-xs font-extrabold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg shrink-0">إظهار / إخفاء</span>
+          </button>
+          <div id="accLiquidity" class="hidden p-4 pt-2 border-t border-slate-100 space-y-3">
+            <div class="flex flex-wrap items-center gap-2 pt-2">
+              <button type="button" onclick="setForecastDays(15)" class="f-day-btn btn px-3 py-1.5 text-xs bg-slate-100 text-slate-700" data-d="15">15 يوم</button>
+              <button type="button" onclick="setForecastDays(30)" class="f-day-btn btn px-3 py-1.5 text-xs bg-blue-600 text-white" data-d="30">30 يوم</button>
+              <button type="button" onclick="setForecastDays(60)" class="f-day-btn btn px-3 py-1.5 text-xs bg-slate-100 text-slate-700" data-d="60">60 يوم</button>
+              <button type="button" onclick="setForecastDays(90)" class="f-day-btn btn px-3 py-1.5 text-xs bg-slate-100 text-slate-700" data-d="90">90 يوم</button>
+              <div class="flex items-center gap-1.5 mr-auto">
+                <span class="text-xs font-bold text-slate-500">مدة مخصصة:</span>
+                <input type="number" id="customForecastDays" value="30" min="1" onchange="setForecastDays(this.value)" class="input !w-20 !py-1 text-center font-bold">
+                <span class="text-xs font-bold text-slate-500">يوم</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-sm">
+              <div class="p-3 rounded-xl bg-slate-50 border">
+                <div class="text-xs text-slate-500 font-bold">السيولة الحالية</div>
+                <div id="fcCurrent" class="font-extrabold text-slate-900 mt-1 ltr">0.00 MAD</div>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div class="text-xs text-emerald-700 font-bold">+ شيكات الزبائن المستحقة</div>
+                <div id="fcIn" class="font-extrabold text-emerald-700 mt-1 ltr">0.00 MAD</div>
+              </div>
+              <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+                <div class="text-xs text-rose-700 font-bold">- شيكات وفواتير الموردين</div>
+                <div id="fcOut" class="font-extrabold text-rose-700 mt-1 ltr">0.00 MAD</div>
+              </div>
+              <div id="fcNetBox" class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+                <div id="fcNetLabel" class="text-xs font-bold text-blue-800">صافي السيولة المتوقعة</div>
+                <div id="fcNet" class="font-extrabold text-blue-900 mt-1 ltr">0.00 MAD</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- القسم 2: ملخص المبيعات -->
+        <div class="card overflow-hidden">
+          <button type="button" onclick="toggleAccordion('accSummary')" class="w-full p-4 flex items-center justify-between gap-3 text-right hover:bg-slate-50/80 transition">
+            <div>
+              <div class="font-extrabold text-sm sm:text-base text-slate-900">ملخص المبيعات</div>
+              <div class="text-xs text-slate-400 mt-0.5">رأس المال في المخزون (بثمن الشراء)، مبيعات الشهر، مصاريف الشهر، والربح الصافي</div>
+            </div>
+            <span id="icon-accSummary" class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg shrink-0">إظهار / إخفاء</span>
+          </button>
+          <div id="accSummary" class="hidden p-4 pt-2 border-t border-slate-100">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 text-sm">
+              <div class="p-3 rounded-xl bg-slate-50 border">
+                <div class="text-xs text-slate-500 font-bold">رأس المال في المخزون (شراء)</div>
+                <div id="sumStockCapital" class="font-extrabold text-slate-900 mt-1 ltr">0.00 MAD</div>
+              </div>
+              <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+                <div class="text-xs text-blue-700 font-bold">مبيعات الشهر</div>
+                <div id="sumMonthSales" class="font-extrabold text-blue-800 mt-1 ltr">0.00 MAD</div>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                <div class="text-xs text-amber-700 font-bold">مصاريف الشهر</div>
+                <div id="sumMonthExp" class="font-extrabold text-amber-800 mt-1 ltr">0.00 MAD</div>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div class="text-xs text-emerald-700 font-bold">الربح الصافي للشهر</div>
+                <div id="sumMonthProfit" class="font-extrabold text-emerald-800 mt-1 ltr">0.00 MAD</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- القسم 3: المقارنة الشهرية -->
+        <div class="card overflow-hidden">
+          <button type="button" onclick="toggleAccordion('accCompare')" class="w-full p-4 flex items-center justify-between gap-3 text-right hover:bg-slate-50/80 transition">
+            <div>
+              <div class="font-extrabold text-sm sm:text-base text-slate-900">المقارنة الشهرية</div>
+              <div class="text-xs text-slate-400 mt-0.5">مقارنة أرقام الشهر الحالي بالسابق (%)</div>
+            </div>
+            <span id="icon-accCompare" class="text-xs font-extrabold text-purple-700 bg-purple-50 px-3 py-1.5 rounded-lg shrink-0">إظهار / إخفاء</span>
+          </button>
+          <div id="accCompare" class="hidden p-4 pt-2 border-t border-slate-100">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 text-sm">
+              <div class="p-3 rounded-xl bg-slate-50 border flex justify-between items-center">
+                <div>
+                  <div class="text-xs text-slate-500 font-bold">المبيعات (الحالي / السابق)</div>
+                  <div id="cmpSalesVal" class="font-extrabold text-slate-900 mt-0.5 ltr">0.00 / 0.00 MAD</div>
+                </div>
+                <span id="cmpSalesPct" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-200 ltr">0%</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border flex justify-between items-center">
+                <div>
+                  <div class="text-xs text-slate-500 font-bold">المصاريف (الحالي / السابق)</div>
+                  <div id="cmpExpVal" class="font-extrabold text-slate-900 mt-0.5 ltr">0.00 / 0.00 MAD</div>
+                </div>
+                <span id="cmpExpPct" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-200 ltr">0%</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border flex justify-between items-center">
+                <div>
+                  <div class="text-xs text-slate-500 font-bold">الربح الصافي (الحالي / السابق)</div>
+                  <div id="cmpProfitVal" class="font-extrabold text-slate-900 mt-0.5 ltr">0.00 / 0.00 MAD</div>
+                </div>
+                <span id="cmpProfitPct" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-200 ltr">0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 2. البنك والصندوق ==================== -->
+    <section id="view-treasury" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold">🏦 البنك والصندوق (Banque &amp; Caisse)</h2>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openTxModal('in')" class="btn bg-emerald-600 text-white px-3 py-2 text-xs">+ حركة مالية</button>
+          <button type="button" onclick="openTransferModal()" class="btn bg-blue-600 text-white px-3 py-2 text-xs">⇄ تحويل</button>
+          <button type="button" onclick="exportSectionPDF('treasuryPrint', 'Releve_Banque_Caisse')" class="btn bg-slate-800 text-white px-3 py-2 text-xs">PDF</button>
+        </div>
+      </div>
+      <div id="treasuryPrint" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="card p-4">
+            <div class="text-xs text-slate-500 font-bold">رصيد البنك (Banque)</div>
+            <div id="trBank" class="text-xl font-extrabold text-blue-700 mt-1 ltr">0.00 MAD</div>
+          </div>
+          <div class="card p-4">
+            <div class="text-xs text-slate-500 font-bold">رصيد الصندوق (Caisse)</div>
+            <div id="trCash" class="text-xl font-extrabold text-emerald-700 mt-1 ltr">0.00 MAD</div>
+          </div>
+        </div>
+        <div class="card overflow-x-auto">
+          <table class="w-full text-right text-sm">
+            <thead class="bg-slate-50 border-b text-xs text-slate-600">
+              <tr>
+                <th class="p-3">التاريخ</th>
+                <th class="p-3">الحساب</th>
+                <th class="p-3">النوع</th>
+                <th class="p-3">البيان</th>
+                <th class="p-3">المبلغ</th>
+                <th class="p-3">حذف</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. الشيكات ==================== -->
+    <section id="view-checks" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold">🧾 الشيكات (Chèques)</h2>
+        <div class="flex gap-2">
+          <button type="button" onclick="openCheckModal()" class="btn bg-blue-600 text-white px-3 py-2 text-xs">+ إضافة شيك</button>
+          <button type="button" onclick="exportSectionPDF('checksPrint', 'Registre_Cheques')" class="btn bg-slate-800 text-white px-3 py-2 text-xs">PDF</button>
+        </div>
+      </div>
+      <div id="checksPrint" class="card overflow-x-auto">
+        <table class="w-full text-right text-sm">
+          <thead class="bg-slate-50 border-b text-xs text-slate-600">
+            <tr>
+              <th class="p-3">النوع</th>
+              <th class="p-3">الطرف</th>
+              <th class="p-3">رقم الشيك</th>
+              <th class="p-3">الاستحقاق</th>
+              <th class="p-3">المبلغ</th>
+              <th class="p-3">الحالة</th>
+              <th class="p-3">إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="checksTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 4. المخزون ==================== -->
+    <section id="view-stock" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold">📦 المخزون (Stock)</h2>
+        <div class="flex gap-2">
+          <button type="button" onclick="openProductModal()" class="btn bg-blue-600 text-white px-3 py-2 text-xs">+ منتج جديد</button>
+          <button type="button" onclick="exportSectionPDF('stockPrint', 'Inventaire_Stock')" class="btn bg-slate-800 text-white px-3 py-2 text-xs">PDF</button>
+        </div>
+      </div>
+      <div id="stockPrint" class="card overflow-x-auto">
+        <table class="w-full text-right text-sm">
+          <thead class="bg-slate-50 border-b text-xs text-slate-600">
+            <tr>
+              <th class="p-3">المرجع</th>
+              <th class="p-3">المنتج</th>
+              <th class="p-3">ثمن الشراء</th>
+              <th class="p-3">ثمن البيع</th>
+              <th class="p-3">الكمية</th>
+              <th class="p-3">رأس المال</th>
+              <th class="p-3">تعديل</th>
+            </tr>
+          </thead>
+          <tbody id="stockTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 5. السندات والفواتير ومبيعات اليوم ==================== -->
+    <section id="view-sales" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold">📄 السندات والفواتير ومبيعات اليوم</h2>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openFactureModal()" class="btn bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 text-xs">+ فاتورة مستقلة (Facture)</button>
+          <button type="button" onclick="openBLModal()" class="btn bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 text-xs">+ سند تسليم BL</button>
+          <button type="button" onclick="openComptoirModal()" class="btn bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 text-xs">⚡ بيع سريع</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 border-b pb-2.5">
+        <button type="button" onclick="switchSalesTab('comptoir')" id="tabBtnComptoir" class="btn px-3.5 py-1.5 text-xs bg-emerald-600 text-white">مبيعات الكونطوار (Journal)</button>
+        <button type="button" onclick="switchSalesTab('bl')" id="tabBtnBL" class="btn px-3.5 py-1.5 text-xs bg-slate-200 text-slate-700">سندات التسليم (BL)</button>
+        <button type="button" onclick="switchSalesTab('factures')" id="tabBtnFactures" class="btn px-3.5 py-1.5 text-xs bg-slate-200 text-slate-700">الفواتير (Factures)</button>
+      </div>
+
+      <!-- تبويب الكونطوار -->
+      <div id="salesTabComptoir" class="card overflow-x-auto">
+        <table class="w-full text-right text-sm">
+          <thead class="bg-slate-50 border-b text-xs text-slate-600">
+            <tr>
+              <th class="p-3">الرقم</th>
+              <th class="p-3">التاريخ</th>
+              <th class="p-3">المنتجات</th>
+              <th class="p-3">الدفع</th>
+              <th class="p-3">المجموع</th>
+              <th class="p-3">تعديل</th>
+              <th class="p-3">Ticket 80mm</th>
+            </tr>
+          </thead>
+          <tbody id="comptoirTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+
+      <!-- تبويب BL -->
+      <div id="salesTabBL" class="hidden card overflow-x-auto">
+        <table class="w-full text-right text-sm">
+          <thead class="bg-slate-50 border-b text-xs text-slate-600">
+            <tr>
+              <th class="p-3">رقم BL</th>
+              <th class="p-3">التاريخ</th>
+              <th class="p-3">الزبون</th>
+              <th class="p-3">المجموع</th>
+              <th class="p-3">المؤدى</th>
+              <th class="p-3">الباقي</th>
+              <th class="p-3">الفوترة</th>
+              <th class="p-3">تعديل</th>
+              <th class="p-3">PDF</th>
+            </tr>
+          </thead>
+          <tbody id="blTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+
+      <!-- تبويب Factures -->
+      <div id="salesTabFactures" class="hidden card overflow-x-auto">
+        <table class="w-full text-right text-sm">
+          <thead class="bg-slate-50 border-b text-xs text-slate-600">
+            <tr>
+              <th class="p-3">رقم الفاتورة</th>
+              <th class="p-3">التاريخ</th>
+              <th class="p-3">الزبون</th>
+              <th class="p-3">المصدر</th>
+              <th class="p-3">Total HT</th>
+              <th class="p-3">TVA</th>
+              <th class="p-3">Total TTC</th>
+              <th class="p-3">تعديل</th>
+              <th class="p-3">PDF</th>
+            </tr>
+          </thead>
+          <tbody id="facturesTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 6. الزبائن ==================== -->
+    <section id="view-clients" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold">👥 الزبائن (Clients)</h2>
+        <div class="flex gap-2">
+          <button type="button" onclick="openPartyModal('client')" class="btn bg-blue-600 text-white px-3 py-2 text-xs">+ زبون جديد</button>
+          <button type="button" onclick="exportSectionPDF('clientsPrint', 'Etat_Clients')" class="btn bg-slate-800 text-white px-3 py-2 text-xs">PDF</button>
+        </div>
+      </div>
+      <div id="clientsPrint" class="card overflow-x-auto">
+        <table class="w-full text-right text-sm">
+          <thead class="bg-slate-50 border-b text-xs text-slate-600">
+            <tr>
+              <th class="p-3">الاسم</th>
+              <th class="p-3">الهاتف</th>
+              <th class="p-3">ICE</th>
+              <th class="p-3">الدين المتبقي</th>
+              <th class="p-3">إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="clientsTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 7. الموردون ==================== -->
+    <section id="view-suppliers" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold">🚚 الموردون (Fournisseurs)</h2>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openPartyModal('supplier')" class="btn bg-blue-600 text-white px-3 py-2 text-xs">+ مورد جديد</button>
+          <button type="button" onclick="openSupplierBillModal()" class="btn bg-amber-600 text-white px-3 py-2 text-xs">+ فاتورة شراء مستحقة</button>
+          <button type="button" onclick="exportSectionPDF('suppliersPrint', 'Etat_Fournisseurs')" class="btn bg-slate-800 text-white px-3 py-2 text-xs">PDF</button>
+        </div>
+      </div>
+      <div id="suppliersPrint" class="space-y-3">
+        <div class="card overflow-x-auto">
+          <table class="w-full text-right text-sm">
+            <thead class="bg-slate-50 border-b text-xs text-slate-600">
+              <tr>
+                <th class="p-3">المورد</th>
+                <th class="p-3">الهاتف</th>
+                <th class="p-3">المستحقات</th>
+                <th class="p-3">أقرب استحقاق</th>
+                <th class="p-3">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="suppliersTableBody" class="divide-y"></tbody>
+          </table>
+        </div>
+        <div class="card p-3 space-y-2">
+          <div class="text-xs font-extrabold text-slate-600">فواتير الموردين المستحقة:</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+              <thead class="bg-slate-50 border-b text-xs text-slate-600">
+                <tr>
+                  <th class="p-3">المورد</th>
+                  <th class="p-3">تاريخ الاستحقاق</th>
+                  <th class="p-3">المبلغ</th>
+                  <th class="p-3">الحالة</th>
+                  <th class="p-3">تأكيد الأداء</th>
+                </tr>
+              </thead>
+              <tbody id="supplierBillsTableBody" class="divide-y"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. المصاريف ==================== -->
+    <section id="view-expenses" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold">💸 المصاريف (Charges)</h2>
+        <div class="flex gap-2">
+          <button type="button" onclick="openExpenseModal()" class="btn bg-rose-600 text-white px-3 py-2 text-xs">+ مصروف جديد</button>
+          <button type="button" onclick="exportSectionPDF('expensesPrint', 'Journal_Charges')" class="btn bg-slate-800 text-white px-3 py-2 text-xs">PDF</button>
+        </div>
+      </div>
+      <div id="expensesPrint" class="card overflow-x-auto">
+        <table class="w-full text-right text-sm">
+          <thead class="bg-slate-50 border-b text-xs text-slate-600">
+            <tr>
+              <th class="p-3">التاريخ</th>
+              <th class="p-3">الصنف</th>
+              <th class="p-3">البيان</th>
+              <th class="p-3">الحساب</th>
+              <th class="p-3">المبلغ</th>
+              <th class="p-3">حذف</th>
+            </tr>
+          </thead>
+          <tbody id="expensesTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== نافذة البيع السريع (COMPTOIR - إضافة وتعديل) ==================== -->
+  <div id="modalComptoir" class="modal-bg">
+    <div class="card w-full max-w-2xl p-4 sm:p-5 space-y-3 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <h3 id="comptoirModalTitle" class="font-extrabold text-base sm:text-lg text-emerald-700">⚡ بيع سريع (Comptoir)</h3>
+        <button type="button" onclick="closeModal('modalComptoir')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <input type="hidden" id="comptoirEditId">
+
+      <!-- الأكثر مبيعاً -->
+      <div>
+        <div class="text-xs font-bold text-slate-500 mb-1.5">الأكثر مبيعاً (إضافة بنقرة واحدة):</div>
+        <div id="topProductsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </div>
+
+      <!-- خانة منتج واحدة ذكية -->
+      <div class="bg-slate-50 p-3 rounded-xl border space-y-2">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
+          <div class="sm:col-span-6 relative">
+            <input type="text" id="comptoirProductInput" oninput="onUnifiedProductInput('comptoir')" onfocus="renderUnifiedSuggestions('comptoir')" placeholder="المنتج أو البند (من المخزون أو اكتب اسماً جديداً)..." class="input text-xs" autocomplete="off">
+            <div id="comptoirProductDropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-44 overflow-y-auto z-40 divide-y"></div>
+          </div>
+          <div class="sm:col-span-2">
+            <input type="number" id="comptoirProductQty" value="1" min="1" placeholder="الكمية" class="input text-xs text-center !px-1.5">
+          </div>
+          <div class="sm:col-span-4 flex gap-1.5">
+            <input type="number" step="0.01" id="comptoirProductPrice" placeholder="الثمن (MAD)" class="input text-xs !px-2">
+            <button type="button" onclick="addComptoirManualItem()" class="btn bg-emerald-600 hover:bg-emerald-700 text-white px-3 text-xs shrink-0">+ إضافة</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- السلة -->
+      <div class="bg-slate-50 rounded-xl p-3 border space-y-2">
+        <div class="text-xs font-extrabold text-slate-600">سلة المشتريات:</div>
+        <div id="comptoirCartList" class="space-y-2 max-h-44 overflow-y-auto"></div>
+        <div class="border-t pt-2 flex items-center justify-between">
+          <span class="font-bold text-sm">المجموع الإجمالي:</span>
+          <span id="comptoirTotal" class="text-xl font-extrabold text-emerald-700 ltr">0.00 MAD</span>
+        </div>
+      </div>
+
+      <!-- طريقة الدفع -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
+        <div>
+          <label class="text-xs font-bold text-slate-600">طريقة الدفع:</label>
+          <select id="comptoirPayMethod" onchange="toggleComptoirClientField()" class="input mt-1 font-bold">
+            <option value="cash">نقداً (Caisse) - افتراضي</option>
+            <option value="check">شيك (Chèque)</option>
+            <option value="credit">كريدي (على حساب زبون)</option>
+          </select>
+        </div>
+        <div id="comptoirClientBox" class="hidden">
+          <label class="text-xs font-bold text-slate-600">اختر الزبون:</label>
+          <select id="comptoirClientSelect" class="input mt-1"></select>
+        </div>
+      </div>
+
+      <button type="button" id="comptoirSubmitBtn" onclick="submitComptoirSale()" class="btn bg-emerald-600 hover:bg-emerald-700 text-white w-full py-3 text-base">
+        ✓ تأكيد البيع وإضافة للصندوق
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة تأكيد البيع السريع وطباعة TICKET 80mm ==================== -->
+  <div id="modalTicketSuccess" class="modal-bg">
+    <div class="card w-full max-w-sm p-5 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-2xl font-extrabold">✓</div>
+      <div>
+        <h3 class="font-extrabold text-lg">تم تسجيل البيع بنجاح!</h3>
+        <p id="ticketSuccessInfo" class="text-sm text-slate-500 mt-1"></p>
+      </div>
+      <div class="space-y-2">
+        <button type="button" id="btnDownloadLastTicket" class="btn bg-slate-900 hover:bg-slate-800 text-white w-full py-2.5 text-sm">
+          🧾 Ticket PDF (Français)
+        </button>
+        <button type="button" onclick="closeModal('modalTicketSuccess'); openComptoirModal();" class="btn bg-emerald-600 hover:bg-emerald-700 text-white w-full py-2.5 text-sm">
+          ⚡ بيع جديد (Comptoir)
+        </button>
+        <button type="button" onclick="closeModal('modalTicketSuccess')" class="btn bg-slate-100 text-slate-700 w-full py-2 text-xs">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة سند تسليم BL (إضافة وتعديل) ==================== -->
+  <div id="modalBL" class="modal-bg">
+    <div class="card w-full max-w-xl p-4 sm:p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 id="blModalTitle" class="font-extrabold text-base">📄 إنشاء سند تسليم (Bon de Livraison)</h3>
+        <button type="button" onclick="closeModal('modalBL')" class="font-bold text-slate-400">✕</button>
+      </div>
+      <input type="hidden" id="blEditId">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label class="text-xs font-bold">الزبون:</label>
+          <select id="blClientSelect" class="input mt-1"></select>
+        </div>
+        <div>
+          <label class="text-xs font-bold">التاريخ:</label>
+          <input type="date" id="blDate" class="input mt-1">
+        </div>
+      </div>
+
+      <!-- خانة منتج واحدة ذكية -->
+      <div class="bg-slate-50 p-3 rounded-xl border space-y-2">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
+          <div class="sm:col-span-6 relative">
+            <input type="text" id="blProductInput" oninput="onUnifiedProductInput('bl')" onfocus="renderUnifiedSuggestions('bl')" placeholder="المنتج أو البيان (من المخزون أو جديد)..." class="input text-xs" autocomplete="off">
+            <div id="blProductDropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-44 overflow-y-auto z-40 divide-y"></div>
+          </div>
+          <div class="sm:col-span-2">
+            <input type="number" id="blProductQty" value="1" min="1" placeholder="الكمية" class="input text-xs text-center !px-1.5">
+          </div>
+          <div class="sm:col-span-4 flex gap-1.5">
+            <input type="number" step="0.01" id="blProductPrice" placeholder="الثمن (MAD)" class="input text-xs !px-2">
+            <button type="button" onclick="addBLItem()" class="btn bg-blue-600 hover:bg-blue-700 text-white px-3 text-xs shrink-0">+</button>
+          </div>
+        </div>
+        <div id="blItemsList" class="space-y-1.5 pt-1 text-sm"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
+        <div>
+          <label class="text-xs font-bold">المبلغ المؤدى (MAD):</label>
+          <div class="flex gap-1 mt-1">
+            <input type="number" step="0.01" id="blPaidAmount" value="0" class="input">
+            <button type="button" onclick="payFullBL()" title="أداء كامل المبلغ" class="btn bg-emerald-600 text-white px-3">✓</button>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold">حساب التحصيل:</label>
+          <select id="blAccount" class="input mt-1">
+            <option value="cash">الصندوق (Caisse)</option>
+            <option value="bank">البنك (Banque)</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-between items-center font-extrabold text-base border-t pt-2">
+        <span>المجموع الإجمالي:</span>
+        <span id="blTotalDisplay" class="ltr text-blue-700">0.00 MAD</span>
+      </div>
+      <button type="button" id="blSubmitBtn" onclick="submitBL()" class="btn bg-blue-600 text-white w-full py-2.5">حفظ السند وتحديث المخزون</button>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة فاتورة (FACTURE - إضافة وتعديل) ==================== -->
+  <div id="modalFacture" class="modal-bg">
+    <div class="card w-full max-w-2xl p-4 sm:p-5 space-y-3 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <h3 id="facModalTitle" class="font-extrabold text-base sm:text-lg text-purple-700">📑 إنشاء فاتورة مستقلة (Facture)</h3>
+        <button type="button" onclick="closeModal('modalFacture')" class="font-bold text-slate-400 text-lg">✕</button>
+      </div>
+      <input type="hidden" id="facEditId">
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div>
+          <label class="text-xs font-bold text-slate-600">اختيار زبون مسجل:</label>
+          <select id="facClientSelect" onchange="onFacClientSelectChange()" class="input mt-1"></select>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600">اسم الزبون / الشركة:</label>
+          <input type="text" id="facClientName" placeholder="الاسم التجاري للزبون" class="input mt-1">
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600">ICE الزبون (اختياري):</label>
+          <input type="text" id="facClientIce" placeholder="ICE" class="input mt-1">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div>
+          <label class="text-xs font-bold text-slate-600">تاريخ الفاتورة:</label>
+          <input type="date" id="facDate" class="input mt-1">
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600">نسبة الضريبة (TVA):</label>
+          <select id="facTvaRate" onchange="renderFactureItems()" class="input mt-1 font-bold">
+            <option value="20">20% (TVA Standard)</option>
+            <option value="0">0% (Exonéré / Sans TVA)</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600">خصم من المخزون؟</label>
+          <select id="facDeductStock" class="input mt-1 font-bold">
+            <option value="no">لا (فاتورة مستقلة عن المخزون)</option>
+            <option value="yes">نعم (خصم الكمية من المخزون)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- خانة منتج واحدة ذكية -->
+      <div class="bg-slate-50 p-3 rounded-xl border space-y-2">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
+          <div class="sm:col-span-6 relative">
+            <input type="text" id="facProductInput" oninput="onUnifiedProductInput('fac')" onfocus="renderUnifiedSuggestions('fac')" placeholder="المنتج أو البيان (من المخزون أو جديد)..." class="input text-xs" autocomplete="off">
+            <div id="facProductDropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-44 overflow-y-auto z-40 divide-y"></div>
+          </div>
+          <div class="sm:col-span-2">
+            <input type="number" id="facLineQty" value="1" min="1" placeholder="الكمية" class="input text-xs text-center !px-1.5">
+          </div>
+          <div class="sm:col-span-4 flex gap-1.5">
+            <input type="number" step="0.01" id="facLinePrice" placeholder="الثمن HT" class="input text-xs !px-2">
+            <button type="button" onclick="addFactureLine()" class="btn bg-purple-600 hover:bg-purple-700 text-white px-3 text-xs shrink-0">+</button>
+          </div>
+        </div>
+
+        <div id="facItemsList" class="space-y-1.5 max-h-40 overflow-y-auto pt-1"></div>
+      </div>
+
+      <!-- ملخص HT / TVA / TTC -->
+      <div class="bg-purple-50/70 border border-purple-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+        <div>Total HT: <strong id="facTotalHT" class="ltr text-slate-900">0.00 MAD</strong></div>
+        <div>TVA: <strong id="facTotalTVA" class="ltr text-slate-700">0.00 MAD</strong></div>
+        <div class="text-base">Total TTC: <strong id="facTotalTTC" class="ltr text-purple-800 font-extrabold">0.00 MAD</strong></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
+        <div id="facBalanceBox">
+          <label class="text-xs font-bold text-slate-600">تحديث حساب الزبون؟</label>
+          <select id="facUpdateBalance" class="input mt-1 text-xs font-bold">
+            <option value="no">لا (فاتورة وثائقية / تم تسويتها مسبقاً)</option>
+            <option value="yes">نعم (إضافة Total TTC إلى رصيد الزبون)</option>
+          </select>
+        </div>
+        <div class="pt-4 sm:col-span-1">
+          <button type="button" id="facSubmitBtn" onclick="submitFacture()" class="btn bg-purple-600 hover:bg-purple-700 text-white w-full py-2.5 text-sm">
+            ✓ حفظ الفاتورة (Facture)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة حركة مالية ==================== -->
+  <div id="modalTx" class="modal-bg">
+    <div class="card w-full max-w-md p-4 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-extrabold">💰 تسجيل حركة مالية</h3>
+        <button type="button" onclick="closeModal('modalTx')" class="font-bold text-slate-400">✕</button>
+      </div>
+      <select id="txType" class="input font-bold">
+        <option value="in">مدخول (+ إيداع / تحصيل)</option>
+        <option value="out">سحب / مصروف (-)</option>
+      </select>
+      <select id="txAccount" class="input">
+        <option value="cash">الصندوق (Caisse)</option>
+        <option value="bank">البنك (Banque)</option>
+      </select>
+      <input type="number" step="0.01" id="txAmount" placeholder="المبلغ (MAD)" class="input">
+      <input type="text" id="txNote" placeholder="البيان / السبب" class="input">
+      <input type="date" id="txDate" class="input">
+      <button type="button" onclick="submitTx()" class="btn bg-slate-900 text-white w-full py-2.5">حفظ الحركة</button>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة تحويل بين البنك والصندوق ==================== -->
+  <div id="modalTransfer" class="modal-bg">
+    <div class="card w-full max-w-md p-4 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-extrabold">⇄ تحويل بين الصندوق والبنك</h3>
+        <button type="button" onclick="closeModal('modalTransfer')" class="font-bold text-slate-400">✕</button>
+      </div>
+      <select id="trDirection" class="input font-bold">
+        <option value="cash_to_bank">من الصندوق (Caisse) إلى البنك (Banque)</option>
+        <option value="bank_to_cash">من البنك (Banque) إلى الصندوق (Caisse)</option>
+      </select>
+      <input type="number" step="0.01" id="trAmount" placeholder="المبلغ المحول (MAD)" class="input">
+      <input type="date" id="trDate" class="input">
+      <button type="button" onclick="submitTransfer()" class="btn bg-blue-600 text-white w-full py-2.5">تنفيذ التحويل</button>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة شيك ==================== -->
+  <div id="modalCheck" class="modal-bg">
+    <div class="card w-full max-w-md p-4 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-extrabold">🧾 إضافة شيك جديد</h3>
+        <button type="button" onclick="closeModal('modalCheck')" class="font-bold text-slate-400">✕</button>
+      </div>
+      <select id="chkDir" class="input font-bold">
+        <option value="in">شيك وارد (من زبون)</option>
+        <option value="out">شيك صادر (لمورد)</option>
+      </select>
+      <input type="text" id="chkParty" placeholder="اسم الزبون أو المورد" class="input">
+      <input type="text" id="chkNum" placeholder="رقم الشيك" class="input">
+      <input type="number" step="0.01" id="chkAmount" placeholder="المبلغ (MAD)" class="input">
+      <div>
+        <label class="text-xs font-bold text-slate-500">تاريخ الاستحقاق:</label>
+        <input type="date" id="chkDue" class="input mt-1">
+      </div>
+      <button type="button" onclick="submitCheck()" class="btn bg-blue-600 text-white w-full py-2.5">حفظ الشيك</button>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة منتج ==================== -->
+  <div id="modalProduct" class="modal-bg">
+    <div class="card w-full max-w-md p-4 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-extrabold">📦 بيانات المنتج</h3>
+        <button type="button" onclick="closeModal('modalProduct')" class="font-bold text-slate-400">✕</button>
+      </div>
+      <input type="hidden" id="prodEditId">
+      <input type="text" id="prodRef" placeholder="المرجع (Référence)" class="input">
+      <input type="text" id="prodName" placeholder="اسم المنتج" class="input">
+      <div class="grid grid-cols-3 gap-2">
+        <div><label class="text-[11px] font-bold">ثمن الشراء</label><input type="number" step="0.01" id="prodBuy" class="input"></div>
+        <div><label class="text-[11px] font-bold">ثمن البيع</label><input type="number" step="0.01" id="prodSell" class="input"></div>
+        <div><label class="text-[11px] font-bold">الكمية</label><input type="number" id="prodQty" class="input"></div>
+      </div>
+      <button type="button" onclick="submitProduct()" class="btn bg-blue-600 text-white w-full py-2.5">حفظ المنتج</button>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة زبون / مورد ==================== -->
+  <div id="modalParty" class="modal-bg">
+    <div class="card w-full max-w-md p-4 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 id="partyModalTitle" class="font-extrabold">إضافة طرف</h3>
+        <button type="button" onclick="closeModal('modalParty')" class="font-bold text-slate-400">✕</button>
+      </div>
+      <input type="hidden" id="partyType">
+      <input type="text" id="partyName" placeholder="الاسم الكامل / الشركة" class="input">
+      <input type="text" id="partyPhone" placeholder="رقم الهاتف" class="input">
+      <input type="text" id="partyIce" placeholder="ICE (اختياري)" class="input">
+      <input type="number" step="0.01" id="partyBalance" placeholder="الرصيد / الدين الافتتاحي (MAD)" value="0" class="input">
+      <button type="button" onclick="submitParty()" class="btn bg-blue-600 text-white w-full py-2.5">حفظ</button>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة تسوية رصيد زبون أو مورد ==================== -->
+  <div id="modalSettle" class="modal-bg">
+    <div class="card w-full max-w-md p-4 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 id="settleTitle" class="font-extrabold">تسوية الرصيد</h3>
+        <button type="button" onclick="closeModal('modalSettle')" class="font-bold text-slate-400">✕</button>
+      </div>
+      <input type="hidden" id="settleType">
+      <input type="hidden" id="settleId">
+      <div id="settleInfo" class="text-xs font-bold text-slate-600 bg-slate-50 p-2.5 rounded-lg border"></div>
+      <input type="number" step="0.01" id="settleAmount" placeholder="المبلغ (MAD)" class="input">
+      <select id="settleAccount" class="input">
+        <option value="cash">الصندوق (Caisse)</option>
+        <option value="bank">البنك (Banque)</option>
+      </select>
+      <input type="date" id="settleDate" class="input">
+      <button type="button" onclick="submitSettle()" class="btn bg-emerald-600 text-white w-full py-2.5">تأكيد العملية</button>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة فاتورة مورد ==================== -->
+  <div id="modalSupplierBill" class="modal-bg">
+    <div class="card w-full max-w-md p-4 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-extrabold">🚚 تسجيل فاتورة شراء مستحقة</h3>
+        <button type="button" onclick="closeModal('modalSupplierBill')" class="font-bold text-slate-400">✕</button>
+      </div>
+      <select id="sbSupplierSelect" class="input"></select>
+      <input type="number" step="0.01" id="sbAmount" placeholder="مبلغ الفاتورة (MAD)" class="input">
+      <div>
+        <label class="text-xs font-bold text-slate-500">تاريخ الاستحقاق:</label>
+        <input type="date" id="sbDueDate" class="input mt-1">
+      </div>
+      <button type="button" onclick="submitSupplierBill()" class="btn bg-amber-600 text-white w-full py-2.5">تسجيل الفاتورة</button>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة مصروف ==================== -->
+  <div id="modalExpense" class="modal-bg">
+    <div class="card w-full max-w-md p-4 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-extrabold">💸 تسجيل مصروف</h3>
+        <button type="button" onclick="closeModal('modalExpense')" class="font-bold text-slate-400">✕</button>
+      </div>
+      <input type="text" id="expCat" placeholder="الصنف (كراء، كهرباء، نقل...)" class="input">
+      <input type="text" id="expNote" placeholder="البيان" class="input">
+      <input type="number" step="0.01" id="expAmount" placeholder="المبلغ (MAD)" class="input">
+      <select id="expAccount" class="input">
+        <option value="cash">الصندوق (Caisse)</option>
+        <option value="bank">البنك (Banque)</option>
+      </select>
+      <input type="date" id="expDate" class="input">
+      <button type="button" onclick="submitExpense()" class="btn bg-rose-600 text-white w-full py-2.5">حفظ المصروف</button>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة بيانات الشركة ==================== -->
+  <div id="modalCompany" class="modal-bg">
+    <div class="card w-full max-w-md p-4 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-extrabold">🏢 بيانات الشركة</h3>
+        <button type="button" onclick="closeModal('modalCompany')" class="font-bold text-slate-400">✕</button>
+      </div>
+      <input type="text" id="compName" placeholder="اسم الشركة" class="input">
+      <input type="text" id="compAddress" placeholder="العنوان" class="input">
+      <input type="text" id="compPhone" placeholder="الهاتف" class="input">
+      <div class="grid grid-cols-2 gap-2">
+        <input type="text" id="compIce" placeholder="ICE" class="input">
+        <input type="text" id="compRc" placeholder="RC" class="input">
+        <input type="text" id="compIf" placeholder="IF" class="input">
+        <input type="text" id="compPatente" placeholder="Patente" class="input">
+      </div>
+      <button type="button" onclick="saveCompany()" class="btn bg-slate-900 text-white w-full py-2.5">حفظ البيانات</button>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة المزامنة JSON ==================== -->
+  <div id="modalSync" class="modal-bg">
+    <div class="card w-full max-w-md p-4 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-extrabold">🔄 المزامنة والنسخ الاحتياطي (JSON)</h3>
+        <button type="button" onclick="closeModal('modalSync')" class="font-bold text-slate-400">✕</button>
+      </div>
+      <button type="button" onclick="exportJSON()" class="btn bg-blue-600 text-white w-full py-2.5">⬇️ تحميل نسخة احتياطية (JSON)</button>
+      <label class="btn bg-emerald-600 text-white w-full py-2.5 cursor-pointer">
+        ⬆️ استيراد بيانات من ملف (JSON)
+        <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+      </label>
+      <button type="button" onclick="resetAllData()" class="btn bg-rose-100 text-rose-700 w-full py-2 text-xs">🗑️ تصفير جميع البيانات (بداية جديدة)</button>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة البحث الشامل ==================== -->
+  <div id="modalSearch" class="modal-bg">
+    <div class="card w-full max-w-lg p-4 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-extrabold">🔍 بحث شامل</h3>
+        <button type="button" onclick="closeModal('modalSearch')" class="font-bold text-slate-400">✕</button>
+      </div>
+      <input type="text" id="globalSearchInput" oninput="runGlobalSearch()" placeholder="اكتب اسم منتج، زبون، مورد، سند BL، فاتورة FAC، أو رقم شيك..." class="input">
+      <div id="globalSearchResults" class="max-h-64 overflow-y-auto divide-y text-sm"></div>
+    </div>
+  </div>
+
+  <!-- حاوية مخفية لتوليد PDF باللغة الفرنسية -->
+  <div id="pdfHiddenContainer" class="hidden"></div>
+
+  <script>
+    // إزالة أي عقدة نصية خارج الهيكل لضمان نظافة الصفحة
+    Array.from(document.body.childNodes).forEach(n => {
+      if (n.nodeType === 3 && n.textContent.trim() !== '') n.remove();
+    });
+
+    const STORAGE_KEY = 'coatquartz_commercial_pos_v3';
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+
+    // أيقونة قلم التعديل (✏️ SVG)
+    const PEN_ICON_SVG = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>`;
+
+    // قاعدة بيانات خالية تماماً 100% من أي بيانات مسبقة
+    function createEmptyDB() {
+      return {
+        company: { name: '', address: '', phone: '', ice: '', rc: '', if: '', patente: '' },
+        bank: 0,
+        cash: 0,
+        transactions: [],
+        checks: [],
+        products: [],
+        clients: [],
+        suppliers: [],
+        supplierBills: [],
+        expenses: [],
+        bls: [],
+        factures: [],
+        comptoirSales: []
+      };
+    }
+
+    let db = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const base = createEmptyDB();
+          return {
+            company: Object.assign(base.company, parsed.company || {}),
+            bank: Number(parsed.bank) || 0,
+            cash: Number(parsed.cash) || 0,
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+            checks: Array.isArray(parsed.checks) ? parsed.checks : [],
+            products: Array.isArray(parsed.products) ? parsed.products : [],
+            clients: Array.isArray(parsed.clients) ? parsed.clients : [],
+            suppliers: Array.isArray(parsed.suppliers) ? parsed.suppliers : [],
+            supplierBills: Array.isArray(parsed.supplierBills) ? parsed.supplierBills : [],
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+            bls: Array.isArray(parsed.bls) ? parsed.bls : [],
+            factures: Array.isArray(parsed.factures) ? parsed.factures : [],
+            comptoirSales: Array.isArray(parsed.comptoirSales) ? parsed.comptoirSales : []
+          };
+        }
+      } catch (e) {}
+      return createEmptyDB();
+    })();
+
+    let forecastDays = 30;
+    let comptoirCart = [];
+    let blCart = [];
+    let facItems = [];
+    let selectedUnifiedProduct = { comptoir: null, bl: null, fac: null };
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toastMessage');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function saveDB() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {}
+      renderAll();
+    }
+
+    function fmt(n) {
+      return (Number(n) || 0).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + ' MAD';
+    }
+
+    function fmtFR(n) {
+      return (Number(n) || 0).toLocaleString('fr-FR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + ' MAD';
+    }
+
+    // تحويل المبلغ إلى كلمات فرنسية مبسطة للفواتير
+    function numberToFrenchWords(num) {
+      const units = ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf'];
+      const teens = ['dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf'];
+      const tens = ['', '', 'vingt', 'trente', 'quarante', 'cinquante', 'soixante', 'soixante-dix', 'quatre-vingts', 'quatre-vingt-dix'];
+
+      function convertBelowHundred(n) {
+        if (n < 10) return units[n];
+        if (n < 20) return teens[n - 10];
+        if (n >= 70 && n < 80) {
+          const rem = n - 60;
+          return 'soixante-' + (rem < 10 ? units[rem] : teens[rem - 10]);
+        }
+        if (n >= 90) {
+          const rem = n - 80;
+          return 'quatre-vingt-' + (rem < 10 ? units[rem] : teens[rem - 10]);
+        }
+        const t = Math.floor(n / 10);
+        const u = n % 10;
+        if (u === 0) return tens[t];
+        if (u === 1 && t < 8) return tens[t] + '-et-un';
+        return tens[t] + '-' + units[u];
+      }
+
+      function convertBelowThousand(n) {
+        if (n === 0) return '';
+        if (n < 100) return convertBelowHundred(n);
+        const h = Math.floor(n / 100);
+        const rem = n % 100;
+        const hPrefix = h === 1 ? 'cent' : units[h] + ' cent' + (rem === 0 ? 's' : '');
+        return rem === 0 ? hPrefix : hPrefix + ' ' + convertBelowHundred(rem);
+      }
+
+      function convertInteger(n) {
+        if (n === 0) return 'zéro';
+        if (n >= 1000000) {
+          const m = Math.floor(n / 1000000);
+          const rem = n % 1000000;
+          const mPart = (m === 1 ? 'un million' : convertInteger(m) + ' millions');
+          return rem === 0 ? mPart : mPart + ' ' + convertInteger(rem);
+        }
+        if (n >= 1000) {
+          const k = Math.floor(n / 1000);
+          const rem = n % 1000;
+          const kPart = (k === 1 ? 'mille' : convertBelowThousand(k) + ' mille');
+          return rem === 0 ? kPart : kPart + ' ' + convertInteger(rem);
+        }
+        return convertBelowThousand(n);
+      }
+
+      const fixed = (Number(num) || 0).toFixed(2);
+      const parts = fixed.split('.');
+      const dirhams = parseInt(parts[0], 10) || 0;
+      const centimes = parseInt(parts[1], 10) || 0;
+
+      let text = convertInteger(dirhams) + ' dirham' + (dirhams > 1 ? 's' : '');
+      if (centimes > 0) {
+        text += ' et ' + convertInteger(centimes) + ' centime' + (centimes > 1 ? 's' : '');
+      }
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    // التنقل والقوائم
+    function toggleMainMenu(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('mainMenuDropdown').classList.toggle('hidden');
+    }
+
+    function goView(v) {
+      document.getElementById('mainMenuDropdown').classList.add('hidden');
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById('view-' + v);
+      if (target) target.classList.remove('hidden');
+      renderAll();
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('mainMenuDropdown');
+      const btn = document.getElementById('menuBtn');
+      if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+        menu.classList.add('hidden');
+      }
+
+      ['comptoir', 'bl', 'fac'].forEach(ctx => {
+        const inpMap = {
+          comptoir: 'comptoirProductInput',
+          bl: 'blProductInput',
+          fac: 'facProductInput'
+        };
+        const ddMap = {
+          comptoir: 'comptoirProductDropdown',
+          bl: 'blProductDropdown',
+          fac: 'facProductDropdown'
+        };
+        const inp = document.getElementById(inpMap[ctx]);
+        const dd = document.getElementById(ddMap[ctx]);
+        if (dd && !dd.classList.contains('hidden') && !dd.contains(e.target) && inp && !inp.contains(e.target)) {
+          dd.classList.add('hidden');
+        }
+      });
+    });
+
+    function toggleAccordion(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    // ==================== خانة المنتج الواحدة الذكية (Comptoir / BL / Facture) ====================
+    function getUnifiedCtxElements(ctx) {
+      if (ctx === 'comptoir') {
+        return {
+          inp: document.getElementById('comptoirProductInput'),
+          dd: document.getElementById('comptoirProductDropdown'),
+          priceEl: document.getElementById('comptoirProductPrice')
+        };
+      }
+      if (ctx === 'bl') {
+        return {
+          inp: document.getElementById('blProductInput'),
+          dd: document.getElementById('blProductDropdown'),
+          priceEl: document.getElementById('blProductPrice')
+        };
+      }
+      return {
+        inp: document.getElementById('facProductInput'),
+        dd: document.getElementById('facProductDropdown'),
+        priceEl: document.getElementById('facLinePrice')
+      };
+    }
+
+    function onUnifiedProductInput(ctx) {
+      const { inp } = getUnifiedCtxElements(ctx);
+      if (!inp) return;
+      const currentVal = inp.value.trim().toLowerCase();
+      if (!selectedUnifiedProduct[ctx] || (selectedUnifiedProduct[ctx].name || '').toLowerCase() !== currentVal) {
+        selectedUnifiedProduct[ctx] = null;
+      }
+      renderUnifiedSuggestions(ctx);
+    }
+
+    function renderUnifiedSuggestions(ctx) {
+      const { inp, dd } = getUnifiedCtxElements(ctx);
+      if (!inp || !dd) return;
+      const q = inp.value.trim().toLowerCase();
+
+      const matches = db.products.filter(p =>
+        !q ||
+        (p.name || '').toLowerCase().includes(q) ||
+        (p.ref || '').toLowerCase().includes(q)
+      ).slice(0, 8);
+
+      if (!matches.length) {
+        dd.classList.add('hidden');
+        return;
+      }
+
+      dd.innerHTML = matches.map(p => `
+        <button type="button" onclick="pickUnifiedProduct('${ctx}', '${p.id}')" class="w-full p-2.5 text-right hover:bg-blue-50 flex justify-between items-center text-xs">
+          <span class="font-bold text-slate-800">${p.name} <span class="text-slate-400">${p.ref ? '(' + p.ref + ')' : ''}</span></span>
+          <span class="font-extrabold text-blue-700 ltr">${Number(p.sell).toFixed(2)} MAD <span class="text-slate-400 font-normal">[${p.qty}]</span></span>
+        </button>
+      `).join('');
+      dd.classList.remove('hidden');
+    }
+
+    function pickUnifiedProduct(ctx, prodId) {
+      const p = db.products.find(x => x.id === prodId);
+      if (!p) return;
+      selectedUnifiedProduct[ctx] = p;
+      const { inp, dd, priceEl } = getUnifiedCtxElements(ctx);
+      if (inp) inp.value = p.name;
+      if (priceEl) priceEl.value = Number(p.sell).toFixed(2);
+      if (dd) dd.classList.add('hidden');
+    }
+
+    // ==================== لوحة التحكم وتوقعات السيولة ====================
+    function setForecastDays(d) {
+      forecastDays = Math.max(1, parseInt(d, 10) || 30);
+      document.getElementById('customForecastDays').value = forecastDays;
+      document.querySelectorAll('.f-day-btn').forEach(b => {
+        b.className = parseInt(b.dataset.d, 10) === forecastDays
+          ? 'f-day-btn btn px-3 py-1.5 text-xs bg-blue-600 text-white'
+          : 'f-day-btn btn px-3 py-1.5 text-xs bg-slate-100 text-slate-700';
+      });
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      document.getElementById('headerCompanyName').textContent = (db.company.name && db.company.name.trim()) ? db.company.name : 'اسم الشركة';
+
+      const bankVal = Number(db.bank) || 0;
+      const cashVal = Number(db.cash) || 0;
+      const liquid = bankVal + cashVal;
+
+      document.getElementById('dashBank').textContent = fmt(bankVal);
+      document.getElementById('dashCash').textContent = fmt(cashVal);
+      document.getElementById('dashTotalLiquid').textContent = fmt(liquid);
+
+      const today = todayStr();
+      const todayComptoir = db.comptoirSales
+        .filter(s => s.date === today)
+        .reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+      document.getElementById('dashTodayComptoir').textContent = fmt(todayComptoir);
+
+      const limitDate = new Date();
+      limitDate.setDate(limitDate.getDate() + forecastDays);
+      const limitStr = limitDate.toISOString().slice(0, 10);
+
+      const checksIn = db.checks
+        .filter(c => c.dir === 'in' && c.status === 'pending' && c.due <= limitStr)
+        .reduce((s, c) => s + (Number(c.amount) || 0), 0);
+
+      const checksOut = db.checks
+        .filter(c => c.dir === 'out' && c.status === 'pending' && c.due <= limitStr)
+        .reduce((s, c) => s + (Number(c.amount) || 0), 0);
+
+      const billsOut = db.supplierBills
+        .filter(b => !b.paid && b.due <= limitStr)
+        .reduce((s, b) => s + (Number(b.amount) || 0), 0);
+
+      const totalOut = checksOut + billsOut;
+      const net = liquid + checksIn - totalOut;
+
+      document.getElementById('fcCurrent').textContent = fmt(liquid);
+      document.getElementById('fcIn').textContent = fmt(checksIn);
+      document.getElementById('fcOut').textContent = fmt(totalOut);
+      document.getElementById('fcNet').textContent = fmt(Math.abs(net));
+
+      const netBox = document.getElementById('fcNetBox');
+      const netLbl = document.getElementById('fcNetLabel');
+      if (net < 0) {
+        netBox.className = 'p-3 rounded-xl bg-rose-100 border border-rose-300';
+        netLbl.textContent = 'المبلغ الواجب توفيره (عجز متوقع)';
+        netLbl.className = 'text-xs font-bold text-rose-800';
+      } else {
+        netBox.className = 'p-3 rounded-xl bg-blue-50 border border-blue-200';
+        netLbl.textContent = 'صافي السيولة المتوقعة';
+        netLbl.className = 'text-xs font-bold text-blue-800';
+      }
+
+      const now = new Date();
+      const curYM = now.toISOString().slice(0, 7);
+      const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const prevYM = prevDate.toISOString().slice(0, 7);
+
+      const stockCapital = db.products.reduce((s, p) => s + ((Number(p.buy) || 0) * (Number(p.qty) || 0)), 0);
+
+      const getSalesYM = (ym) => {
+        const blS = db.bls.filter(b => (b.date || '').startsWith(ym)).reduce((s, b) => s + (Number(b.total) || 0), 0);
+        const cpS = db.comptoirSales.filter(c => (c.date || '').startsWith(ym)).reduce((s, c) => s + (Number(c.total) || 0), 0);
+        const facIndepS = db.factures.filter(f => !f.fromBlNum && (f.date || '').startsWith(ym)).reduce((s, f) => s + (Number(f.totalTTC) || 0), 0);
+        return blS + cpS + facIndepS;
+      };
+
+      const getCostOfSalesYM = (ym) => {
+        const blC = db.bls.filter(b => (b.date || '').startsWith(ym)).reduce((s, b) => s + (Number(b.cost) || 0), 0);
+        const cpC = db.comptoirSales.filter(c => (c.date || '').startsWith(ym)).reduce((s, c) => s + (Number(c.cost) || 0), 0);
+        const facC = db.factures.filter(f => !f.fromBlNum && (f.date || '').startsWith(ym)).reduce((s, f) => s + (Number(f.cost) || 0), 0);
+        return blC + cpC + facC;
+      };
+
+      const getExpYM = (ym) => db.expenses.filter(e => (e.date || '').startsWith(ym)).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+      const curSales = getSalesYM(curYM);
+      const prevSales = getSalesYM(prevYM);
+      const curExp = getExpYM(curYM);
+      const prevExp = getExpYM(prevYM);
+      const curProfit = curSales - getCostOfSalesYM(curYM) - curExp;
+      const prevProfit = prevSales - getCostOfSalesYM(prevYM) - prevExp;
+
+      document.getElementById('sumStockCapital').textContent = fmt(stockCapital);
+      document.getElementById('sumMonthSales').textContent = fmt(curSales);
+      document.getElementById('sumMonthExp').textContent = fmt(curExp);
+      document.getElementById('sumMonthProfit').textContent = fmt(curProfit);
+
+      const pct = (c, p) => {
+        if (p === 0) return c > 0 ? '+100%' : '0%';
+        const val = (((c - p) / Math.abs(p)) * 100).toFixed(1);
+        return (Number(val) > 0 ? '+' : '') + val + '%';
+      };
+
+      document.getElementById('cmpSalesVal').textContent = `${curSales.toFixed(2)} / ${prevSales.toFixed(2)} MAD`;
+      document.getElementById('cmpSalesPct').textContent = pct(curSales, prevSales);
+      document.getElementById('cmpExpVal').textContent = `${curExp.toFixed(2)} / ${prevExp.toFixed(2)} MAD`;
+      document.getElementById('cmpExpPct').textContent = pct(curExp, prevExp);
+      document.getElementById('cmpProfitVal').textContent = `${curProfit.toFixed(2)} / ${prevProfit.toFixed(2)} MAD`;
+      document.getElementById('cmpProfitPct').textContent = pct(curProfit, prevProfit);
+    }
+
+    // ==================== أزرار البطاقات السريعة والتحويل ====================
+    function openQuickBankModal(type) {
+      document.getElementById('txType').value = type;
+      document.getElementById('txAccount').value = 'bank';
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txNote').value = type === 'in' ? 'إيداع بنكي' : 'سحب بنكي';
+      document.getElementById('txDate').value = todayStr();
+      openModal('modalTx');
+    }
+
+    function openQuickCashModal() {
+      document.getElementById('txType').value = 'in';
+      document.getElementById('txAccount').value = 'cash';
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txNote').value = 'دخول نقدي للصندوق';
+      document.getElementById('txDate').value = todayStr();
+      openModal('modalTx');
+    }
+
+    function openTransferModal() {
+      document.getElementById('trDirection').value = 'cash_to_bank';
+      document.getElementById('trAmount').value = '';
+      document.getElementById('trDate').value = todayStr();
+      openModal('modalTransfer');
+    }
+
+    function submitTransfer() {
+      const dir = document.getElementById('trDirection').value;
+      const amount = parseFloat(document.getElementById('trAmount').value);
+      const date = document.getElementById('trDate').value || todayStr();
+      if (!amount || amount <= 0) {
+        showToast('أدخل مبلغاً صحيحاً');
+        return;
+      }
+
+      if (dir === 'cash_to_bank') {
+        db.cash = (Number(db.cash) || 0) - amount;
+        db.bank = (Number(db.bank) || 0) + amount;
+        db.transactions.unshift({ id: Date.now().toString(), date, account: 'cash', type: 'out', note: 'تحويل إلى البنك (Banque)', amount });
+        db.transactions.unshift({ id: (Date.now() + 1).toString(), date, account: 'bank', type: 'in', note: 'تحويل من الصندوق (Caisse)', amount });
+      } else {
+        db.bank = (Number(db.bank) || 0) - amount;
+        db.cash = (Number(db.cash) || 0) + amount;
+        db.transactions.unshift({ id: Date.now().toString(), date, account: 'bank', type: 'out', note: 'تحويل إلى الصندوق (Caisse)', amount });
+        db.transactions.unshift({ id: (Date.now() + 1).toString(), date, account: 'cash', type: 'in', note: 'تحويل من البنك (Banque)', amount });
+      }
+
+      saveDB();
+      closeModal('modalTransfer');
+      showToast('تم تنفيذ التحويل بنجاح');
+    }
+
+    // ==================== نقطة البيع السريعة COMPTOIR (إضافة وتعديل) ====================
+    function openComptoirModal(editId = null) {
+      comptoirCart = [];
+      selectedUnifiedProduct.comptoir = null;
+      document.getElementById('comptoirProductInput').value = '';
+      document.getElementById('comptoirProductQty').value = '1';
+      document.getElementById('comptoirProductPrice').value = '';
+      document.getElementById('comptoirProductDropdown').classList.add('hidden');
+      document.getElementById('comptoirClientSelect').innerHTML = db.clients.length
+        ? db.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('')
+        : `<option value="">-- أضف زبوناً أولاً --</option>`;
+
+      if (editId) {
+        const sale = db.comptoirSales.find(s => s.id === editId);
+        if (!sale) return;
+        document.getElementById('comptoirEditId').value = sale.id;
+        document.getElementById('comptoirModalTitle').textContent = `✏️ تعديل بيع سريع (${sale.num})`;
+        document.getElementById('comptoirSubmitBtn').textContent = '✓ حفظ التعديلات وتحديث الرصيد والمخزون';
+        comptoirCart = JSON.parse(JSON.stringify(sale.items || []));
+        document.getElementById('comptoirPayMethod').value = sale.method || 'cash';
+        toggleComptoirClientField();
+        if (sale.method === 'credit' && sale.clientId) {
+          document.getElementById('comptoirClientSelect').value = sale.clientId;
+        }
+      } else {
+        document.getElementById('comptoirEditId').value = '';
+        document.getElementById('comptoirModalTitle').textContent = '⚡ بيع سريع (Comptoir)';
+        document.getElementById('comptoirSubmitBtn').textContent = '✓ تأكيد البيع وإضافة للصندوق';
+        document.getElementById('comptoirPayMethod').value = 'cash';
+        document.getElementById('comptoirClientBox').classList.add('hidden');
+      }
+
+      renderTopProducts();
+      renderComptoirCart();
+      openModal('modalComptoir');
+    }
+
+    function renderTopProducts() {
+      const grid = document.getElementById('topProductsGrid');
+      const top = [...db.products].sort((a, b) => (b.soldCount || 0) - (a.soldCount || 0)).slice(0, 6);
+      if (!top.length) {
+        grid.innerHTML = `<div class="col-span-full text-xs text-slate-400">أضف منتجات في قسم "المخزون" لتظهر هنا بنقرة واحدة.</div>`;
+        return;
+      }
+      grid.innerHTML = top.map(p => `
+        <button type="button" onclick="addToComptoirCart('${p.id}')" class="p-2.5 rounded-xl border bg-white hover:bg-emerald-50 hover:border-emerald-300 text-right transition flex flex-col justify-between">
+          <div class="font-bold text-xs text-slate-800 truncate">📦 ${p.name}</div>
+          <div class="flex justify-between items-center mt-1">
+            <span class="text-xs font-extrabold text-emerald-700 ltr">${Number(p.sell).toFixed(2)} MAD</span>
+            <span class="text-[10px] text-slate-400">(${p.qty})</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function addToComptoirCart(prodId) {
+      const p = db.products.find(x => x.id === prodId);
+      if (!p) return;
+      const existing = comptoirCart.find(x => x.id && x.id === prodId);
+      if (existing) existing.qty += 1;
+      else comptoirCart.push({ id: p.id, name: p.name, price: Number(p.sell) || 0, buy: Number(p.buy) || 0, qty: 1 });
+      renderComptoirCart();
+    }
+
+    function addComptoirManualItem() {
+      const name = document.getElementById('comptoirProductInput').value.trim();
+      const qty = Math.max(1, parseInt(document.getElementById('comptoirProductQty').value, 10) || 1);
+      const price = parseFloat(document.getElementById('comptoirProductPrice').value);
+
+      if (!name) {
+        showToast('اكتب أو اختر اسم المنتج أو البند');
+        return;
+      }
+      if (isNaN(price) || price < 0) {
+        showToast('أدخل ثمن المنتج');
+        return;
+      }
+
+      const matchedProd = selectedUnifiedProduct.comptoir || db.products.find(x => (x.name || '').toLowerCase() === name.toLowerCase());
+      const itemId = matchedProd ? matchedProd.id : null;
+      const itemBuy = matchedProd ? (Number(matchedProd.buy) || 0) : 0;
+
+      const existing = comptoirCart.find(x =>
+        (itemId && x.id === itemId && Number(x.price) === price) ||
+        (!itemId && !x.id && (x.name || '').toLowerCase() === name.toLowerCase() && Number(x.price) === price)
+      );
+
+      if (existing) existing.qty += qty;
+      else comptoirCart.push({ id: itemId, name, price, buy: itemBuy, qty });
+
+      selectedUnifiedProduct.comptoir = null;
+      document.getElementById('comptoirProductInput').value = '';
+      document.getElementById('comptoirProductQty').value = '1';
+      document.getElementById('comptoirProductPrice').value = '';
+      document.getElementById('comptoirProductDropdown').classList.add('hidden');
+      renderComptoirCart();
+    }
+
+    function updateComptoirQty(idx, delta) {
+      comptoirCart[idx].qty += delta;
+      if (comptoirCart[idx].qty <= 0) comptoirCart.splice(idx, 1);
+      renderComptoirCart();
+    }
+
+    function renderComptoirCart() {
+      const list = document.getElementById('comptoirCartList');
+      if (!comptoirCart.length) {
+        list.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">السلة فارغة — اضغط على منتج أو أضف بنداً</div>`;
+        document.getElementById('comptoirTotal').textContent = '0.00 MAD';
+        return;
+      }
+      list.innerHTML = comptoirCart.map((item, idx) => `
+        <div class="flex items-center justify-between bg-white p-2 rounded-lg border text-xs">
+          <div class="font-bold truncate max-w-[45%]">${item.name}</div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="updateComptoirQty(${idx}, -1)" class="w-6 h-6 rounded bg-slate-200 font-bold">-</button>
+            <span class="font-extrabold w-5 text-center">${item.qty}</span>
+            <button type="button" onclick="updateComptoirQty(${idx}, 1)" class="w-6 h-6 rounded bg-emerald-600 text-white font-bold">+</button>
+          </div>
+          <div class="font-extrabold text-slate-800 ltr">${(item.price * item.qty).toFixed(2)}</div>
+        </div>
+      `).join('');
+      const total = comptoirCart.reduce((s, x) => s + x.price * x.qty, 0);
+      document.getElementById('comptoirTotal').textContent = fmt(total);
+    }
+
+    function toggleComptoirClientField() {
+      const m = document.getElementById('comptoirPayMethod').value;
+      document.getElementById('comptoirClientBox').classList.toggle('hidden', m !== 'credit');
+    }
+
+    function revertComptoirEffects(oldSale) {
+      if (!oldSale) return;
+      (oldSale.items || []).forEach(item => {
+        if (item.id) {
+          const p = db.products.find(x => x.id === item.id);
+          if (p) {
+            p.qty = (Number(p.qty) || 0) + (Number(item.qty) || 0);
+            p.soldCount = Math.max(0, (Number(p.soldCount) || 0) - (Number(item.qty) || 0));
+          }
+        }
+      });
+
+      const oldTotal = Number(oldSale.total) || 0;
+      if (oldSale.method === 'cash') {
+        db.cash = (Number(db.cash) || 0) - oldTotal;
+      } else if (oldSale.method === 'credit' && oldSale.clientId) {
+        const cl = db.clients.find(c => c.id === oldSale.clientId);
+        if (cl) cl.balance = (Number(cl.balance) || 0) - oldTotal;
+      } else if (oldSale.method === 'check') {
+        const chkIdx = db.checks.findIndex(c => c.num === oldSale.num);
+        if (chkIdx !== -1) {
+          const chk = db.checks[chkIdx];
+          if (chk.status === 'cashed') {
+            db.bank = (Number(db.bank) || 0) - (Number(chk.amount) || 0);
+          }
+          db.checks.splice(chkIdx, 1);
+        }
+      }
+    }
+
+    function submitComptoirSale() {
+      if (!comptoirCart.length) {
+        showToast('السلة فارغة!');
+        return;
+      }
+      const editId = document.getElementById('comptoirEditId').value;
+      const method = document.getElementById('comptoirPayMethod').value;
+      const clientId = document.getElementById('comptoirClientSelect').value;
+      if (method === 'credit' && !clientId) {
+        showToast('اختر الزبون أولاً للبيع بالكريدي');
+        return;
+      }
+
+      const total = comptoirCart.reduce((s, x) => s + x.price * x.qty, 0);
+      const cost = comptoirCart.reduce((s, x) => s + x.buy * x.qty, 0);
+
+      let oldSale = null;
+      let existingIndex = -1;
+      if (editId) {
+        existingIndex = db.comptoirSales.findIndex(s => s.id === editId);
+        if (existingIndex !== -1) {
+          oldSale = db.comptoirSales[existingIndex];
+          revertComptoirEffects(oldSale);
+        }
+      }
+
+      comptoirCart.forEach(item => {
+        if (item.id) {
+          const p = db.products.find(x => x.id === item.id);
+          if (p) {
+            p.qty = (Number(p.qty) || 0) - item.qty;
+            p.soldCount = (p.soldCount || 0) + item.qty;
+          }
+        }
+      });
+
+      const saleNum = oldSale ? oldSale.num : ('TK-' + String(db.comptoirSales.length + 1).padStart(4, '0'));
+      const now = new Date();
+      const saleObj = {
+        id: oldSale ? oldSale.id : Date.now().toString(),
+        num: saleNum,
+        date: oldSale ? oldSale.date : now.toISOString().slice(0, 10),
+        time: oldSale ? (oldSale.time || now.toTimeString().slice(0, 5)) : now.toTimeString().slice(0, 5),
+        items: JSON.parse(JSON.stringify(comptoirCart)),
+        total,
+        cost,
+        method,
+        clientId: method === 'credit' ? clientId : '',
+        clientName: method === 'credit' ? (db.clients.find(c => c.id === clientId)?.name || 'زبون') : 'زبون عابر (Comptoir)'
+      };
+
+      if (method === 'cash') {
+        db.cash = (Number(db.cash) || 0) + total;
+        db.transactions.unshift({
+          id: Date.now().toString(),
+          date: saleObj.date,
+          account: 'cash',
+          type: 'in',
+          note: `${oldSale ? 'تعديل ' : ''}بيع كونطوار ${saleNum}`,
+          amount: total
+        });
+      } else if (method === 'check') {
+        db.checks.unshift({
+          id: Date.now().toString(),
+          dir: 'in',
+          party: saleObj.clientName,
+          num: saleNum,
+          due: saleObj.date,
+          amount: total,
+          status: 'pending'
+        });
+      } else if (method === 'credit') {
+        const cl = db.clients.find(c => c.id === clientId);
+        if (cl) cl.balance = (Number(cl.balance) || 0) + total;
+      }
+
+      if (existingIndex !== -1) {
+        db.comptoirSales[existingIndex] = saleObj;
+      } else {
+        db.comptoirSales.unshift(saleObj);
+      }
+
+      saveDB();
+      closeModal('modalComptoir');
+
+      if (oldSale) {
+        showToast(`تم تعديل عملية البيع ${saleNum}`);
+      } else {
+        document.getElementById('ticketSuccessInfo').textContent = `رقم الوصل: ${saleNum} | المجموع: ${fmt(total)}`;
+        document.getElementById('btnDownloadLastTicket').onclick = () => generateTicketPDF(saleObj);
+        openModal('modalTicketSuccess');
+      }
+    }
+
+    // ==================== سندات التسليم BL (إضافة وتعديل) ====================
+    function openBLModal(editId = null) {
+      blCart = [];
+      selectedUnifiedProduct.bl = null;
+      document.getElementById('blProductInput').value = '';
+      document.getElementById('blProductQty').value = '1';
+      document.getElementById('blProductPrice').value = '';
+      document.getElementById('blProductDropdown').classList.add('hidden');
+      document.getElementById('blClientSelect').innerHTML = db.clients.length
+        ? db.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('')
+        : `<option value="">-- أضف زبوناً أولاً --</option>`;
+
+      if (editId) {
+        const bl = db.bls.find(x => x.id === editId);
+        if (!bl) return;
+        document.getElementById('blEditId').value = bl.id;
+        document.getElementById('blModalTitle').textContent = `✏️ تعديل سند التسليم (${bl.num})`;
+        document.getElementById('blSubmitBtn').textContent = '✓ حفظ التعديلات وتحديث الرصيد والمخزون';
+        if (bl.clientId) document.getElementById('blClientSelect').value = bl.clientId;
+        document.getElementById('blDate').value = bl.date || todayStr();
+        blCart = JSON.parse(JSON.stringify(bl.items || []));
+        document.getElementById('blPaidAmount').value = Number(bl.paid) || 0;
+        document.getElementById('blAccount').value = bl.account || 'cash';
+      } else {
+        document.getElementById('blEditId').value = '';
+        document.getElementById('blModalTitle').textContent = '📄 إنشاء سند تسليم (Bon de Livraison)';
+        document.getElementById('blSubmitBtn').textContent = 'حفظ السند وتحديث المخزون';
+        document.getElementById('blDate').value = todayStr();
+        document.getElementById('blPaidAmount').value = 0;
+        document.getElementById('blAccount').value = 'cash';
+      }
+
+      renderBLCart();
+      openModal('modalBL');
+    }
+
+    function addBLItem() {
+      const name = document.getElementById('blProductInput').value.trim();
+      const qty = Math.max(1, parseInt(document.getElementById('blProductQty').value, 10) || 1);
+      const price = parseFloat(document.getElementById('blProductPrice').value);
+
+      if (!name) {
+        showToast('اكتب أو اختر اسم المنتج أو البيان');
+        return;
+      }
+      if (isNaN(price) || price < 0) {
+        showToast('أدخل ثمن المنتج');
+        return;
+      }
+
+      const matchedProd = selectedUnifiedProduct.bl || db.products.find(x => (x.name || '').toLowerCase() === name.toLowerCase());
+
+      blCart.push({
+        id: matchedProd ? matchedProd.id : null,
+        name,
+        price,
+        buy: matchedProd ? (Number(matchedProd.buy) || 0) : 0,
+        qty
+      });
+
+      selectedUnifiedProduct.bl = null;
+      document.getElementById('blProductInput').value = '';
+      document.getElementById('blProductQty').value = '1';
+      document.getElementById('blProductPrice').value = '';
+      document.getElementById('blProductDropdown').classList.add('hidden');
+      renderBLCart();
+    }
+
+    function renderBLCart() {
+      const total = blCart.reduce((s, x) => s + x.price * x.qty, 0);
+      document.getElementById('blTotalDisplay').textContent = fmt(total);
+      document.getElementById('blItemsList').innerHTML = blCart.length
+        ? blCart.map((i, idx) => `<div class="flex justify-between bg-white p-2 rounded-lg border text-xs"><span class="font-bold">${i.name} × ${i.qty}</span><span class="ltr font-extrabold">${(i.price * i.qty).toFixed(2)} MAD <button type="button" onclick="blCart.splice(${idx},1);renderBLCart()" class="text-rose-600 mr-2">✕</button></span></div>`).join('')
+        : '<div class="text-xs text-slate-400 text-center py-1">أضف منتجات للسند...</div>';
+    }
+
+    function payFullBL() {
+      const total = blCart.reduce((s, x) => s + x.price * x.qty, 0);
+      document.getElementById('blPaidAmount').value = total.toFixed(2);
+    }
+
+    function revertBLEffects(oldBL) {
+      if (!oldBL) return;
+      (oldBL.items || []).forEach(item => {
+        if (item.id) {
+          const p = db.products.find(x => x.id === item.id);
+          if (p) p.qty = (Number(p.qty) || 0) + (Number(item.qty) || 0);
+        }
+      });
+
+      const oldPaid = Number(oldBL.paid) || 0;
+      if (oldPaid > 0) {
+        if (oldBL.account === 'bank') db.bank = (Number(db.bank) || 0) - oldPaid;
+        else db.cash = (Number(db.cash) || 0) - oldPaid;
+      }
+
+      const oldRem = Number(oldBL.rem) || 0;
+      if (oldRem !== 0 && oldBL.clientId) {
+        const oldClient = db.clients.find(c => c.id === oldBL.clientId);
+        if (oldClient) oldClient.balance = (Number(oldClient.balance) || 0) - oldRem;
+      }
+    }
+
+    function submitBL() {
+      const editId = document.getElementById('blEditId').value;
+      const clientId = document.getElementById('blClientSelect').value;
+      if (!clientId || !blCart.length) {
+        showToast('اختر الزبون وأضف منتجاً واحداً على الأقل');
+        return;
+      }
+      const total = blCart.reduce((s, x) => s + x.price * x.qty, 0);
+      const cost = blCart.reduce((s, x) => s + x.buy * x.qty, 0);
+      const paid = Math.max(0, parseFloat(document.getElementById('blPaidAmount').value) || 0);
+      const acc = document.getElementById('blAccount').value;
+      const date = document.getElementById('blDate').value || todayStr();
+      const client = db.clients.find(c => c.id === clientId);
+
+      let oldBL = null;
+      let existingIndex = -1;
+      if (editId) {
+        existingIndex = db.bls.findIndex(x => x.id === editId);
+        if (existingIndex !== -1) {
+          oldBL = db.bls[existingIndex];
+          revertBLEffects(oldBL);
+        }
+      }
+
+      const num = oldBL ? oldBL.num : ('BL-' + String(db.bls.length + 1).padStart(4, '0'));
+
+      blCart.forEach(item => {
+        if (item.id) {
+          const p = db.products.find(x => x.id === item.id);
+          if (p) p.qty = (Number(p.qty) || 0) - item.qty;
+        }
+      });
+
+      if (paid > 0) {
+        if (acc === 'cash') db.cash = (Number(db.cash) || 0) + paid;
+        else db.bank = (Number(db.bank) || 0) + paid;
+        db.transactions.unshift({
+          id: Date.now().toString(),
+          date,
+          account: acc,
+          type: 'in',
+          note: `${oldBL ? 'تعديل ' : ''}دفعة ${num} - ${client ? client.name : ''}`,
+          amount: paid
+        });
+      }
+
+      const rem = total - paid;
+      if (rem !== 0 && client) {
+        client.balance = (Number(client.balance) || 0) + rem;
+      }
+
+      const blObj = {
+        id: oldBL ? oldBL.id : Date.now().toString(),
+        num,
+        date,
+        clientId: client ? client.id : '',
+        clientName: client ? client.name : '-',
+        clientIce: client ? (client.ice || '') : '',
+        items: JSON.parse(JSON.stringify(blCart)),
+        total,
+        cost,
+        paid,
+        rem,
+        account: acc,
+        factureNum: oldBL ? (oldBL.factureNum || null) : null
+      };
+
+      if (existingIndex !== -1) {
+        db.bls[existingIndex] = blObj;
+        // مزامنة الفاتورة المرتبطة إن وجدت
+        if (blObj.factureNum) {
+          const linkedFac = db.factures.find(f => f.num === blObj.factureNum);
+          if (linkedFac) {
+            linkedFac.clientName = blObj.clientName;
+            linkedFac.clientIce = blObj.clientIce;
+            linkedFac.items = JSON.parse(JSON.stringify(blObj.items));
+            linkedFac.totalHT = total;
+            linkedFac.totalTTC = total + (total * ((Number(linkedFac.tvaRate) || 0) / 100));
+            linkedFac.totalTVA = linkedFac.totalTTC - linkedFac.totalHT;
+            linkedFac.cost = cost;
+          }
+        }
+      } else {
+        db.bls.unshift(blObj);
+      }
+
+      saveDB();
+      closeModal('modalBL');
+      showToast(oldBL ? `تم تعديل السند ${num}` : `تم حفظ السند ${num}`);
+    }
+
+    // ==================== الفواتير (FACTURES - إضافة وتعديل) ====================
+    function openFactureModal(editId = null) {
+      facItems = [];
+      selectedUnifiedProduct.fac = null;
+      document.getElementById('facProductInput').value = '';
+      document.getElementById('facLineQty').value = '1';
+      document.getElementById('facLinePrice').value = '';
+      document.getElementById('facProductDropdown').classList.add('hidden');
+
+      document.getElementById('facClientSelect').innerHTML =
+        `<option value="">-- إدخال زبون يدوي --</option>` +
+        db.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+      if (editId) {
+        const fac = db.factures.find(x => x.id === editId);
+        if (!fac) return;
+        document.getElementById('facEditId').value = fac.id;
+        document.getElementById('facModalTitle').textContent = `✏️ تعديل الفاتورة (${fac.num})`;
+        document.getElementById('facSubmitBtn').textContent = '✓ حفظ التعديلات (Facture)';
+        document.getElementById('facClientSelect').value = fac.clientId || '';
+        document.getElementById('facClientName').value = fac.clientName || '';
+        document.getElementById('facClientIce').value = fac.clientIce || '';
+        document.getElementById('facDate').value = fac.date || todayStr();
+        document.getElementById('facTvaRate').value = String(Number(fac.tvaRate) || 0);
+        document.getElementById('facDeductStock').value = fac.stockDeducted ? 'yes' : 'no';
+        document.getElementById('facUpdateBalance').value = fac.balanceUpdated ? 'yes' : 'no';
+        facItems = JSON.parse(JSON.stringify(fac.items || []));
+      } else {
+        document.getElementById('facEditId').value = '';
+        document.getElementById('facModalTitle').textContent = '📑 إنشاء فاتورة مستقلة (Facture)';
+        document.getElementById('facSubmitBtn').textContent = '✓ حفظ الفاتورة (Facture)';
+        document.getElementById('facDate').value = todayStr();
+        document.getElementById('facTvaRate').value = '20';
+        document.getElementById('facDeductStock').value = 'no';
+        document.getElementById('facUpdateBalance').value = 'no';
+        document.getElementById('facClientName').value = '';
+        document.getElementById('facClientIce').value = '';
+      }
+
+      renderFactureItems();
+      openModal('modalFacture');
+    }
+
+    function onFacClientSelectChange() {
+      const cid = document.getElementById('facClientSelect').value;
+      const cl = db.clients.find(c => c.id === cid);
+      if (cl) {
+        document.getElementById('facClientName').value = cl.name || '';
+        document.getElementById('facClientIce').value = cl.ice || '';
+      }
+    }
+
+    function addFactureLine() {
+      const desc = document.getElementById('facProductInput').value.trim();
+      const qty = Math.max(1, parseFloat(document.getElementById('facLineQty').value) || 1);
+      const priceHT = parseFloat(document.getElementById('facLinePrice').value);
+
+      if (!desc || isNaN(priceHT) || priceHT < 0) {
+        showToast('أدخل البيان والثمن الصحيح');
+        return;
+      }
+
+      const prod = selectedUnifiedProduct.fac || db.products.find(x => (x.name || '').toLowerCase() === desc.toLowerCase());
+      facItems.push({
+        id: prod ? prod.id : null,
+        name: desc,
+        qty,
+        price: priceHT,
+        buy: prod ? (Number(prod.buy) || 0) : 0
+      });
+
+      selectedUnifiedProduct.fac = null;
+      document.getElementById('facProductInput').value = '';
+      document.getElementById('facLineQty').value = '1';
+      document.getElementById('facLinePrice').value = '';
+      document.getElementById('facProductDropdown').classList.add('hidden');
+      renderFactureItems();
+    }
+
+    function renderFactureItems() {
+      const list = document.getElementById('facItemsList');
+      const tvaRate = parseFloat(document.getElementById('facTvaRate').value) || 0;
+
+      if (!facItems.length) {
+        list.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">أضف سطوراً للفاتورة أعلاه...</div>`;
+        document.getElementById('facTotalHT').textContent = '0.00 MAD';
+        document.getElementById('facTotalTVA').textContent = '0.00 MAD';
+        document.getElementById('facTotalTTC').textContent = '0.00 MAD';
+        return;
+      }
+
+      list.innerHTML = facItems.map((item, idx) => `
+        <div class="flex items-center justify-between bg-white p-2 rounded-lg border text-xs">
+          <div class="font-bold truncate max-w-[50%]">${item.name}</div>
+          <div class="text-slate-500 ltr">${item.qty} × ${Number(item.price).toFixed(2)}</div>
+          <div class="font-extrabold text-slate-900 ltr">
+            ${(item.qty * item.price).toFixed(2)} MAD
+            <button type="button" onclick="facItems.splice(${idx}, 1); renderFactureItems();" class="text-rose-600 mr-2 font-bold">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      const totalHT = facItems.reduce((s, x) => s + (x.price * x.qty), 0);
+      const totalTVA = totalHT * (tvaRate / 100);
+      const totalTTC = totalHT + totalTVA;
+
+      document.getElementById('facTotalHT').textContent = fmt(totalHT);
+      document.getElementById('facTotalTVA').textContent = fmt(totalTVA);
+      document.getElementById('facTotalTTC').textContent = fmt(totalTTC);
+    }
+
+    function revertFactureEffects(oldFac) {
+      if (!oldFac) return;
+      if (oldFac.stockDeducted) {
+        (oldFac.items || []).forEach(item => {
+          if (item.id) {
+            const p = db.products.find(x => x.id === item.id);
+            if (p) p.qty = (Number(p.qty) || 0) + (Number(item.qty) || 0);
+          }
+        });
+      }
+      if (oldFac.balanceUpdated && oldFac.clientId) {
+        const cl = db.clients.find(c => c.id === oldFac.clientId);
+        if (cl) cl.balance = (Number(cl.balance) || 0) - (Number(oldFac.totalTTC) || 0);
+      }
+    }
+
+    function submitFacture() {
+      const editId = document.getElementById('facEditId').value;
+      const clientId = document.getElementById('facClientSelect').value;
+      const clientName = document.getElementById('facClientName').value.trim();
+      const clientIce = document.getElementById('facClientIce').value.trim();
+      const date = document.getElementById('facDate').value || todayStr();
+      const tvaRate = parseFloat(document.getElementById('facTvaRate').value) || 0;
+      const deductStock = document.getElementById('facDeductStock').value === 'yes';
+      const updateBal = document.getElementById('facUpdateBalance').value === 'yes';
+
+      if (!clientName) {
+        showToast('أدخل اسم الزبون');
+        return;
+      }
+      if (!facItems.length) {
+        showToast('أضف سطراً واحداً على الأقل للفاتورة');
+        return;
+      }
+
+      const totalHT = facItems.reduce((s, x) => s + (x.price * x.qty), 0);
+      const totalTVA = totalHT * (tvaRate / 100);
+      const totalTTC = totalHT + totalTVA;
+      const cost = facItems.reduce((s, x) => s + ((x.buy || 0) * x.qty), 0);
+
+      let oldFac = null;
+      let existingIndex = -1;
+      if (editId) {
+        existingIndex = db.factures.findIndex(x => x.id === editId);
+        if (existingIndex !== -1) {
+          oldFac = db.factures[existingIndex];
+          revertFactureEffects(oldFac);
+        }
+      }
+
+      if (deductStock) {
+        facItems.forEach(item => {
+          if (item.id) {
+            const p = db.products.find(x => x.id === item.id);
+            if (p) p.qty = (Number(p.qty) || 0) - item.qty;
+          }
+        });
+      }
+
+      if (updateBal && clientId) {
+        const cl = db.clients.find(c => c.id === clientId);
+        if (cl) cl.balance = (Number(cl.balance) || 0) + totalTTC;
+      }
+
+      const facNum = oldFac ? oldFac.num : ('FAC-' + String(db.factures.length + 1).padStart(4, '0'));
+      const facObj = {
+        id: oldFac ? oldFac.id : Date.now().toString(),
+        num: facNum,
+        date,
+        clientId: clientId || '',
+        clientName,
+        clientIce,
+        items: JSON.parse(JSON.stringify(facItems)),
+        tvaRate,
+        totalHT,
+        totalTVA,
+        totalTTC,
+        cost,
+        stockDeducted: deductStock,
+        balanceUpdated: Boolean(updateBal && clientId),
+        fromBlNum: oldFac ? (oldFac.fromBlNum || null) : null
+      };
+
+      if (existingIndex !== -1) {
+        db.factures[existingIndex] = facObj;
+      } else {
+        db.factures.unshift(facObj);
+      }
+
+      saveDB();
+      closeModal('modalFacture');
+      goView('sales');
+      switchSalesTab('factures');
+      showToast(oldFac ? `تم تعديل الفاتورة ${facNum}` : `تم إنشاء الفاتورة ${facNum}`);
+    }
+
+    function convertBLToFacture(blId) {
+      const bl = db.bls.find(x => x.id === blId);
+      if (!bl) return;
+
+      if (bl.factureNum) {
+        const existingFac = db.factures.find(f => f.num === bl.factureNum);
+        if (existingFac) {
+          downloadFacturePDF(existingFac.id);
+          return;
+        }
+      }
+
+      const facNum = 'FAC-' + String(db.factures.length + 1).padStart(4, '0');
+      const totalHT = Number(bl.total) || 0;
+      const newFac = {
+        id: Date.now().toString(),
+        num: facNum,
+        date: todayStr(),
+        clientId: bl.clientId || '',
+        clientName: bl.clientName,
+        clientIce: bl.clientIce || '',
+        items: JSON.parse(JSON.stringify(bl.items)),
+        tvaRate: 0,
+        totalHT,
+        totalTVA: 0,
+        totalTTC: totalHT,
+        cost: Number(bl.cost) || 0,
+        stockDeducted: false,
+        balanceUpdated: false,
+        fromBlNum: bl.num
+      };
+
+      bl.factureNum = facNum;
+      db.factures.unshift(newFac);
+      saveDB();
+      showToast(`تم تحويل ${bl.num} إلى الفاتورة ${facNum}`);
+    }
+
+    // ==================== طباعة وتصدير PDF باللغة الفرنسية بالكامل ====================
+    function buildCompanyFrenchHeaderHTML() {
+      const c = db.company || {};
+      const taxParts = [
+        c.ice ? `ICE: ${c.ice}` : '',
+        c.rc ? `RC: ${c.rc}` : '',
+        c.if ? `IF: ${c.if}` : '',
+        c.patente ? `Patente: ${c.patente}` : ''
+      ].filter(Boolean).join(' | ');
+
+      return `
+        <div>
+          <div style="font-size:20px; font-weight:800; color:#0f172a;">${c.name || 'SOCIÉTÉ'}</div>
+          ${c.address ? `<div style="font-size:12px; color:#475569; margin-top:2px;">${c.address}</div>` : ''}
+          ${c.phone ? `<div style="font-size:12px; color:#475569;">Tél: ${c.phone}</div>` : ''}
+          ${taxParts ? `<div style="font-size:11px; color:#64748b; margin-top:3px;">${taxParts}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function generateTicketPDF(sale) {
+      if (!sale) return;
+      const container = document.getElementById('pdfHiddenContainer');
+      container.classList.remove('hidden');
+      const payLabelFR = sale.method === 'cash' ? 'Espèces' : (sale.method === 'check' ? 'Chèque' : 'Crédit');
+
+      container.innerHTML = `
+        <div id="ticket80mm" style="width:76mm; padding:4mm; font-family:'Cairo',sans-serif; direction:ltr; color:#000; background:#fff; font-size:11px;">
+          <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
+            <div style="font-size:14px; font-weight:800;">${db.company.name || 'TICKET DE CAISSE'}</div>
+            ${db.company.address ? `<div style="font-size:10px;">${db.company.address}</div>` : ''}
+            ${db.company.phone ? `<div style="font-size:10px;">Tél: ${db.company.phone}</div>` : ''}
+            ${db.company.ice ? `<div style="font-size:9px;">ICE: ${db.company.ice}</div>` : ''}
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:10px; margin-bottom:6px;">
+            <span>N°: ${sale.num}</span>
+            <span>Date: ${sale.date} ${sale.time || ''}</span>
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-size:10px; margin-bottom:6px;">
+            <thead>
+              <tr style="border-bottom:1px solid #000;">
+                <th style="text-align:left; padding:3px 0;">Désignation</th>
+                <th style="text-align:center;">Qté</th>
+                <th style="text-align:right;">P.U.</th>
+                <th style="text-align:right;">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(sale.items || []).map(i => `
+                <tr>
+                  <td style="padding:3px 0;">${i.name}</td>
+                  <td style="text-align:center;">${i.qty}</td>
+                  <td style="text-align:right;">${Number(i.price).toFixed(2)}</td>
+                  <td style="text-align:right;">${(Number(i.price) * Number(i.qty)).toFixed(2)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <div style="border-top:1px dashed #000; padding-top:6px;">
+            <div style="display:flex; justify-content:space-between; font-size:10px; margin-bottom:3px;">
+              <span>Mode de paiement:</span>
+              <span>${payLabelFR}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-weight:800; font-size:13px;">
+              <span>TOTAL TTC:</span>
+              <span>${fmtFR(sale.total)}</span>
+            </div>
+          </div>
+          <div style="text-align:center; margin-top:8px; font-size:10px;">Merci de votre visite</div>
+        </div>
+      `;
+      const el = document.getElementById('ticket80mm');
+      html2pdf().set({
+        margin: 0,
+        filename: `${sale.num}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: [80, 145], orientation: 'portrait' }
+      }).from(el).save().then(() => {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+      });
+    }
+
+    function downloadBLPDF(blId) {
+      const bl = db.bls.find(x => x.id === blId);
+      if (!bl) return;
+      const container = document.getElementById('pdfHiddenContainer');
+      container.classList.remove('hidden');
+
+      container.innerHTML = `
+        <div id="blDoc" style="padding:22px; font-family:'Cairo',sans-serif; direction:ltr; color:#0f172a; background:#fff;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #1e293b; padding-bottom:14px; margin-bottom:16px;">
+            ${buildCompanyFrenchHeaderHTML()}
+            <div style="text-align:right;">
+              <div style="font-size:19px; font-weight:800; color:#2563eb;">BON DE LIVRAISON</div>
+              <div style="font-size:13px; font-weight:800; margin-top:2px;">N°: ${bl.num}</div>
+              <div style="font-size:12px; color:#334155;">Date: ${bl.date}</div>
+            </div>
+          </div>
+
+          <div style="background:#f8fafc; padding:11px 14px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:16px; font-size:13px;">
+            <div><strong>Client:</strong> ${bl.clientName}</div>
+            ${bl.clientIce ? `<div style="margin-top:3px;"><strong>ICE:</strong> ${bl.clientIce}</div>` : ''}
+          </div>
+
+          <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:18px;">
+            <thead>
+              <tr style="background:#1e293b; color:#fff;">
+                <th style="padding:8px 10px; text-align:left;">Désignation</th>
+                <th style="padding:8px 10px; text-align:center;">Qté</th>
+                <th style="padding:8px 10px; text-align:right;">Prix Unitaire</th>
+                <th style="padding:8px 10px; text-align:right;">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(bl.items || []).map(i => `
+                <tr style="border-bottom:1px solid #e2e8f0;">
+                  <td style="padding:8px 10px;">${i.name}</td>
+                  <td style="padding:8px 10px; text-align:center;">${i.qty}</td>
+                  <td style="padding:8px 10px; text-align:right;">${Number(i.price).toFixed(2)}</td>
+                  <td style="padding:8px 10px; text-align:right;">${(Number(i.price) * Number(i.qty)).toFixed(2)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div style="width:270px; margin-left:auto; font-size:13px; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;">
+            <div style="display:flex; justify-content:space-between; padding:4px 0;">
+              <span>Total Général:</span>
+              <strong>${fmtFR(bl.total)}</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:4px 0; color:#047857;">
+              <span>Montant Payé:</span>
+              <strong>${fmtFR(bl.paid)}</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:6px 0 2px; border-top:1px solid #cbd5e1; color:#be123c;">
+              <strong>Reste à Payer:</strong>
+              <strong>${fmtFR(bl.rem)}</strong>
+            </div>
+          </div>
+
+          <div style="margin-top:24px; font-size:11px; color:#64748b; text-align:center; border-top:1px dashed #cbd5e1; padding-top:10px;">
+            Bon de livraison établi sous réserve de vérification des marchandises.
+          </div>
+        </div>
+      `;
+      html2pdf().from(document.getElementById('blDoc')).save(`${bl.num}.pdf`).then(() => {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+      });
+    }
+
+    function downloadFacturePDF(facId) {
+      const fac = db.factures.find(x => x.id === facId);
+      if (!fac) return;
+      const container = document.getElementById('pdfHiddenContainer');
+      container.classList.remove('hidden');
+
+      container.innerHTML = `
+        <div id="facDoc" style="padding:24px; font-family:'Cairo',sans-serif; direction:ltr; color:#0f172a; background:#fff;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #1e293b; padding-bottom:14px; margin-bottom:18px;">
+            ${buildCompanyFrenchHeaderHTML()}
+            <div style="text-align:right;">
+              <div style="font-size:20px; font-weight:800; color:#6d28d9;">FACTURE</div>
+              <div style="font-size:14px; font-weight:800; margin-top:2px;">N°: ${fac.num}</div>
+              <div style="font-size:12px; color:#334155;">Date: ${fac.date}</div>
+              ${fac.fromBlNum ? `<div style="font-size:11px; color:#475569;">Réf BL: ${fac.fromBlNum}</div>` : ''}
+            </div>
+          </div>
+
+          <div style="background:#f8fafc; padding:12px 14px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:16px; font-size:13px;">
+            <div><strong>Client:</strong> ${fac.clientName}</div>
+            ${fac.clientIce ? `<div style="margin-top:3px;"><strong>ICE:</strong> ${fac.clientIce}</div>` : ''}
+          </div>
+
+          <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:18px;">
+            <thead>
+              <tr style="background:#1e293b; color:#fff;">
+                <th style="padding:8px 10px; text-align:left;">Désignation</th>
+                <th style="padding:8px 10px; text-align:center;">Qté</th>
+                <th style="padding:8px 10px; text-align:right;">P.U. HT</th>
+                <th style="padding:8px 10px; text-align:right;">Total HT</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(fac.items || []).map(i => `
+                <tr style="border-bottom:1px solid #e2e8f0;">
+                  <td style="padding:8px 10px;">${i.name}</td>
+                  <td style="padding:8px 10px; text-align:center;">${i.qty}</td>
+                  <td style="padding:8px 10px; text-align:right;">${Number(i.price).toFixed(2)}</td>
+                  <td style="padding:8px 10px; text-align:right;">${(Number(i.price) * Number(i.qty)).toFixed(2)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div style="width:270px; margin-left:auto; font-size:13px; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;">
+            <div style="display:flex; justify-content:space-between; padding:4px 0;">
+              <span>Total HT:</span>
+              <strong>${fmtFR(fac.totalHT)}</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:4px 0;">
+              <span>TVA (${fac.tvaRate || 0}%):</span>
+              <span>${fmtFR(fac.totalTVA)}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:6px 0 2px; border-top:1px solid #cbd5e1; font-size:14px; color:#6d28d9;">
+              <strong>Total TTC:</strong>
+              <strong>${fmtFR(fac.totalTTC)}</strong>
+            </div>
+          </div>
+
+          <div style="margin-top:18px; font-size:12px; color:#334155;">
+            <strong>Arrêtée la présente facture à la somme de :</strong>
+            <span style="font-weight:700; color:#0f172a;">${numberToFrenchWords(fac.totalTTC)}</span>
+          </div>
+        </div>
+      `;
+      html2pdf().from(document.getElementById('facDoc')).save(`${fac.num}.pdf`).then(() => {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+      });
+    }
+
+    function switchSalesTab(tab) {
+      document.getElementById('salesTabComptoir').classList.toggle('hidden', tab !== 'comptoir');
+      document.getElementById('salesTabBL').classList.toggle('hidden', tab !== 'bl');
+      document.getElementById('salesTabFactures').classList.toggle('hidden', tab !== 'factures');
+
+      document.getElementById('tabBtnComptoir').className = tab === 'comptoir'
+        ? 'btn px-3.5 py-1.5 text-xs bg-emerald-600 text-white'
+        : 'btn px-3.5 py-1.5 text-xs bg-slate-200 text-slate-700';
+      document.getElementById('tabBtnBL').className = tab === 'bl'
+        ? 'btn px-3.5 py-1.5 text-xs bg-blue-600 text-white'
+        : 'btn px-3.5 py-1.5 text-xs bg-slate-200 text-slate-700';
+      document.getElementById('tabBtnFactures').className = tab === 'factures'
+        ? 'btn px-3.5 py-1.5 text-xs bg-purple-600 text-white'
+        : 'btn px-3.5 py-1.5 text-xs bg-slate-200 text-slate-700';
+    }
+
+    // ==================== الحركات المالية والشيكات والمخزون والأطراف ====================
+    function openTxModal(defaultType = 'in') {
+      document.getElementById('txType').value = defaultType;
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txNote').value = '';
+      document.getElementById('txDate').value = todayStr();
+      openModal('modalTx');
+    }
+
+    function submitTx() {
+      const type = document.getElementById('txType').value;
+      const account = document.getElementById('txAccount').value;
+      const amount = parseFloat(document.getElementById('txAmount').value);
+      const note = document.getElementById('txNote').value.trim() || '-';
+      const date = document.getElementById('txDate').value || todayStr();
+      if (!amount || amount <= 0) {
+        showToast('أدخل مبلغاً صحيحاً');
+        return;
+      }
+      const delta = type === 'in' ? amount : -amount;
+      if (account === 'cash') db.cash = (Number(db.cash) || 0) + delta;
+      else db.bank = (Number(db.bank) || 0) + delta;
+      db.transactions.unshift({ id: Date.now().toString(), date, account, type, note, amount });
+      saveDB();
+      closeModal('modalTx');
+      showToast('تم حفظ الحركة المالية');
+    }
+
+    function openCheckModal() {
+      document.getElementById('chkParty').value = '';
+      document.getElementById('chkNum').value = '';
+      document.getElementById('chkAmount').value = '';
+      document.getElementById('chkDue').value = todayStr();
+      openModal('modalCheck');
+    }
+
+    function submitCheck() {
+      const dir = document.getElementById('chkDir').value;
+      const party = document.getElementById('chkParty').value.trim();
+      const num = document.getElementById('chkNum').value.trim() || '-';
+      const amount = parseFloat(document.getElementById('chkAmount').value);
+      const due = document.getElementById('chkDue').value || todayStr();
+      if (!party || !amount || amount <= 0) {
+        showToast('أدخل الطرف ومبلغ الشيك');
+        return;
+      }
+      db.checks.unshift({ id: Date.now().toString(), dir, party, num, amount, due, status: 'pending' });
+      saveDB();
+      closeModal('modalCheck');
+      showToast('تم حفظ الشيك');
+    }
+
+    function cashCheck(id) {
+      const c = db.checks.find(x => x.id === id);
+      if (!c || c.status === 'cashed') return;
+      c.status = 'cashed';
+      const amt = Number(c.amount) || 0;
+      const delta = c.dir === 'in' ? amt : -amt;
+      db.bank = (Number(db.bank) || 0) + delta;
+      db.transactions.unshift({ id: Date.now().toString(), date: todayStr(), account: 'bank', type: c.dir, note: `صرف شيك ${c.num} (${c.party})`, amount: amt });
+      saveDB();
+      showToast('تم صرف الشيك وتحديث رصيد البنك');
+    }
+
+    function openProductModal(id = null) {
+      document.getElementById('prodEditId').value = id || '';
+      if (id) {
+        const p = db.products.find(x => x.id === id);
+        if (p) {
+          document.getElementById('prodRef').value = p.ref || '';
+          document.getElementById('prodName').value = p.name;
+          document.getElementById('prodBuy').value = p.buy;
+          document.getElementById('prodSell').value = p.sell;
+          document.getElementById('prodQty').value = p.qty;
+        }
+      } else {
+        ['prodRef', 'prodName', 'prodBuy', 'prodSell', 'prodQty'].forEach(k => document.getElementById(k).value = '');
+      }
+      openModal('modalProduct');
+    }
+
+    function submitProduct() {
+      const id = document.getElementById('prodEditId').value;
+      const obj = {
+        id: id || Date.now().toString(),
+        ref: document.getElementById('prodRef').value.trim(),
+        name: document.getElementById('prodName').value.trim(),
+        buy: parseFloat(document.getElementById('prodBuy').value) || 0,
+        sell: parseFloat(document.getElementById('prodSell').value) || 0,
+        qty: parseInt(document.getElementById('prodQty').value, 10) || 0
+      };
+      if (!obj.name) {
+        showToast('أدخل اسم المنتج');
+        return;
+      }
+      if (id) {
+        const idx = db.products.findIndex(x => x.id === id);
+        if (idx !== -1) {
+          obj.soldCount = db.products[idx].soldCount || 0;
+          db.products[idx] = obj;
+        }
+      } else {
+        db.products.unshift(obj);
+      }
+      saveDB();
+      closeModal('modalProduct');
+      showToast('تم حفظ المنتج');
+    }
+
+    function openPartyModal(type) {
+      document.getElementById('partyType').value = type;
+      document.getElementById('partyModalTitle').textContent = type === 'client' ? 'إضافة زبون جديد' : 'إضافة مورد جديد';
+      ['partyName', 'partyPhone', 'partyIce'].forEach(k => document.getElementById(k).value = '');
+      document.getElementById('partyBalance').value = 0;
+      openModal('modalParty');
+    }
+
+    function submitParty() {
+      const type = document.getElementById('partyType').value;
+      const obj = {
+        id: Date.now().toString(),
+        name: document.getElementById('partyName').value.trim(),
+        phone: document.getElementById('partyPhone').value.trim(),
+        ice: document.getElementById('partyIce').value.trim(),
+        balance: parseFloat(document.getElementById('partyBalance').value) || 0
+      };
+      if (!obj.name) {
+        showToast('أدخل الاسم');
+        return;
+      }
+      if (type === 'client') db.clients.unshift(obj);
+      else db.suppliers.unshift(obj);
+      saveDB();
+      closeModal('modalParty');
+      showToast('تم الحفظ');
+    }
+
+    function openSettleModal(type, id) {
+      const party = type === 'client'
+        ? db.clients.find(c => c.id === id)
+        : db.suppliers.find(s => s.id === id);
+      if (!party) return;
+
+      document.getElementById('settleType').value = type;
+      document.getElementById('settleId').value = id;
+      document.getElementById('settleTitle').textContent = type === 'client' ? 'تحصيل من زبون' : 'أداء لمورد';
+      document.getElementById('settleInfo').textContent = `${party.name} — الرصيد الحالي: ${fmt(party.balance)}`;
+      document.getElementById('settleAmount').value = '';
+      document.getElementById('settleDate').value = todayStr();
+      openModal('modalSettle');
+    }
+
+    function submitSettle() {
+      const type = document.getElementById('settleType').value;
+      const id = document.getElementById('settleId').value;
+      const amount = parseFloat(document.getElementById('settleAmount').value);
+      const account = document.getElementById('settleAccount').value;
+      const date = document.getElementById('settleDate').value || todayStr();
+      if (!amount || amount <= 0) {
+        showToast('أدخل مبلغاً صحيحاً');
+        return;
+      }
+
+      if (type === 'client') {
+        const cl = db.clients.find(c => c.id === id);
+        if (cl) cl.balance = (Number(cl.balance) || 0) - amount;
+        if (account === 'cash') db.cash = (Number(db.cash) || 0) + amount;
+        else db.bank = (Number(db.bank) || 0) + amount;
+        db.transactions.unshift({ id: Date.now().toString(), date, account, type: 'in', note: `تحصيل من الزبون: ${cl ? cl.name : ''}`, amount });
+      } else {
+        const sup = db.suppliers.find(s => s.id === id);
+        if (sup) sup.balance = (Number(sup.balance) || 0) - amount;
+        if (account === 'cash') db.cash = (Number(db.cash) || 0) - amount;
+        else db.bank = (Number(db.bank) || 0) - amount;
+        db.transactions.unshift({ id: Date.now().toString(), date, account, type: 'out', note: `أداء للمورد: ${sup ? sup.name : ''}`, amount });
+      }
+
+      saveDB();
+      closeModal('modalSettle');
+      showToast('تمت التسوية');
+    }
+
+    function openSupplierBillModal() {
+      if (!db.suppliers.length) {
+        showToast('أضف مورداً أولاً');
+        return;
+      }
+      document.getElementById('sbSupplierSelect').innerHTML = db.suppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      document.getElementById('sbAmount').value = '';
+      document.getElementById('sbDueDate').value = todayStr();
+      openModal('modalSupplierBill');
+    }
+
+    function submitSupplierBill() {
+      const supId = document.getElementById('sbSupplierSelect').value;
+      const amount = parseFloat(document.getElementById('sbAmount').value);
+      const due = document.getElementById('sbDueDate').value || todayStr();
+      const sup = db.suppliers.find(s => s.id === supId);
+      if (!sup || !amount || amount <= 0) {
+        showToast('أدخل البيانات الصحيحة');
+        return;
+      }
+      sup.balance = (Number(sup.balance) || 0) + amount;
+      db.supplierBills.unshift({ id: Date.now().toString(), supId, supName: sup.name, amount, due, paid: false });
+      saveDB();
+      closeModal('modalSupplierBill');
+      showToast('تم تسجيل الفاتورة');
+    }
+
+    function paySupplierBill(billId) {
+      const bill = db.supplierBills.find(b => b.id === billId);
+      if (!bill || bill.paid) return;
+      bill.paid = true;
+      const sup = db.suppliers.find(s => s.id === bill.supId);
+      if (sup) sup.balance = (Number(sup.balance) || 0) - (Number(bill.amount) || 0);
+      saveDB();
+      showToast('تم تأكيد أداء الفاتورة');
+    }
+
+    function openExpenseModal() {
+      document.getElementById('expCat').value = '';
+      document.getElementById('expNote').value = '';
+      document.getElementById('expAmount').value = '';
+      document.getElementById('expDate').value = todayStr();
+      openModal('modalExpense');
+    }
+
+    function submitExpense() {
+      const cat = document.getElementById('expCat').value.trim() || 'عام';
+      const note = document.getElementById('expNote').value.trim() || '-';
+      const amount = parseFloat(document.getElementById('expAmount').value);
+      const account = document.getElementById('expAccount').value;
+      const date = document.getElementById('expDate').value || todayStr();
+      if (!amount || amount <= 0) {
+        showToast('أدخل مبلغ المصروف');
+        return;
+      }
+      if (account === 'cash') db.cash = (Number(db.cash) || 0) - amount;
+      else db.bank = (Number(db.bank) || 0) - amount;
+      db.expenses.unshift({ id: Date.now().toString(), date, cat, note, account, amount });
+      db.transactions.unshift({ id: Date.now().toString(), date, account, type: 'out', note: `مصروف: ${cat} - ${note}`, amount });
+      saveDB();
+      closeModal('modalExpense');
+      showToast('تم تسجيل المصروف');
+    }
+
+    function openCompanyModal() {
+      document.getElementById('mainMenuDropdown').classList.add('hidden');
+      document.getElementById('compName').value = db.company.name || '';
+      document.getElementById('compAddress').value = db.company.address || '';
+      document.getElementById('compPhone').value = db.company.phone || '';
+      document.getElementById('compIce').value = db.company.ice || '';
+      document.getElementById('compRc').value = db.company.rc || '';
+      document.getElementById('compIf').value = db.company.if || '';
+      document.getElementById('compPatente').value = db.company.patente || '';
+      openModal('modalCompany');
+    }
+
+    function saveCompany() {
+      db.company = {
+        name: document.getElementById('compName').value.trim(),
+        address: document.getElementById('compAddress').value.trim(),
+        phone: document.getElementById('compPhone').value.trim(),
+        ice: document.getElementById('compIce').value.trim(),
+        rc: document.getElementById('compRc').value.trim(),
+        if: document.getElementById('compIf').value.trim(),
+        patente: document.getElementById('compPatente').value.trim()
+      };
+      saveDB();
+      closeModal('modalCompany');
+      showToast('تم حفظ بيانات الشركة');
+    }
+
+    // المزامنة JSON
+    function openSyncModal() {
+      document.getElementById('mainMenuDropdown').classList.add('hidden');
+      openModal('modalSync');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup_${todayStr()}.json`;
+      a.click();
+      showToast('تم تصدير ملف JSON');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const base = createEmptyDB();
+          db = {
+            company: Object.assign(base.company, parsed.company || {}),
+            bank: Number(parsed.bank) || 0,
+            cash: Number(parsed.cash) || 0,
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+            checks: Array.isArray(parsed.checks) ? parsed.checks : [],
+            products: Array.isArray(parsed.products) ? parsed.products : [],
+            clients: Array.isArray(parsed.clients) ? parsed.clients : [],
+            suppliers: Array.isArray(parsed.suppliers) ? parsed.suppliers : [],
+            supplierBills: Array.isArray(parsed.supplierBills) ? parsed.supplierBills : [],
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+            bls: Array.isArray(parsed.bls) ? parsed.bls : [],
+            factures: Array.isArray(parsed.factures) ? parsed.factures : [],
+            comptoirSales: Array.isArray(parsed.comptoirSales) ? parsed.comptoirSales : []
+          };
+          saveDB();
+          closeModal('modalSync');
+          showToast('تم استيراد البيانات بنجاح');
+        } catch {
+          showToast('ملف JSON غير صالح');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function resetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      db = createEmptyDB();
+      renderAll();
+      closeModal('modalSync');
+      showToast('تم تصفير جميع البيانات');
+    }
+
+    // البحث الشامل
+    function openSearchModal() {
+      document.getElementById('globalSearchInput').value = '';
+      document.getElementById('globalSearchResults').innerHTML = '';
+      openModal('modalSearch');
+      setTimeout(() => document.getElementById('globalSearchInput').focus(), 80);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSearchModal();
+      }
+    });
+
+    function runGlobalSearch() {
+      const q = document.getElementById('globalSearchInput').value.trim().toLowerCase();
+      const box = document.getElementById('globalSearchResults');
+      if (!q) { box.innerHTML = ''; return; }
+      let res = [];
+      db.products.filter(p => (p.name || '').toLowerCase().includes(q) || (p.ref || '').toLowerCase().includes(q))
+        .forEach(p => res.push(`📦 منتج: <b>${p.name}</b> — الثمن: ${fmt(p.sell)} (المخزون: ${p.qty})`));
+      db.clients.filter(c => (c.name || '').toLowerCase().includes(q))
+        .forEach(c => res.push(`👤 زبون: <b>${c.name}</b> — الدين: ${fmt(c.balance)}`));
+      db.suppliers.filter(s => (s.name || '').toLowerCase().includes(q))
+        .forEach(s => res.push(`🚚 مورد: <b>${s.name}</b> — المستحقات: ${fmt(s.balance)}`));
+      db.checks.filter(c => (c.num || '').toLowerCase().includes(q) || (c.party || '').toLowerCase().includes(q))
+        .forEach(c => res.push(`🧾 شيك ${c.num}: ${c.party} — ${fmt(c.amount)}`));
+      db.bls.filter(b => (b.num || '').toLowerCase().includes(q) || (b.clientName || '').toLowerCase().includes(q))
+        .forEach(b => res.push(`📄 سند ${b.num}: ${b.clientName} — ${fmt(b.total)}`));
+      db.factures.filter(f => (f.num || '').toLowerCase().includes(q) || (f.clientName || '').toLowerCase().includes(q))
+        .forEach(f => res.push(`📑 فاتورة ${f.num}: ${f.clientName} — ${fmt(f.totalTTC)}`));
+      box.innerHTML = res.length ? res.map(r => `<div class="py-2">${r}</div>`).join('') : '<div class="py-3 text-slate-400 text-center">لا توجد نتائج</div>';
+    }
+
+    function exportSectionPDF(elId, filename) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      html2pdf().from(el).save(`${filename}_${todayStr()}.pdf`);
+    }
+
+    // عرض الجداول
+    function renderAll() {
+      renderDashboard();
+      document.getElementById('trBank').textContent = fmt(db.bank);
+      document.getElementById('trCash').textContent = fmt(db.cash);
+
+      document.getElementById('txTableBody').innerHTML = db.transactions.length
+        ? db.transactions.map((t, i) => `
+          <tr><td class="p-3">${t.date}</td><td class="p-3">${t.account === 'bank' ? 'Banque' : 'Caisse'}</td>
+          <td class="p-3 font-bold ${t.type === 'in' ? 'text-emerald-600' : 'text-rose-600'}">${t.type === 'in' ? 'مدخول +' : 'سحب -'}</td>
+          <td class="p-3">${t.note}</td><td class="p-3 font-bold ltr">${fmt(t.amount)}</td>
+          <td class="p-3"><button type="button" onclick="db.transactions.splice(${i},1);saveDB()" class="text-rose-500">✕</button></td></tr>
+        `).join('')
+        : `<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد حركات مالية</td></tr>`;
+
+      document.getElementById('checksTableBody').innerHTML = db.checks.length
+        ? db.checks.map((c, i) => `
+          <tr><td class="p-3 font-bold ${c.dir === 'in' ? 'text-emerald-600' : 'text-rose-600'}">${c.dir === 'in' ? 'وارد' : 'صادر'}</td>
+          <td class="p-3">${c.party}</td><td class="p-3">${c.num}</td><td class="p-3">${c.due}</td>
+          <td class="p-3 font-bold ltr">${fmt(c.amount)}</td>
+          <td class="p-3">${c.status === 'cashed' ? '<span class="text-emerald-600 font-bold">تم الصرف ✓</span>' : '<span class="text-amber-600 font-bold">قيد الانتظار</span>'}</td>
+          <td class="p-3 flex gap-2">${c.status !== 'cashed' ? `<button type="button" onclick="cashCheck('${c.id}')" class="btn bg-emerald-600 text-white px-2 py-1 text-xs">صرف</button>` : ''}<button type="button" onclick="db.checks.splice(${i},1);saveDB()" class="text-rose-500">✕</button></td></tr>
+        `).join('')
+        : `<tr><td colspan="7" class="p-4 text-center text-slate-400">لا توجد شيكات</td></tr>`;
+
+      document.getElementById('stockTableBody').innerHTML = db.products.length
+        ? db.products.map(p => `
+          <tr><td class="p-3">${p.ref || '-'}</td><td class="p-3 font-bold">${p.name}</td>
+          <td class="p-3 ltr">${Number(p.buy).toFixed(2)}</td><td class="p-3 ltr font-bold">${Number(p.sell).toFixed(2)}</td>
+          <td class="p-3 font-extrabold ${Number(p.qty) <= 0 ? 'text-rose-600' : ''}">${p.qty}</td>
+          <td class="p-3 ltr">${((Number(p.buy) || 0) * (Number(p.qty) || 0)).toFixed(2)}</td>
+          <td class="p-3"><button type="button" onclick="openProductModal('${p.id}')" class="btn-pen" title="تعديل المنتج">${PEN_ICON_SVG}</button></td></tr>
+        `).join('')
+        : `<tr><td colspan="7" class="p-4 text-center text-slate-400">المخزون فارغ</td></tr>`;
+
+      document.getElementById('comptoirTableBody').innerHTML = db.comptoirSales.length
+        ? db.comptoirSales.map(s => `
+          <tr>
+            <td class="p-3 font-bold">${s.num}</td>
+            <td class="p-3">${s.date} ${s.time || ''}</td>
+            <td class="p-3 text-xs">${(s.items || []).map(i => `${i.name} (${i.qty})`).join('، ')}</td>
+            <td class="p-3">${s.method === 'cash' ? 'نقداً' : s.method === 'check' ? 'شيك' : 'كريدي'}</td>
+            <td class="p-3 font-extrabold ltr">${fmt(s.total)}</td>
+            <td class="p-3"><button type="button" onclick="openComptoirModal('${s.id}')" class="btn-pen" title="تعديل عملية البيع">${PEN_ICON_SVG}</button></td>
+            <td class="p-3"><button type="button" onclick="generateTicketPDF(db.comptoirSales.find(x => x.id === '${s.id}'))" class="btn bg-slate-900 text-white px-2.5 py-1 text-xs">🧾 Ticket</button></td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="7" class="p-4 text-center text-slate-400">لا توجد مبيعات كونطوار بعد</td></tr>`;
+
+      document.getElementById('blTableBody').innerHTML = db.bls.length
+        ? db.bls.map(b => `
+          <tr>
+            <td class="p-3 font-bold">${b.num}</td>
+            <td class="p-3">${b.date}</td>
+            <td class="p-3">${b.clientName}</td>
+            <td class="p-3 ltr font-bold">${fmt(b.total)}</td>
+            <td class="p-3 ltr text-emerald-600">${fmt(b.paid)}</td>
+            <td class="p-3 ltr text-rose-600">${fmt(b.rem)}</td>
+            <td class="p-3">
+              ${b.factureNum
+                ? `<span class="px-2 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-extrabold">مفوتر (${b.factureNum})</span>`
+                : `<button type="button" onclick="convertBLToFacture('${b.id}')" class="btn bg-purple-600 hover:bg-purple-700 text-white px-2.5 py-1 text-xs">تحويل لفاتورة</button>`}
+            </td>
+            <td class="p-3"><button type="button" onclick="openBLModal('${b.id}')" class="btn-pen" title="تعديل السند">${PEN_ICON_SVG}</button></td>
+            <td class="p-3"><button type="button" onclick="downloadBLPDF('${b.id}')" class="btn bg-blue-600 text-white px-2.5 py-1 text-xs">PDF</button></td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="9" class="p-4 text-center text-slate-400">لا توجد سندات تسليم</td></tr>`;
+
+      document.getElementById('facturesTableBody').innerHTML = db.factures.length
+        ? db.factures.map(f => `
+          <tr>
+            <td class="p-3 font-extrabold text-purple-700">${f.num}</td>
+            <td class="p-3">${f.date}</td>
+            <td class="p-3 font-bold">${f.clientName}</td>
+            <td class="p-3 text-xs">${f.fromBlNum ? `<span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-bold">من ${f.fromBlNum}</span>` : '<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded">مستقلة</span>'}</td>
+            <td class="p-3 ltr">${fmt(f.totalHT)}</td>
+            <td class="p-3 ltr text-slate-500">${fmt(f.totalTVA)}</td>
+            <td class="p-3 ltr font-extrabold text-slate-900">${fmt(f.totalTTC)}</td>
+            <td class="p-3"><button type="button" onclick="openFactureModal('${f.id}')" class="btn-pen" title="تعديل الفاتورة">${PEN_ICON_SVG}</button></td>
+            <td class="p-3"><button type="button" onclick="downloadFacturePDF('${f.id}')" class="btn bg-purple-600 text-white px-2.5 py-1 text-xs">PDF</button></td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="9" class="p-4 text-center text-slate-400">لا توجد فواتير بعد</td></tr>`;
+
+      document.getElementById('clientsTableBody').innerHTML = db.clients.length
+        ? db.clients.map((c, i) => `
+          <tr><td class="p-3 font-bold">${c.name}</td><td class="p-3">${c.phone || '-'}</td><td class="p-3">${c.ice || '-'}</td>
+          <td class="p-3 font-extrabold ltr text-blue-700">${fmt(c.balance)}</td>
+          <td class="p-3 flex gap-2"><button type="button" onclick="openSettleModal('client','${c.id}')" class="btn bg-emerald-600 text-white px-2 py-1 text-xs">تحصيل</button><button type="button" onclick="db.clients.splice(${i},1);saveDB()" class="text-rose-500">✕</button></td></tr>
+        `).join('')
+        : `<tr><td colspan="5" class="p-4 text-center text-slate-400">لا يوجد زبائن</td></tr>`;
+
+      document.getElementById('suppliersTableBody').innerHTML = db.suppliers.length
+        ? db.suppliers.map((s, i) => {
+          const nextDue = db.supplierBills.find(b => b.supId === s.id && !b.paid)?.due || '-';
+          return `<tr><td class="p-3 font-bold">${s.name}</td><td class="p-3">${s.phone || '-'}</td>
+          <td class="p-3 font-extrabold ltr text-amber-700">${fmt(s.balance)}</td><td class="p-3">${nextDue}</td>
+          <td class="p-3 flex gap-2"><button type="button" onclick="openSettleModal('supplier','${s.id}')" class="btn bg-amber-600 text-white px-2 py-1 text-xs">أداء</button><button type="button" onclick="db.suppliers.splice(${i},1);saveDB()" class="text-rose-500">✕</button></td></tr>`;
+        }).join('')
+        : `<tr><td colspan="5" class="p-4 text-center text-slate-400">لا يوجد موردون</td></tr>`;
+
+      document.getElementById('supplierBillsTableBody').innerHTML = db.supplierBills.length
+        ? db.supplierBills.map(b => `
+          <tr><td class="p-3 font-bold">${b.supName}</td><td class="p-3">${b.due}</td>
+          <td class="p-3 ltr font-bold">${fmt(b.amount)}</td>
+          <td class="p-3">${b.paid ? '<span class="text-emerald-600 font-bold">مؤداة</span>' : '<span class="text-rose-600 font-bold">مستحقة</span>'}</td>
+          <td class="p-3">${!b.paid ? `<button type="button" onclick="paySupplierBill('${b.id}')" class="btn bg-emerald-600 text-white px-2.5 py-1 text-xs">تأكيد الأداء</button>` : '-'}</td></tr>
+        `).join('')
+        : `<tr><td colspan="5" class="p-4 text-center text-slate-400">لا توجد فواتير مستحقة</td></tr>`;
+
+      document.getElementById('expensesTableBody').innerHTML = db.expenses.length
+        ? db.expenses.map((e, i) => `
+          <tr><td class="p-3">${e.date}</td><td class="p-3 font-bold">${e.cat}</td><td class="p-3">${e.note}</td>
+          <td class="p-3">${e.account === 'bank' ? 'Banque' : 'Caisse'}</td><td class="p-3 font-bold ltr text-rose-600">${fmt(e.amount)}</td>
+          <td class="p-3"><button type="button" onclick="db.expenses.splice(${i},1);saveDB()" class="text-rose-500">✕</button></td></tr>
+        `).join('')
+        : `<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد مصاريف</td></tr>`;
+    }
+
+    renderAll();
+  </script>
+<script>
+(function () {
+  const CFG_KEY = 'hyncoat_supabase_sync_v1';
+  const SNAPSHOT_KEY = '__hyncoat_last_sync_snapshot__';
+
+  function loadCfg() {
+    try {
+      return JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveCfg(cfg) {
+    localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+  }
+
+  function collectAppState() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k === CFG_KEY || k === SNAPSHOT_KEY) continue;
+      const raw = localStorage.getItem(k);
+      try {
+        data[k] = JSON.parse(raw);
+      } catch (_) {
+        data[k] = raw;
+      }
+    }
+    return data;
+  }
+
+  function applyAppState(payload) {
+    if (!payload || typeof payload !== 'object') return;
+    Object.entries(payload).forEach(([k, v]) => {
+      if (k === CFG_KEY || k === SNAPSHOT_KEY) return;
+      localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+    });
+  }
+
+  function getHeaders(key, preferMerge = false) {
+    const h = {
+      'Content-Type': 'application/json',
+      'apikey': key.trim(),
+      'Authorization': 'Bearer ' + key.trim()
+    };
+    if (preferMerge) {
+      h['Prefer'] = 'resolution=merge-duplicates,return=representation';
+    }
+    return h;
+  }
+
+  function setStatus(msg, isError = false) {
+    const el = document.getElementById('sbSyncStatus');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.color = isError ? '#f87171' : '#4ade80';
+  }
+
+  async function pushToSupabase(silent = false) {
+    const cfg = loadCfg();
+    if (!cfg.url || !cfg.key || !cfg.workspaceId) {
+      if (!silent) setStatus('أدخل URL و Key و Workspace ID أولاً', true);
+      return;
+    }
+
+    const baseUrl = cfg.url.replace(/\/+$/, '');
+    const payload = collectAppState();
+    const serialized = JSON.stringify(payload);
+
+    if (silent && localStorage.getItem(SNAPSHOT_KEY) === serialized) return;
+
+    const endpoint = `${baseUrl}/rest/v1/app_state?on_conflict=workspace_id`;
+    const body = [{
+      workspace_id: cfg.workspaceId.trim(),
+      payload: payload,
+      updated_at: new Date().toISOString()
+    }];
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: getHeaders(cfg.key, true),
+      body: JSON.stringify(body)
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      if (!silent) setStatus('خطأ في الرفع: ' + errText, true);
+      throw new Error(errText);
+    }
+
+    localStorage.setItem(SNAPSHOT_KEY, serialized);
+    if (!silent) setStatus('تم رفع البيانات إلى Supabase بنجاح ✅');
+  }
+
+  async function pullFromSupabase(reloadAfter = true) {
+    const cfg = loadCfg();
+    if (!cfg.url || !cfg.key || !cfg.workspaceId) {
+      setStatus('أدخل URL و Key و Workspace ID أولاً', true);
+      return;
+    }
+
+    const baseUrl = cfg.url.replace(/\/+$/, '');
+    const ws = encodeURIComponent(cfg.workspaceId.trim());
+    const endpoint = `${baseUrl}/rest/v1/app_state?workspace_id=eq.${ws}&select=payload,updated_at`;
+
+    const res = await fetch(endpoint, {
+      method: 'GET',
+      headers: getHeaders(cfg.key, false)
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      setStatus('خطأ في السحب: ' + errText, true);
+      return;
+    }
+
+    const rows = await res.json();
+    if (!Array.isArray(rows) || rows.length === 0) {
+      setStatus('لا يوجد سجل لهذا Workspace ID بعد', true);
+      return;
+    }
+
+    const remotePayload = rows[0].payload;
+    applyAppState(remotePayload);
+    localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(remotePayload));
+    setStatus('تم سحب البيانات بنجاح ✅');
+
+    if (reloadAfter) {
+      setTimeout(() => location.reload(), 500);
+    }
+  }
+
+  function createUI() {
+    if (document.getElementById('sbSyncWidget')) return;
+
+    const wrap = document.createElement('div');
+    wrap.id = 'sbSyncWidget';
+    wrap.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:99999;font-family:sans-serif;direction:rtl;';
+
+    wrap.innerHTML = `
+      <button id="sbToggleBtn" type="button" style="background:#10b981;color:#fff;border:none;border-radius:999px;padding:10px 15px;font-size:13px;font-weight:bold;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);">
+        ☁️ Supabase
+      </button>
+      <div id="sbPanel" style="display:none;margin-top:8px;width:300px;max-width:92vw;background:#111827;color:#f9fafb;border:1px solid #374151;border-radius:12px;padding:12px;box-shadow:0 10px 25px rgba(0,0,0,.5);font-size:12px;">
+        <div style="font-weight:bold;margin-bottom:8px;font-size:13px;">إعدادات مزامنة Supabase</div>
+        <label style="display:block;margin-bottom:4px;">Project URL</label>
+        <input id="sbUrl" type="text" placeholder="https://xxxx.supabase.co" style="width:100%;box-sizing:border-box;padding:6px 8px;margin-bottom:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff;text-align:left;" />
+        <label style="display:block;margin-bottom:4px;">Anon / Publishable Key</label>
+        <input id="sbKey" type="password" placeholder="الصق المفتاح هنا" style="width:100%;box-sizing:border-box;padding:6px 8px;margin-bottom:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff;text-align:left;" />
+        <label style="display:block;margin-bottom:4px;">Workspace ID</label>
+        <input id="sbWs" type="text" placeholder="hyncoat-quartz-sarlau" style="width:100%;box-sizing:border-box;padding:6px 8px;margin-bottom:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff;text-align:left;" />
+        <label style="display:flex;align-items:center;gap:6px;margin-bottom:10px;cursor:pointer;">
+          <input id="sbAuto" type="checkbox" />
+          <span>مزامنة تلقائية عند التغيير (كل 6 ثوانٍ)</span>
+        </label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="sbSaveBtn" type="button" style="flex:1;background:#2563eb;color:#fff;border:none;border-radius:6px;padding:7px;cursor:pointer;font-weight:bold;">حفظ</button>
+          <button id="sbPushBtn" type="button" style="flex:1;background:#059669;color:#fff;border:none;border-radius:6px;padding:7px;cursor:pointer;font-weight:bold;">رفع الآن</button>
+          <button id="sbPullBtn" type="button" style="flex:1;background:#d97706;color:#fff;border:none;border-radius:6px;padding:7px;cursor:pointer;font-weight:bold;">سحب</button>
+        </div>
+        <div id="sbSyncStatus" style="margin-top:8px;min-height:16px;line-height:1.4;color:#9ca3af;"></div>
+      </div>
+    `;
+
+    document.body.appendChild(wrap);
+
+    const cfg = loadCfg();
+    document.getElementById('sbUrl').value = cfg.url || '';
+    document.getElementById('sbKey').value = cfg.key || '';
+    document.getElementById('sbWs').value = cfg.workspaceId || 'hyncoat-quartz-sarlau';
+    document.getElementById('sbAuto').checked = !!cfg.autoSync;
+
+    document.getElementById('sbToggleBtn').addEventListener('click', () => {
+      const p = document.getElementById('sbPanel');
+      p.style.display = (p.style.display === 'none' || !p.style.display) ? 'block' : 'none';
+    });
+
+    document.getElementById('sbSaveBtn').addEventListener('click', () => {
+      const nextCfg = {
+        url: document.getElementById('sbUrl').value.trim(),
+        key: document.getElementById('sbKey').value.trim(),
+        workspaceId: document.getElementById('sbWs').value.trim(),
+        autoSync: document.getElementById('sbAuto').checked
+      };
+      saveCfg(nextCfg);
+      setStatus('تم حفظ الإعدادات محلياً ✅');
+    });
+
+    document.getElementById('sbPushBtn').addEventListener('click', () => {
+      setStatus('جاري الرفع...');
+      pushToSupabase(false).catch(() => {});
+    });
+
+    document.getElementById('sbPullBtn').addEventListener('click', () => {
+      setStatus('جاري السحب...');
+      pullFromSupabase(true).catch(() => {});
+    });
+
+    setInterval(() => {
+      const currentCfg = loadCfg();
+      if (currentCfg.autoSync && currentCfg.url && currentCfg.key && currentCfg.workspaceId) {
+        pushToSupabase(true).catch(() => {});
+      }
+    }, 6000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', createUI);
+  } else {
+    createUI();
+  }
+})();
+</script>
+
+</body>
+</html>
+```
