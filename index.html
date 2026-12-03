@@ -148,7 +148,7 @@
           </button>
 
           <!-- القائمة المنسدلة -->
-          <div id="mainMenuDropdown" class="hidden absolute right-0 mt-2 w-64 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 py-1.5 z-50 text-sm font-bold">
+          <div id="mainMenuDropdown" class="hidden absolute right-0 mt-2 w-64 max-w-[calc(100vw-1rem)] bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 py-1.5 z-50 text-sm font-bold">
             <button type="button" onclick="goView('dashboard')" class="w-full text-start px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>📊</span> <span data-i18n="navDashboard">الرئيسية</span></button>
             <button type="button" onclick="goView('treasury')" class="w-full text-start px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>🏦</span> <span data-i18n="navTreasury">البنك والصندوق</span></button>
             <button type="button" onclick="goView('checks')" class="w-full text-start px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>🧾</span> <span data-i18n="navChecks">الشيكات</span></button>
@@ -727,7 +727,7 @@
             <div id="comptoirProductDropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-44 overflow-y-auto z-40 divide-y"></div>
           </div>
           <div class="sm:col-span-2">
-            <input type="number" id="comptoirProductQty" value="1" min="1" placeholder="الكمية" class="input text-xs text-center !px-1.5">
+            <input type="number" step="any" min="0.001" id="comptoirProductQty" value="1" placeholder="الكمية" class="input text-xs text-center !px-1.5">
           </div>
           <div class="sm:col-span-4 flex gap-1.5">
             <input type="number" step="0.01" id="comptoirProductPrice" placeholder="الثمن TTC (MAD)" class="input text-xs !px-2">
@@ -1179,6 +1179,7 @@
         <input type="text" id="compRc" placeholder="RC" class="input">
         <input type="text" id="compIf" placeholder="IF" class="input">
         <input type="text" id="compPatente" placeholder="Patente" class="input">
+        <input type="text" id="compCnss" placeholder="CNSS" class="input col-span-2">
       </div>
       <button type="button" onclick="saveCompany()" data-i18n="saveCompanyBtn" class="btn bg-slate-900 text-white w-full py-2.5">حفظ البيانات</button>
     </div>
@@ -1582,7 +1583,7 @@
           locked: false,
           allowedViews: ['dashboard', 'sales']
         },
-        company: { name: '', address: '', phone: '', ice: '', rc: '', if: '', patente: '' },
+        company: { name: '', address: '', phone: '', ice: '', rc: '', if: '', patente: '', cnss: '' },
         bank: 0,
         cash: 0,
         transactions: [],
@@ -1646,6 +1647,39 @@
       return (I18N[lang] && I18N[lang][key]) || I18N.ar[key] || key;
     }
 
+    function positionMainMenuDropdown() {
+      const menu = document.getElementById('mainMenuDropdown');
+      const btn = document.getElementById('menuBtn');
+      if (!menu) return;
+
+      const isFr = db.lang === 'fr';
+      menu.classList.remove('right-0', 'left-0', 'left-auto', 'right-auto');
+      menu.style.left = '';
+      menu.style.right = '';
+      menu.style.transform = '';
+
+      if (isFr) {
+        menu.classList.add('left-0', 'right-auto');
+      } else {
+        menu.classList.add('right-0', 'left-auto');
+      }
+
+      if (!menu.classList.contains('hidden') && btn) {
+        requestAnimationFrame(() => {
+          const rect = menu.getBoundingClientRect();
+          const pad = 8;
+          if (rect.right > window.innerWidth - pad) {
+            menu.style.left = 'auto';
+            menu.style.right = '0px';
+          }
+          if (rect.left < pad) {
+            menu.style.right = 'auto';
+            menu.style.left = '0px';
+          }
+        });
+      }
+    }
+
     function applyLanguageUI() {
       const lang = db.lang || 'ar';
       document.documentElement.lang = lang;
@@ -1659,6 +1693,8 @@
           el.textContent = I18N[lang][k];
         }
       });
+
+      positionMainMenuDropdown();
     }
 
     function toggleAppLanguage() {
@@ -1696,6 +1732,17 @@
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       }) + ' MAD';
+    }
+
+    function fmtQty(q) {
+      const num = Number(q) || 0;
+      return Number.isInteger(num) ? String(num) : String(num);
+    }
+
+    function parseDecimalInput(rawVal) {
+      if (typeof rawVal === 'number') return rawVal;
+      const normalized = String(rawVal ?? '').replace(',', '.').trim();
+      return parseFloat(normalized);
     }
 
     // تحويل المبلغ إلى كلمات فرنسية مبسطة للفواتير وعروض الأثمان
@@ -1846,7 +1893,9 @@
     // التنقل والقوائم
     function toggleMainMenu(e) {
       if (e) e.stopPropagation();
-      document.getElementById('mainMenuDropdown').classList.toggle('hidden');
+      const menu = document.getElementById('mainMenuDropdown');
+      menu.classList.toggle('hidden');
+      positionMainMenuDropdown();
     }
 
     function goView(v) {
@@ -2137,7 +2186,7 @@
       showToast('تم تنفيذ التحويل بنجاح');
     }
 
-    // ==================== نقطة البيع السريعة COMPTOIR (إضافة وتعديل ومسح + Remise) ====================
+    // ==================== نقطة البيع السريعة COMPTOIR (إضافة وتعديل ومسح + Remise + كميات عشرية) ====================
     function openComptoirModal(editId = null) {
       comptoirCart = [];
       selectedUnifiedProduct.comptoir = null;
@@ -2198,18 +2247,22 @@
       const p = db.products.find(x => x.id === prodId);
       if (!p) return;
       const existing = comptoirCart.find(x => x.id && x.id === prodId);
-      if (existing) existing.qty += 1;
+      if (existing) existing.qty = Number(((Number(existing.qty) || 0) + 1).toFixed(4));
       else comptoirCart.push({ id: p.id, name: p.name, price: Number(p.sell) || 0, buy: Number(p.buy) || 0, qty: 1 });
       renderComptoirCart();
     }
 
     function addComptoirManualItem() {
       const name = document.getElementById('comptoirProductInput').value.trim();
-      const qty = Math.max(1, parseInt(document.getElementById('comptoirProductQty').value, 10) || 1);
-      const price = parseFloat(document.getElementById('comptoirProductPrice').value);
+      const qty = parseDecimalInput(document.getElementById('comptoirProductQty').value);
+      const price = parseDecimalInput(document.getElementById('comptoirProductPrice').value);
 
       if (!name) {
         showToast('اكتب أو اختر اسم المنتج أو البند');
+        return;
+      }
+      if (isNaN(qty) || qty <= 0) {
+        showToast('أدخل كمية صحيحة (يمكن استخدام الفاصلة)');
         return;
       }
       if (isNaN(price) || price < 0) {
@@ -2226,7 +2279,7 @@
         (!itemId && !x.id && (x.name || '').toLowerCase() === name.toLowerCase() && Number(x.price) === price)
       );
 
-      if (existing) existing.qty += qty;
+      if (existing) existing.qty = Number(((Number(existing.qty) || 0) + qty).toFixed(4));
       else comptoirCart.push({ id: itemId, name, price, buy: itemBuy, qty });
 
       selectedUnifiedProduct.comptoir = null;
@@ -2237,32 +2290,44 @@
       renderComptoirCart();
     }
 
-    function updateComptoirQty(idx, delta) {
-      comptoirCart[idx].qty += delta;
-      if (comptoirCart[idx].qty <= 0) comptoirCart.splice(idx, 1);
+    function setComptoirCartQty(idx, rawVal) {
+      if (!comptoirCart[idx]) return;
+      const q = parseDecimalInput(rawVal);
+      if (isNaN(q) || q <= 0) {
+        comptoirCart.splice(idx, 1);
+      } else {
+        comptoirCart[idx].qty = q;
+      }
       renderComptoirCart();
     }
 
     function renderComptoirCart() {
       const list = document.getElementById('comptoirCartList');
-      const discount = Math.max(0, parseFloat(document.getElementById('comptoirDiscount').value) || 0);
+      const discount = Math.max(0, parseDecimalInput(document.getElementById('comptoirDiscount').value) || 0);
       if (!comptoirCart.length) {
         list.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">السلة فارغة — اضغط على منتج أو أضف بنداً</div>`;
         document.getElementById('comptoirTotal').textContent = '0.00 MAD';
         return;
       }
       list.innerHTML = comptoirCart.map((item, idx) => `
-        <div class="flex items-center justify-between bg-white p-2 rounded-lg border text-xs">
-          <div class="font-bold truncate max-w-[45%]">${item.name}</div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="updateComptoirQty(${idx}, -1)" class="w-6 h-6 rounded bg-slate-200 font-bold">-</button>
-            <span class="font-extrabold w-5 text-center">${item.qty}</span>
-            <button type="button" onclick="updateComptoirQty(${idx}, 1)" class="w-6 h-6 rounded bg-emerald-600 text-white font-bold">+</button>
+        <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-lg border text-xs">
+          <div class="font-bold truncate max-w-[42%]">${item.name}</div>
+          <div class="flex items-center gap-1">
+            <input
+              type="text"
+              inputmode="decimal"
+              value="${fmtQty(item.qty)}"
+              onchange="setComptoirCartQty(${idx}, this.value)"
+              onkeydown="if(event.key==='Enter'){this.blur();}"
+              aria-label="الكمية"
+              class="w-20 border border-slate-300 rounded-md px-1.5 py-1 text-center font-extrabold text-slate-800 ltr focus:border-emerald-600 focus:outline-none"
+            />
+            <button type="button" onclick="comptoirCart.splice(${idx}, 1); renderComptoirCart();" class="w-6 h-6 rounded bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold" title="حذف">✕</button>
           </div>
-          <div class="font-extrabold text-slate-800 ltr">${(item.price * item.qty).toFixed(2)}</div>
+          <div class="font-extrabold text-slate-800 ltr">${((Number(item.price) || 0) * (Number(item.qty) || 0)).toFixed(2)}</div>
         </div>
       `).join('');
-      const rawTotal = comptoirCart.reduce((s, x) => s + x.price * x.qty, 0);
+      const rawTotal = comptoirCart.reduce((s, x) => s + (Number(x.price) || 0) * (Number(x.qty) || 0), 0);
       const total = Math.max(0, rawTotal - discount);
       document.getElementById('comptoirTotal').textContent = fmt(total);
     }
@@ -2278,8 +2343,8 @@
         if (item.id) {
           const p = db.products.find(x => x.id === item.id);
           if (p) {
-            p.qty = (Number(p.qty) || 0) + (Number(item.qty) || 0);
-            p.soldCount = Math.max(0, (Number(p.soldCount) || 0) - (Number(item.qty) || 0));
+            p.qty = Number(((Number(p.qty) || 0) + (Number(item.qty) || 0)).toFixed(4));
+            p.soldCount = Math.max(0, Number(((Number(p.soldCount) || 0) - (Number(item.qty) || 0)).toFixed(4)));
           }
         }
       });
@@ -2324,10 +2389,10 @@
         return;
       }
 
-      const rawTotal = comptoirCart.reduce((s, x) => s + x.price * x.qty, 0);
-      const discount = Math.max(0, parseFloat(document.getElementById('comptoirDiscount').value) || 0);
+      const rawTotal = comptoirCart.reduce((s, x) => s + (Number(x.price) || 0) * (Number(x.qty) || 0), 0);
+      const discount = Math.max(0, parseDecimalInput(document.getElementById('comptoirDiscount').value) || 0);
       const total = Math.max(0, rawTotal - discount);
-      const cost = comptoirCart.reduce((s, x) => s + x.buy * x.qty, 0);
+      const cost = comptoirCart.reduce((s, x) => s + (Number(x.buy) || 0) * (Number(x.qty) || 0), 0);
 
       let oldSale = null;
       let existingIndex = -1;
@@ -2343,8 +2408,8 @@
         if (item.id) {
           const p = db.products.find(x => x.id === item.id);
           if (p) {
-            p.qty = (Number(p.qty) || 0) - item.qty;
-            p.soldCount = (p.soldCount || 0) + item.qty;
+            p.qty = Number(((Number(p.qty) || 0) - (Number(item.qty) || 0)).toFixed(4));
+            p.soldCount = Number(((Number(p.soldCount) || 0) + (Number(item.qty) || 0)).toFixed(4));
           }
         }
       });
@@ -3119,7 +3184,8 @@
         c.ice ? `ICE: ${c.ice}` : '',
         c.rc ? `RC: ${c.rc}` : '',
         c.if ? `IF: ${c.if}` : '',
-        c.patente ? `Patente: ${c.patente}` : ''
+        c.patente ? `Patente: ${c.patente}` : '',
+        c.cnss ? `CNSS: ${c.cnss}` : ''
       ].filter(Boolean).join(' | ');
 
       return `
@@ -3685,6 +3751,7 @@
       document.getElementById('compRc').value = db.company.rc || '';
       document.getElementById('compIf').value = db.company.if || '';
       document.getElementById('compPatente').value = db.company.patente || '';
+      document.getElementById('compCnss').value = db.company.cnss || '';
       openModal('modalCompany');
     }
 
@@ -3696,7 +3763,8 @@
         ice: document.getElementById('compIce').value.trim(),
         rc: document.getElementById('compRc').value.trim(),
         if: document.getElementById('compIf').value.trim(),
-        patente: document.getElementById('compPatente').value.trim()
+        patente: document.getElementById('compPatente').value.trim(),
+        cnss: document.getElementById('compCnss').value.trim()
       };
       saveDB();
       closeModal('modalCompany');
@@ -3853,7 +3921,7 @@
           <tr>
             <td class="p-3 font-bold">${s.num}</td>
             <td class="p-3">${s.date} ${s.time || ''}</td>
-            <td class="p-3 text-xs">${(s.items || []).map(i => `${i.name} (${i.qty})`).join('، ')}</td>
+            <td class="p-3 text-xs">${(s.items || []).map(i => `${i.name} (${fmtQty(i.qty)})`).join('، ')}</td>
             <td class="p-3">${s.method === 'cash' ? 'نقداً' : s.method === 'check' ? 'شيك' : 'كريدي'}</td>
             <td class="p-3 ltr text-amber-700 font-bold">${Number(s.discount || 0).toFixed(2)}</td>
             <td class="p-3 font-extrabold ltr">${fmt(s.total)}</td>
@@ -4069,8 +4137,7 @@
     }
 
     const baseUrl = cfg.url.replace(/\/+$/, '');
-    const ws = encodeURIComponent(cfg.workspaceId.trim());
-    const endpoint = `${baseUrl}/rest/v1/app_state?workspace_id=eq.${ws}&select=payload,updated_at`;
+    const endpoint = `${baseUrl}/rest/v1/app_state?workspace_id=eq.${encodeURIComponent(cfg.workspaceId.trim())}&select=payload,updated_at`;
 
     const res = await fetch(endpoint, {
       method: 'GET',
@@ -4079,83 +4146,92 @@
 
     if (!res.ok) {
       const errText = await res.text();
-      setStatus('خطأ في السحب: ' + errText, true);
+      setStatus('خطأ في الجلب: ' + errText, true);
       return;
     }
 
     const rows = await res.json();
-    if (!Array.isArray(rows) || rows.length === 0) {
-      setStatus('لا يوجد سجل لهذا Workspace ID بعد', true);
+    if (!Array.isArray(rows) || rows.length === 0 || !rows[0].payload) {
+      setStatus('لا توجد بيانات محفوظة لهذا Workspace ID بعد', true);
       return;
     }
 
-    const remotePayload = rows[0].payload;
-    applyAppState(remotePayload);
-    localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(remotePayload));
-    setStatus('تم سحب البيانات بنجاح ✅');
+    applyAppState(rows[0].payload);
+    localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(rows[0].payload));
+    setStatus('تم جلب البيانات بنجاح ✅ جاري التحديث...');
 
     if (reloadAfter) {
-      setTimeout(() => location.reload(), 500);
+      setTimeout(() => window.location.reload(), 500);
     }
   }
 
-  function createUI() {
-    if (document.getElementById('sbSyncWidget')) return;
+  function injectSyncPanel() {
+    if (document.getElementById('sbSyncPanel')) return;
+    const cfg = loadCfg();
 
-    const wrap = document.createElement('div');
-    wrap.id = 'sbSyncWidget';
-    wrap.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:99999;font-family:sans-serif;direction:rtl;';
+    const panel = document.createElement('div');
+    panel.id = 'sbSyncPanel';
+    panel.style.cssText = [
+      'margin: 24px auto',
+      'max-width: 760px',
+      'background: #111827',
+      'color: #f9fafb',
+      'border: 1px solid #374151',
+      'border-radius: 14px',
+      'padding: 18px',
+      'font-family: inherit',
+      'direction: rtl'
+    ].join(';');
 
-    wrap.innerHTML = `
-      <button id="sbToggleBtn" type="button" style="background:#10b981;color:#fff;border:none;border-radius:999px;padding:10px 15px;font-size:13px;font-weight:bold;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);">
-        ☁️ Supabase
-      </button>
-      <div id="sbPanel" style="display:none;margin-top:8px;width:300px;max-width:92vw;background:#111827;color:#f9fafb;border:1px solid #374151;border-radius:12px;padding:12px;box-shadow:0 10px 25px rgba(0,0,0,.5);font-size:12px;">
-        <div style="font-weight:bold;margin-bottom:8px;font-size:13px;">إعدادات مزامنة Supabase</div>
-        <label style="display:block;margin-bottom:4px;">Project URL</label>
-        <input id="sbUrl" type="text" placeholder="https://xxxx.supabase.co" style="width:100%;box-sizing:border-box;padding:6px 8px;margin-bottom:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff;text-align:left;" />
-        <label style="display:block;margin-bottom:4px;">Anon / Publishable Key</label>
-        <input id="sbKey" type="password" placeholder="الصق المفتاح هنا" style="width:100%;box-sizing:border-box;padding:6px 8px;margin-bottom:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff;text-align:left;" />
-        <label style="display:block;margin-bottom:4px;">Workspace ID</label>
-        <input id="sbWs" type="text" placeholder="hyncoat-quartz-sarlau" style="width:100%;box-sizing:border-box;padding:6px 8px;margin-bottom:8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff;text-align:left;" />
-        <label style="display:flex;align-items:center;gap:6px;margin-bottom:10px;cursor:pointer;">
-          <input id="sbAuto" type="checkbox" />
-          <span>مزامنة تلقائية كل 30 ثانية</span>
-        </label>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button id="sbSaveBtn" type="button" style="flex:1;background:#3b82f6;color:#fff;border:none;border-radius:6px;padding:7px;cursor:pointer;font-weight:bold;">حفظ</button>
-          <button id="sbPushBtn" type="button" style="flex:1;background:#10b981;color:#fff;border:none;border-radius:6px;padding:7px;cursor:pointer;font-weight:bold;">رفع الآن</button>
-          <button id="sbPullBtn" type="button" style="flex:1;background:#f59e0b;color:#111827;border:none;border-radius:6px;padding:7px;cursor:pointer;font-weight:bold;">سحب الآن</button>
-        </div>
-        <div id="sbSyncStatus" style="margin-top:8px;min-height:18px;font-size:11px;color:#9ca3af;word-break:break-word;"></div>
+    panel.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:16px;font-weight:700;">☁️ المزامنة السحابية المباشرة (Supabase)</h3>
+        <span style="font-size:12px;color:#9ca3af;">حفظ فوري تلقائي + مزامنة بين الأجهزة</span>
       </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px;">
+        <input id="sbUrlInput" type="text" placeholder="Supabase Project URL (https://xxxx.supabase.co)"
+          value="${cfg.url || ''}"
+          style="padding:9px 11px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff;font-size:13px;" />
+        <input id="sbKeyInput" type="password" placeholder="Supabase anon public key"
+          value="${cfg.key || ''}"
+          style="padding:9px 11px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff;font-size:13px;" />
+        <input id="sbWorkspaceInput" type="text" placeholder="Workspace ID (مثال: hyncoat-quartz)"
+          value="${cfg.workspaceId || 'hyncoat-quartz'}"
+          style="padding:9px 11px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff;font-size:13px;" />
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button id="sbSaveCfgBtn" type="button" style="padding:8px 14px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;font-size:13px;">حفظ الإعدادات</button>
+        <button id="sbPushBtn" type="button" style="padding:8px 14px;border-radius:8px;border:none;background:#059669;color:#fff;font-weight:600;cursor:pointer;font-size:13px;">رفع الآن (Push)</button>
+        <button id="sbPullBtn" type="button" style="padding:8px 14px;border-radius:8px;border:none;background:#d97706;color:#fff;font-weight:600;cursor:pointer;font-size:13px;">جلب البيانات (Pull)</button>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#d1d5db;cursor:pointer;margin-right:auto;">
+          <input id="sbAutoSyncChk" type="checkbox" ${cfg.autoSync !== false ? 'checked' : ''} />
+          مزامنة تلقائية فورية
+        </label>
+      </div>
+      <div id="sbSyncStatus" style="margin-top:10px;font-size:13px;min-height:18px;color:#9ca3af;"></div>
     `;
 
-    document.body.appendChild(wrap);
+    document.body.appendChild(panel);
 
-    const cfg = loadCfg();
-    document.getElementById('sbUrl').value = cfg.url || '';
-    document.getElementById('sbKey').value = cfg.key || '';
-    document.getElementById('sbWs').value = cfg.workspaceId || '';
-    document.getElementById('sbAuto').checked = !!cfg.autoSync;
-
-    document.getElementById('sbToggleBtn').addEventListener('click', () => {
-      const p = document.getElementById('sbPanel');
-      p.style.display = p.style.display === 'none' ? 'block' : 'none';
-    });
-
-    document.getElementById('sbSaveBtn').addEventListener('click', () => {
+    document.getElementById('sbSaveCfgBtn').addEventListener('click', () => {
       const nextCfg = {
-        url: document.getElementById('sbUrl').value.trim(),
-        key: document.getElementById('sbKey').value.trim(),
-        workspaceId: document.getElementById('sbWs').value.trim(),
-        autoSync: document.getElementById('sbAuto').checked
+        url: document.getElementById('sbUrlInput').value.trim(),
+        key: document.getElementById('sbKeyInput').value.trim(),
+        workspaceId: document.getElementById('sbWorkspaceInput').value.trim() || 'hyncoat-quartz',
+        autoSync: document.getElementById('sbAutoSyncChk').checked
       };
       saveCfg(nextCfg);
-      setStatus('تم حفظ الإعدادات ✅');
+      setStatus('تم حفظ إعدادات Supabase محلياً ✅');
     });
 
     document.getElementById('sbPushBtn').addEventListener('click', async () => {
+      const nextCfg = {
+        url: document.getElementById('sbUrlInput').value.trim(),
+        key: document.getElementById('sbKeyInput').value.trim(),
+        workspaceId: document.getElementById('sbWorkspaceInput').value.trim() || 'hyncoat-quartz',
+        autoSync: document.getElementById('sbAutoSyncChk').checked
+      };
+      saveCfg(nextCfg);
       setStatus('جاري الرفع...');
       try {
         await pushToSupabase(false);
@@ -4163,23 +4239,46 @@
     });
 
     document.getElementById('sbPullBtn').addEventListener('click', async () => {
-      setStatus('جاري السحب...');
+      const nextCfg = {
+        url: document.getElementById('sbUrlInput').value.trim(),
+        key: document.getElementById('sbKeyInput').value.trim(),
+        workspaceId: document.getElementById('sbWorkspaceInput').value.trim() || 'hyncoat-quartz',
+        autoSync: document.getElementById('sbAutoSyncChk').checked
+      };
+      saveCfg(nextCfg);
+      setStatus('جاري الجلب...');
       await pullFromSupabase(true);
     });
 
-    setInterval(() => {
-      const latestCfg = loadCfg();
-      if (latestCfg.autoSync && latestCfg.url && latestCfg.key && latestCfg.workspaceId) {
-        pushToSupabase(true).catch(() => {});
-      }
-    }, 30000);
+    document.getElementById('sbAutoSyncChk').addEventListener('change', (e) => {
+      const current = loadCfg();
+      current.autoSync = e.target.checked;
+      saveCfg(current);
+    });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', createUI);
-  } else {
-    createUI();
-  }
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  let syncTimer = null;
+  localStorage.setItem = function (key, value) {
+    origSetItem(key, value);
+    if (key !== CFG_KEY && key !== SNAPSHOT_KEY) {
+      const cfg = loadCfg();
+      if (cfg.autoSync !== false && cfg.url && cfg.key && cfg.workspaceId) {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+          pushToSupabase(true).catch(() => {});
+        }, 700);
+      }
+    }
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    injectSyncPanel();
+    const cfg = loadCfg();
+    if (cfg.autoSync !== false && cfg.url && cfg.key && cfg.workspaceId) {
+      pullFromSupabase(true).catch(() => {});
+    }
+  });
 })();
 </script>
 </body>
