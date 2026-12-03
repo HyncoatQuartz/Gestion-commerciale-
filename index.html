@@ -68,6 +68,23 @@
       background: #e2e8f0;
       color: #0f172a;
     }
+    .btn-del {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff1f2;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-del:hover {
+      background: #ffe4e6;
+      color: #9f1239;
+    }
     .input {
       width: 100%;
       border: 1px solid #cbd5e1;
@@ -132,7 +149,7 @@
 </head>
 <body>
 
-  <!-- رسالة إشعار بدل alert() -->
+  <!-- رسالة إشعار داخل التطبيق -->
   <div id="toastMessage" class="toast-box"></div>
 
   <!-- ==================== الشريط العلوي ==================== -->
@@ -532,7 +549,7 @@
               <th class="p-3">المؤدى</th>
               <th class="p-3">الباقي</th>
               <th class="p-3">الفوترة</th>
-              <th class="p-3">تعديل</th>
+              <th class="p-3">إجراء</th>
               <th class="p-3">PDF</th>
             </tr>
           </thead>
@@ -552,7 +569,7 @@
               <th class="p-3">Total HT</th>
               <th class="p-3">TVA (20%)</th>
               <th class="p-3">Total TTC</th>
-              <th class="p-3">تعديل</th>
+              <th class="p-3">إجراء</th>
               <th class="p-3">PDF</th>
             </tr>
           </thead>
@@ -659,7 +676,7 @@
 
   </main>
 
-  <!-- ==================== نافذة البيع السريع (COMPTOIR - إضافة وتعديل السعر بالفاصلة أو النقطة) ==================== -->
+  <!-- ==================== نافذة البيع السريع (COMPTOIR) ==================== -->
   <div id="modalComptoir" class="modal-bg">
     <div class="card w-full max-w-2xl p-4 sm:p-5 space-y-3 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-2.5">
@@ -682,7 +699,7 @@
             <div id="comptoirProductDropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-44 overflow-y-auto z-40 divide-y"></div>
           </div>
           <div class="sm:col-span-2">
-            <input type="number" step="any" id="comptoirProductQty" value="1" min="0.01" placeholder="الكمية" class="input text-xs text-center !px-1.5">
+            <input type="text" inputmode="decimal" id="comptoirProductQty" value="1" placeholder="الكمية" class="input text-xs text-center !px-1.5 ltr">
           </div>
           <div class="sm:col-span-4 flex gap-1.5">
             <input type="text" inputmode="decimal" id="comptoirProductPrice" placeholder="الثمن TTC (مثال: 12,50)" class="input text-xs !px-2 ltr">
@@ -691,10 +708,10 @@
         </div>
       </div>
 
-      <!-- السلة مع تعديل الثمن مباشرة -->
+      <!-- السلة (إزالة خانة الثمن البرتقالية من السطر وتفعيل كتابة الكمية بالأرقام والفاصلة والنقطة) -->
       <div class="bg-slate-50 rounded-xl p-3 border space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-slate-600">سلة المشتريات (يمكنك تعديل الثمن مباشرة بالفاصلة أو النقطة):</span>
+          <span class="text-xs font-extrabold text-slate-600">سلة المشتريات (يمكن كتابة الكمية مباشرة بالأرقام والفاصلة أو النقطة):</span>
           <span class="text-[11px] font-bold text-emerald-700">الأسعار شاملة للضريبة TTC</span>
         </div>
         <div id="comptoirCartList" class="space-y-2 max-h-52 overflow-y-auto"></div>
@@ -775,7 +792,7 @@
             <div id="blProductDropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-44 overflow-y-auto z-40 divide-y"></div>
           </div>
           <div class="sm:col-span-2">
-            <input type="number" step="any" id="blProductQty" value="1" min="0.01" placeholder="الكمية" class="input text-xs text-center !px-1.5">
+            <input type="text" inputmode="decimal" id="blProductQty" value="1" placeholder="الكمية" class="input text-xs text-center !px-1.5 ltr">
           </div>
           <div class="sm:col-span-4 flex gap-1.5">
             <input type="text" inputmode="decimal" id="blProductPrice" placeholder="الثمن TTC" class="input text-xs !px-2 ltr">
@@ -859,7 +876,7 @@
             <div id="facProductDropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-44 overflow-y-auto z-40 divide-y"></div>
           </div>
           <div class="sm:col-span-2">
-            <input type="number" step="any" id="facLineQty" value="1" min="0.01" placeholder="الكمية" class="input text-xs text-center !px-1.5">
+            <input type="text" inputmode="decimal" id="facLineQty" value="1" placeholder="الكمية" class="input text-xs text-center !px-1.5 ltr">
           </div>
           <div class="sm:col-span-4 flex gap-1.5">
             <input type="text" inputmode="decimal" id="facLinePrice" placeholder="الثمن TTC" class="input text-xs !px-2 ltr">
@@ -890,6 +907,21 @@
             ✓ حفظ الفاتورة (Facture)
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة تأكيد الحذف المخصصة ==================== -->
+  <div id="modalConfirmDelete" class="modal-bg">
+    <div class="card w-full max-w-sm p-5 space-y-4 text-center">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl font-extrabold">🗑️</div>
+      <div class="space-y-1">
+        <h3 id="confirmDeleteTitle" class="font-extrabold text-base text-slate-900">تأكيد المسح</h3>
+        <p id="confirmDeleteDesc" class="text-xs text-slate-500 leading-relaxed"></p>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" id="confirmDeleteBtn" class="btn bg-rose-600 hover:bg-rose-700 text-white flex-1 py-2.5 text-sm">تأكيد المسح</button>
+        <button type="button" onclick="closeModal('modalConfirmDelete')" class="btn bg-slate-100 hover:bg-slate-200 text-slate-700 flex-1 py-2.5 text-sm">إلغاء</button>
       </div>
     </div>
   </div>
@@ -970,7 +1002,7 @@
       <div class="grid grid-cols-3 gap-2">
         <div><label class="text-[11px] font-bold">ثمن الشراء</label><input type="text" inputmode="decimal" id="prodBuy" class="input ltr"></div>
         <div><label class="text-[11px] font-bold">ثمن البيع TTC</label><input type="text" inputmode="decimal" id="prodSell" class="input ltr"></div>
-        <div><label class="text-[11px] font-bold">الكمية</label><input type="number" step="any" id="prodQty" class="input ltr"></div>
+        <div><label class="text-[11px] font-bold">الكمية</label><input type="text" inputmode="decimal" id="prodQty" class="input ltr"></div>
       </div>
       <button type="button" onclick="submitProduct()" class="btn bg-blue-600 text-white w-full py-2.5">حفظ المنتج</button>
     </div>
@@ -1112,7 +1144,7 @@
       if (n.nodeType === 3 && n.textContent.trim() !== '') n.remove();
     });
 
-    const STORAGE_KEY = 'hyncoat_quartz_commercial_pos_v1';
+    const STORAGE_KEY = 'coatquartz_commercial_pos_v3';
     const todayStr = () => new Date().toISOString().slice(0, 10);
 
     // تحويل الأرقام المدخلة سواء بالفاصلة (,) أو النقطة (.)
@@ -1133,6 +1165,7 @@
     }
 
     const PEN_ICON_SVG = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>`;
+    const DEL_ICON_SVG = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`;
 
     function createEmptyDB() {
       return {
@@ -1163,7 +1196,7 @@
 
     let db = (() => {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('hyncoat_quartz_commercial_pos_v1');
         if (raw) {
           const parsed = JSON.parse(raw);
           const base = createEmptyDB();
@@ -1193,6 +1226,7 @@
     let facItems = [];
     let selectedUnifiedProduct = { comptoir: null, bl: null, fac: null };
     let toastTimer = null;
+    let pendingDeleteCallback = null;
 
     function showToast(msg) {
       const el = document.getElementById('toastMessage');
@@ -1201,6 +1235,19 @@
       el.classList.add('show');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function askDeleteConfirmation(title, desc, onConfirm) {
+      document.getElementById('confirmDeleteTitle').textContent = title;
+      document.getElementById('confirmDeleteDesc').textContent = desc;
+      pendingDeleteCallback = onConfirm;
+      document.getElementById('confirmDeleteBtn').onclick = () => {
+        const fn = pendingDeleteCallback;
+        pendingDeleteCallback = null;
+        closeModal('modalConfirmDelete');
+        if (typeof fn === 'function') fn();
+      };
+      openModal('modalConfirmDelete');
     }
 
     function saveDB() {
@@ -1629,7 +1676,7 @@
       const p = db.products.find(x => x.id === prodId);
       if (!p) return;
       const existing = comptoirCart.find(x => x.id && x.id === prodId);
-      if (existing) existing.qty += 1;
+      if (existing) existing.qty = Math.round((existing.qty + 1) * 1000) / 1000;
       else comptoirCart.push({ id: p.id, name: p.name, price: Number(p.sell) || 0, buy: Number(p.buy) || 0, qty: 1 });
       renderComptoirCart();
     }
@@ -1659,7 +1706,7 @@
         (!itemId && !x.id && (x.name || '').toLowerCase() === name.toLowerCase() && Number(x.price) === price)
       );
 
-      if (existing) existing.qty += qty;
+      if (existing) existing.qty = Math.round((existing.qty + qty) * 1000) / 1000;
       else comptoirCart.push({ id: itemId, name, price, buy: itemBuy, qty });
 
       selectedUnifiedProduct.comptoir = null;
@@ -1671,25 +1718,40 @@
     }
 
     function updateComptoirQty(idx, delta) {
-      comptoirCart[idx].qty = Math.round((comptoirCart[idx].qty + delta) * 100) / 100;
-      if (comptoirCart[idx].qty <= 0) comptoirCart.splice(idx, 1);
+      if (!comptoirCart[idx]) return;
+      const nextQty = Math.round(((Number(comptoirCart[idx].qty) || 0) + delta) * 1000) / 1000;
+      if (nextQty <= 0) {
+        comptoirCart.splice(idx, 1);
+      } else {
+        comptoirCart[idx].qty = nextQty;
+      }
       renderComptoirCart();
     }
 
-    // تعديل الثمن مباشرة داخل سلة البيع السريع (يدعم الفاصلة والنقطة بدون كسر الكتابة أثناء الطباعة)
-    function updateComptoirItemPrice(idx, val) {
-      const newPrice = Math.max(0, parseDecimal(val));
+    // السماح بكتابة وتعديل الكمية مباشرة بالأرقام والفاصلة أو النقطة دون إعادة تعيين أثناء الكتابة
+    function handleComptoirQtyInput(idx, rawVal) {
       if (!comptoirCart[idx]) return;
-      comptoirCart[idx].price = newPrice;
-      if (!comptoirCart[idx].id) {
-        comptoirCart[idx].buy = newPrice;
-      }
+      const cleanStr = String(rawVal || '').trim();
+      const parsedQty = parseDecimal(cleanStr);
+      comptoirCart[idx].qty = cleanStr === '' || cleanStr === ',' || cleanStr === '.' ? 0 : Math.max(0, parsedQty);
+
       const lineTotalEl = document.getElementById(`cpLineTotal_${idx}`);
       if (lineTotalEl) {
-        lineTotalEl.textContent = (newPrice * comptoirCart[idx].qty).toFixed(2);
+        lineTotalEl.textContent = ((Number(comptoirCart[idx].price) || 0) * (Number(comptoirCart[idx].qty) || 0)).toFixed(2);
       }
-      const total = comptoirCart.reduce((s, x) => s + x.price * x.qty, 0);
+      const total = comptoirCart.reduce((s, x) => s + (Number(x.price) || 0) * (Number(x.qty) || 0), 0);
       document.getElementById('comptoirTotal').textContent = fmt(total);
+    }
+
+    function finalizeComptoirQtyInput(idx, rawVal) {
+      if (!comptoirCart[idx]) return;
+      const parsedQty = parseDecimal(rawVal);
+      if (!rawVal.trim() || parsedQty <= 0) {
+        comptoirCart.splice(idx, 1);
+      } else {
+        comptoirCart[idx].qty = Math.round(parsedQty * 1000) / 1000;
+      }
+      renderComptoirCart();
     }
 
     function renderComptoirCart() {
@@ -1700,27 +1762,23 @@
         return;
       }
       list.innerHTML = comptoirCart.map((item, idx) => `
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-lg border text-xs">
-          <div class="font-bold flex-1 min-w-[110px] break-words">
+        <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-lg border text-xs">
+          <div class="font-bold flex-1 min-w-0 break-words">
             ${escapeHTML(item.name)}
             ${!item.id ? '<span class="text-[10px] text-amber-600 font-normal block">(خارج المخزون)</span>' : ''}
           </div>
-          <div class="flex items-center gap-1">
-            <span class="text-[10px] text-slate-400">الثمن:</span>
-            <input type="text" inputmode="decimal" value="${String(Number(item.price)).replace('.', ',')}" oninput="updateComptoirItemPrice(${idx}, this.value)" class="w-20 border border-slate-300 rounded px-1.5 py-1 text-center font-extrabold text-blue-700 ltr bg-blue-50/40 focus:border-blue-500 outline-none" title="تعديل ثمن الوحدة TTC">
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="updateComptoirQty(${idx}, -1)" class="w-6 h-6 rounded bg-slate-200 hover:bg-slate-300 font-bold text-slate-800">-</button>
+            <input type="text" inputmode="decimal" value="${String(item.qty).replace('.', ',')}" oninput="handleComptoirQtyInput(${idx}, this.value)" onblur="finalizeComptoirQtyInput(${idx}, this.value)" class="w-14 border border-rose-300 rounded px-1 py-1 text-center font-extrabold text-rose-700 bg-rose-50/40 focus:border-rose-500 outline-none ltr" title="اكتب الكمية بالأرقام والفاصلة أو النقطة">
+            <button type="button" onclick="updateComptoirQty(${idx}, 1)" class="w-6 h-6 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold">+</button>
           </div>
-          <div class="flex items-center gap-1">
-            <button type="button" onclick="updateComptoirQty(${idx}, -1)" class="w-6 h-6 rounded bg-slate-200 font-bold">-</button>
-            <span class="font-extrabold w-6 text-center">${item.qty}</span>
-            <button type="button" onclick="updateComptoirQty(${idx}, 1)" class="w-6 h-6 rounded bg-emerald-600 text-white font-bold">+</button>
-          </div>
-          <div class="font-extrabold text-slate-800 ltr min-w-[65px] text-left">
-            <span id="cpLineTotal_${idx}">${(item.price * item.qty).toFixed(2)}</span>
-            <button type="button" onclick="comptoirCart.splice(${idx}, 1); renderComptoirCart();" class="text-rose-500 mr-1 font-bold">✕</button>
+          <div class="font-extrabold text-slate-800 ltr text-left shrink-0 flex items-center gap-1.5">
+            <span><span id="cpLineTotal_${idx}">${((Number(item.price) || 0) * (Number(item.qty) || 0)).toFixed(2)}</span> MAD</span>
+            <button type="button" onclick="comptoirCart.splice(${idx}, 1); renderComptoirCart();" class="text-rose-500 hover:text-rose-700 font-bold px-1">✕</button>
           </div>
         </div>
       `).join('');
-      const total = comptoirCart.reduce((s, x) => s + x.price * x.qty, 0);
+      const total = comptoirCart.reduce((s, x) => s + (Number(x.price) || 0) * (Number(x.qty) || 0), 0);
       document.getElementById('comptoirTotal').textContent = fmt(total);
     }
 
@@ -1760,6 +1818,7 @@
     }
 
     function submitComptoirSale() {
+      comptoirCart = comptoirCart.filter(x => (Number(x.qty) || 0) > 0);
       if (!comptoirCart.length) {
         showToast('السلة فارغة!');
         return;
@@ -1772,10 +1831,10 @@
         return;
       }
 
-      const total = comptoirCart.reduce((s, x) => s + x.price * x.qty, 0);
+      const total = comptoirCart.reduce((s, x) => s + (Number(x.price) || 0) * (Number(x.qty) || 0), 0);
       const cost = comptoirCart.reduce((s, x) => {
         const itemCost = x.id ? (Number(x.buy) || 0) : (Number(x.price) || 0);
-        return s + itemCost * x.qty;
+        return s + itemCost * (Number(x.qty) || 0);
       }, 0);
 
       let oldSale = null;
@@ -1792,8 +1851,8 @@
         if (item.id) {
           const p = db.products.find(x => x.id === item.id);
           if (p) {
-            p.qty = (Number(p.qty) || 0) - item.qty;
-            p.soldCount = (p.soldCount || 0) + item.qty;
+            p.qty = (Number(p.qty) || 0) - (Number(item.qty) || 0);
+            p.soldCount = (p.soldCount || 0) + (Number(item.qty) || 0);
           }
         }
       });
@@ -1856,7 +1915,7 @@
       }
     }
 
-    // ==================== سندات التسليم BL (الأسعار TTC) ====================
+    // ==================== سندات التسليم BL (الأسعار TTC + إمكانية المسح) ====================
     function openBLModal(editId = null) {
       blCart = [];
       selectedUnifiedProduct.bl = null;
@@ -1977,6 +2036,26 @@
       }
     }
 
+    function deleteBL(blId) {
+      const idx = db.bls.findIndex(x => x.id === blId);
+      if (idx === -1) return;
+      const bl = db.bls[idx];
+      askDeleteConfirmation(
+        `مسح سند التسليم (${bl.num})`,
+        `هل تريد مسح سند التسليم ${bl.num} الخاص بالزبون "${bl.clientName}"؟ سيتم إرجاع الكميات للمخزون وتعديل الرصيد.`,
+        () => {
+          revertBLEffects(bl);
+          if (bl.factureNum) {
+            const linkedFac = db.factures.find(f => f.num === bl.factureNum);
+            if (linkedFac) linkedFac.fromBlNum = null;
+          }
+          db.bls.splice(idx, 1);
+          saveDB();
+          showToast(`تم مسح سند التسليم ${bl.num}`);
+        }
+      );
+    }
+
     function submitBL() {
       const editId = document.getElementById('blEditId').value;
       const clientId = document.getElementById('blClientSelect').value;
@@ -2074,7 +2153,7 @@
       showToast(oldBL ? `تم تعديل السند ${num}` : `تم حفظ السند ${num}`);
     }
 
-    // ==================== الفواتير (FACTURES - الأسعار كلها TTC و TVA ثابتة 20%) ====================
+    // ==================== الفواتير (FACTURES - الأسعار كلها TTC و TVA ثابتة 20% + إمكانية المسح) ====================
     function openFactureModal(editId = null) {
       facItems = [];
       selectedUnifiedProduct.fac = null;
@@ -2213,6 +2292,28 @@
         const cl = db.clients.find(c => c.id === oldFac.clientId);
         if (cl) cl.balance = (Number(cl.balance) || 0) - (Number(oldFac.totalTTC) || 0);
       }
+    }
+
+    function deleteFacture(facId) {
+      const idx = db.factures.findIndex(x => x.id === facId);
+      if (idx === -1) return;
+      const fac = db.factures[idx];
+      askDeleteConfirmation(
+        `مسح الفاتورة (${fac.num})`,
+        `هل تريد مسح الفاتورة ${fac.num} الخاصة بالزبون "${fac.clientName}"؟`,
+        () => {
+          revertFactureEffects(fac);
+          if (fac.fromBlNum) {
+            const linkedBl = db.bls.find(b => b.num === fac.fromBlNum);
+            if (linkedBl && linkedBl.factureNum === fac.num) {
+              linkedBl.factureNum = null;
+            }
+          }
+          db.factures.splice(idx, 1);
+          saveDB();
+          showToast(`تم مسح الفاتورة ${fac.num}`);
+        }
+      );
     }
 
     function submitFacture() {
@@ -2746,7 +2847,7 @@
           document.getElementById('prodName').value = p.name;
           document.getElementById('prodBuy').value = String(p.buy).replace('.', ',');
           document.getElementById('prodSell').value = String(p.sell).replace('.', ',');
-          document.getElementById('prodQty').value = p.qty;
+          document.getElementById('prodQty').value = String(p.qty).replace('.', ',');
         }
       } else {
         ['prodRef', 'prodName', 'prodBuy', 'prodSell', 'prodQty'].forEach(k => document.getElementById(k).value = '');
@@ -3125,7 +3226,7 @@
       html2pdf().from(el).save(`${filename}_${todayStr()}.pdf`);
     }
 
-    // ==================== عرض الجداول مع أزرار التعديل في كل عملية ====================
+    // ==================== عرض الجداول ====================
     function renderAll() {
       renderDashboard();
       document.getElementById('trBank').textContent = fmt(db.bank);
@@ -3207,7 +3308,12 @@
                 ? `<span class="px-2 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-extrabold">مفوتر (${escapeHTML(b.factureNum)})</span>`
                 : `<button type="button" onclick="convertBLToFacture('${b.id}')" class="btn bg-purple-600 hover:bg-purple-700 text-white px-2.5 py-1 text-xs">تحويل لفاتورة</button>`}
             </td>
-            <td class="p-3"><button type="button" onclick="openBLModal('${b.id}')" class="btn-pen" title="تعديل السند">${PEN_ICON_SVG}</button></td>
+            <td class="p-3">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openBLModal('${b.id}')" class="btn-pen" title="تعديل السند">${PEN_ICON_SVG}</button>
+                <button type="button" onclick="deleteBL('${b.id}')" class="btn-del" title="مسح السند">${DEL_ICON_SVG}</button>
+              </div>
+            </td>
             <td class="p-3"><button type="button" onclick="downloadBLPDF('${b.id}')" class="btn bg-blue-600 text-white px-2.5 py-1 text-xs">PDF</button></td>
           </tr>
         `).join('')
@@ -3227,7 +3333,12 @@
               <td class="p-3 ltr">${fmt(ht)}</td>
               <td class="p-3 ltr text-slate-500">${fmt(tva)}</td>
               <td class="p-3 ltr font-extrabold text-slate-900">${fmt(ttc)}</td>
-              <td class="p-3"><button type="button" onclick="openFactureModal('${f.id}')" class="btn-pen" title="تعديل الفاتورة">${PEN_ICON_SVG}</button></td>
+              <td class="p-3">
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="openFactureModal('${f.id}')" class="btn-pen" title="تعديل الفاتورة">${PEN_ICON_SVG}</button>
+                  <button type="button" onclick="deleteFacture('${f.id}')" class="btn-del" title="مسح الفاتورة">${DEL_ICON_SVG}</button>
+                </div>
+              </td>
               <td class="p-3"><button type="button" onclick="downloadFacturePDF('${f.id}')" class="btn bg-purple-600 text-white px-2.5 py-1 text-xs">PDF</button></td>
             </tr>
           `;
