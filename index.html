@@ -4672,7 +4672,7 @@
     }
   });
 
-  window.addEventListener('DOMContentLoaded', () => {
+    function initSync() {
     buildUI();
     window[SNAPSHOT_KEY] = JSON.stringify(collectAppState());
     const cfg = loadCfg();
@@ -4680,7 +4680,14 @@
       pullFromSupabase(true);
     }
     setInterval(checkForChangesAndSync, 2000);
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSync);
+  } else {
+    initSync();
+  }
+
 })();
 </script>
 
