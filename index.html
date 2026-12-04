@@ -4292,28 +4292,31 @@
     document.getElementById('sbPullBtn').onclick = () => pullFromSupabase(false);
   }
 
+   let isBootstrapping = true;
   let syncTimer = null;
+
   function scheduleAutoSync() {
+    if (isBootstrapping) return;
     const cfg = loadCfg();
     if (cfg.autoSync === false) return;
     const currentSnap = JSON.stringify(collectAppState());
-    if (currentSnap === window[SNAPSHOT_KEY]) return;
+    if (!window[SNAPSHOT_KEY] || currentSnap === window[SNAPSHOT_KEY]) return;
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => {
       pushToSupabase(true);
     }, 1200);
   }
 
-  window.addEventListener('DOMContentLoaded', () => {
+  window.addEventListener('DOMContentLoaded', async () => {
     buildUI();
-    window[SNAPSHOT_KEY] = JSON.stringify(collectAppState());
     const cfg = loadCfg();
     if (cfg.url && cfg.key && cfg.workspaceId) {
-      pullFromSupabase(true);
+      await pullFromSupabase(true);
     }
+    window[SNAPSHOT_KEY] = JSON.stringify(collectAppState());
+    isBootstrapping = false;
     setInterval(scheduleAutoSync, 2000);
   });
 })();
 </script>
 </body>
-</html>
