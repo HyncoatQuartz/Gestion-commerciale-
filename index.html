@@ -4179,6 +4179,360 @@
   }
 
   function toggleSyncPanel() {
+<script>
+(function () {
+  const CFG_KEY = 'hyncoat_supabase_sync_v1';
+  const SNAPSHOT_KEY = '__hyncoat_last_sync_snapshot__';
+  const DELETED_KEY = '__hyncoat_deleted_ids__';
+  const ARRAY_KEYS = [
+    'transactions',
+    'checks',
+    'products',
+    'clients',
+    'suppliers',
+    'supplierBills',
+    'expenses',
+    'bls',
+    'factures',
+    'devis',
+    'comptoirSales'
+  ];
+
+  let isSyncing = false;
+  let syncTimer = null;
+
+  function loadCfg() {
+    try {
+      return JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveCfg(cfg) {
+    localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+  }
+
+  function cleanUrl(rawUrl) {
+    return (rawUrl || '').trim().replace(/^\/+/, '').replace(/\/+$/, '');
+  }
+
+  function getKeyColumn(tableName) {
+    return (tableName || '').trim() === 'app_state' ? 'workspace_id' : 'id';
+  }
+
+  function getDeletedMap() {
+    try {
+      return JSON.parse(localStorage.getItem(DELETED_KEY) || '{}');
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveDeletedMap(map) {
+    // الاحتفاظ بآخر 1000 حذف فقط لتجنب تضخم التخزين
+    const entries = Object.entries(map || {});
+    if (entries.length > 1000) {
+      entries.sort((a, b) => (b[1] || 0) - (a[1] || 0));
+      map = Object.fromEntries(entries.slice(0, 1000));
+    }
+    localStorage.setItem(DELETED_KEY, JSON.stringify(map));
+  }
+
+  function recordDeletions(prevState, currState) {
+    if (!prevState || !currState) return;
+    const deletedMap = getDeletedMap();
+    let changed = false;
+    const now = Date.now();
+
+    Object.keys(prevState).forEach((storageKey) => {
+      if (storageKey === CFG_KEY || storageKey === SNAPSHOT_KEY || storageKey === DELETED_KEY) return;
+      const prevObj = prevState[storageKey];
+      const currObj = currState[storageKey];
+      if (!prevObj || !currObj || typeof prevObj !== 'object' || typeof currObj !== 'object') return;
+
+      ARRAY_KEYS.forEach((arrKey) => {
+        const prevArr = Array.isArray(prevObj[arrKey]) ? prevObj[arrKey] : [];
+        const currArr = Array.isArray(currObj[arrKey]) ? currObj[arrKey] : [];
+        if (prevArr.length === 0) return;
+
+        const currIds = new Set(currArr.filter(x => x && x.id != null).map(x => String(x.id)));
+        prevArr.forEach((item) => {
+          if (item && item.id != null) {
+            const idStr = String(item.id);
+            if (!currIds.has(idStr) && !deletedMap[idStr]) {
+              deletedMap[idStr] = now;
+              changed = true;
+            }
+          }
+        });
+      });
+    });
+
+    if (changed) {
+      saveDeletedMap(deletedMap);
+    }
+  }
+
+  function collectAppState() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k === CFG_KEY || k === SNAPSHOT_KEY) continue;
+      const raw = localStorage.getItem(k);
+      try {
+        data[k] = JSON.parse(raw);
+      } catch (_) {
+        data[k] = raw;
+      }
+    }
+    data[DELETED_KEY] = getDeletedMap();
+    data.__meta_ts__ = Date.now();
+    return data;
+  }
+
+  function mergeDeletedMaps(localDel, remoteDel) {
+    const merged = Object.assign({}, remoteDel || {}, localDel || {});
+    Object.keys(merged).forEach((id) => {
+      const lTs = Number((localDel || {})[id] || 0);
+      const rTs = Number((remoteDel || {})[id] || 0);
+      merged[id] = Math.max(lTs, rTs) || Date.now();
+    });
+    return merged;
+  }
+
+  function mergeArraysById(localArr, remoteArr, deletedMap) {
+    const a = Array.isArray(localArr) ? localArr : [];
+    const b = Array.isArray(remoteArr) ? remoteArr : [];
+    const map = new Map();
+
+    [...b, ...a].forEach((item, idx) => {
+      if (!item || typeof item !== 'object') return;
+      const key = item.id != null ? String(item.id) : `__idx_${idx}_${JSON.stringify(item)}`;
+      if (item.id != null && deletedMap && deletedMap[key]) {
+        return; // تجاهل السجل المحذوف نهائياً
+      }
+      if (!map.has(key)) {
+        map.set(key, item);
+      } else {
+        const prev = map.get(key);
+        const prevTs = Date.parse(prev.updated_at || prev.date || 0) || 0;
+        const currTs = Date.parse(item.updated_at || item.date || 0) || 0;
+        map.set(key, currTs >= prevTs ? Object.assign({}, prev, item) : Object.assign({}, item, prev));
+      }
+    });
+
+    return Array.from(map.values());
+  }
+
+  function mergeDBObjects(localDB, remoteDB, deletedMap, localIsNewer) {
+    if (!localDB || typeof localDB !== 'object') return remoteDB;
+    if (!remoteDB || typeof remoteDB !== 'object') return localDB;
+
+    const merged = Object.assign({}, remoteDB, localDB);
+    merged.company = Object.assign({}, remoteDB.company || {}, localDB.company || {});
+    merged.security = Object.assign({}, remoteDB.security || {}, localDB.security || {});
+
+    ARRAY_KEYS.forEach((key) => {
+      merged[key] = mergeArraysById(localDB[key], remoteDB[key], deletedMap);
+    });
+
+    // اعتماد رصيد الصندوق والبنك من النسخة الأحدث زمنياً أو التي بها حركات أحدث
+    if (localIsNewer) {
+      merged.bank = Number(localDB.bank ?? remoteDB.bank ?? 0);
+      merged.cash = Number(localDB.cash ?? remoteDB.cash ?? 0);
+    } else {
+      merged.bank = Number(remoteDB.bank ?? localDB.bank ?? 0);
+      merged.cash = Number(remoteDB.cash ?? localDB.cash ?? 0);
+    }
+
+    return merged;
+  }
+
+  function mergeAppStates(localState, remoteState) {
+    if (!remoteState || typeof remoteState !== 'object') return localState;
+    if (!localState || typeof localState !== 'object') return remoteState;
+
+    const mergedDeleted = mergeDeletedMaps(localState[DELETED_KEY], remoteState[DELETED_KEY]);
+    saveDeletedMap(mergedDeleted);
+
+    const localTs = Number(localState.__meta_ts__ || 0);
+    const remoteTs = Number(remoteState.__meta_ts__ || 0);
+    const localIsNewer = localTs >= remoteTs;
+
+    const result = Object.assign({}, remoteState, localState);
+    result[DELETED_KEY] = mergedDeleted;
+    result.__meta_ts__ = Math.max(localTs, remoteTs, Date.now());
+
+    Object.keys(remoteState).forEach((k) => {
+      if (k === CFG_KEY || k === SNAPSHOT_KEY || k === DELETED_KEY || k === '__meta_ts__') return;
+      const lVal = localState[k];
+      const rVal = remoteState[k];
+      if (lVal && rVal && typeof lVal === 'object' && typeof rVal === 'object' && !Array.isArray(lVal) && !Array.isArray(rVal)) {
+        result[k] = mergeDBObjects(lVal, rVal, mergedDeleted, localIsNewer);
+      }
+    });
+
+    return result;
+  }
+
+  function applyAppState(payload) {
+    if (!payload || typeof payload !== 'object') return;
+    if (payload[DELETED_KEY]) {
+      saveDeletedMap(payload[DELETED_KEY]);
+    }
+    Object.entries(payload).forEach(([k, v]) => {
+      if (k === CFG_KEY || k === SNAPSHOT_KEY || k === '__meta_ts__') return;
+      localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+    });
+  }
+
+  function getHeaders(key, preferMerge = false) {
+    const h = {
+      'Content-Type': 'application/json',
+      'apikey': key.trim(),
+      'Authorization': 'Bearer ' + key.trim()
+    };
+    if (preferMerge) {
+      h['Prefer'] = 'resolution=merge-duplicates,return=representation';
+    }
+    return h;
+  }
+
+  function setStatus(msg, isError = false) {
+    const el = document.getElementById('sbSyncStatus');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.color = isError ? '#f87171' : '#4ade80';
+  }
+
+  async function fetchRemotePayload(cfg) {
+    const baseUrl = cleanUrl(cfg.url);
+    const table = (cfg.table || 'app_state').trim();
+    const keyCol = getKeyColumn(table);
+    const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?${encodeURIComponent(keyCol)}=eq.${encodeURIComponent(cfg.workspaceId.trim())}&select=payload,updated_at`;
+
+    const res = await fetch(endpoint, {
+      method: 'GET',
+      headers: getHeaders(cfg.key, false)
+    });
+
+    if (!res.ok) {
+      const txt = await res.text();
+      throw new Error(`HTTP ${res.status}: ${txt.slice(0, 140)}`);
+    }
+
+    const rows = await res.json();
+    return Array.isArray(rows) && rows.length > 0 ? rows[0].payload : null;
+  }
+
+  async function pushToSupabase(silent = false) {
+    if (isSyncing) return;
+    const cfg = loadCfg();
+    const baseUrl = cleanUrl(cfg.url);
+    if (!baseUrl || !cfg.key || !cfg.workspaceId) {
+      if (!silent) setStatus('أدخل URL و Key و Workspace ID أولاً', true);
+      return;
+    }
+
+    isSyncing = true;
+    const table = (cfg.table || 'app_state').trim();
+    const keyCol = getKeyColumn(table);
+    const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?on_conflict=${encodeURIComponent(keyCol)}`;
+
+    if (!silent) setStatus('جاري دمج ورفع البيانات...');
+
+    try {
+      const currentState = collectAppState();
+      if (window[SNAPSHOT_KEY]) {
+        try {
+          recordDeletions(JSON.parse(window[SNAPSHOT_KEY]), currentState);
+        } catch (_) {}
+      }
+
+      const freshLocalState = collectAppState();
+      const beforeApply = JSON.stringify(freshLocalState);
+      const remotePayload = await fetchRemotePayload(cfg);
+      const mergedState = mergeAppStates(freshLocalState, remotePayload);
+      const afterMerge = JSON.stringify(mergedState);
+
+      applyAppState(mergedState);
+
+      const row = {
+        payload: mergedState,
+        updated_at: new Date().toISOString()
+      };
+      row[keyCol] = cfg.workspaceId.trim();
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: getHeaders(cfg.key, true),
+        body: JSON.stringify([row])
+      });
+
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 140)}`);
+      }
+
+      window[SNAPSHOT_KEY] = JSON.stringify(collectAppState());
+      if (!silent) {
+        setStatus('تم الدمج والرفع بنجاح ✓');
+        setTimeout(() => location.reload(), 300);
+      } else {
+        setStatus('مزامنة تلقائية ✓ ' + new Date().toLocaleTimeString());
+        if (beforeApply !== afterMerge && typeof window.renderAll === 'function') {
+          window.renderAll();
+        }
+      }
+    } catch (err) {
+      setStatus('خطأ في المزامنة: ' + err.message, true);
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  async function pullFromSupabase(silent = false) {
+    if (isSyncing) return;
+    const cfg = loadCfg();
+    const baseUrl = cleanUrl(cfg.url);
+    if (!baseUrl || !cfg.key || !cfg.workspaceId) {
+      if (!silent) setStatus('أدخل URL و Key و Workspace ID أولاً', true);
+      return;
+    }
+
+    isSyncing = true;
+    if (!silent) setStatus('جاري الجلب والدمج من Supabase...');
+
+    try {
+      const remotePayload = await fetchRemotePayload(cfg);
+      if (!remotePayload) {
+        if (!silent) setStatus('لا توجد بيانات محفوظة لهذا المعرف بعد', true);
+        return;
+      }
+
+      const localState = collectAppState();
+      const beforeApply = JSON.stringify(localState);
+      const mergedState = mergeAppStates(localState, remotePayload);
+      const afterMerge = JSON.stringify(mergedState);
+
+      applyAppState(mergedState);
+      window[SNAPSHOT_KEY] = JSON.stringify(collectAppState());
+      setStatus('تم الجلب ودمج البيانات ✓');
+
+      if (!silent) {
+        setTimeout(() => location.reload(), 350);
+      } else if (beforeApply !== afterMerge && typeof window.renderAll === 'function') {
+        window.renderAll();
+      }
+    } catch (err) {
+      setStatus('خطأ في الجلب: ' + err.message, true);
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  function toggleSyncPanel() {
     const panel = document.getElementById('sbSyncPanel');
     const btn = document.getElementById('sbSyncToggleBtn');
     if (!panel) return;
@@ -4194,7 +4548,6 @@
 
     const cfg = loadCfg();
 
-    // زر ثابت في أسفل الشاشة على اليسار لإظهار/إخفاء لوحة المزامنة السحابية
     const toggleBtn = document.createElement('button');
     toggleBtn.id = 'sbSyncToggleBtn';
     toggleBtn.type = 'button';
@@ -4223,7 +4576,6 @@
     toggleBtn.addEventListener('click', toggleSyncPanel);
     document.body.appendChild(toggleBtn);
 
-    // لوحة المزامنة السحابية (مخفية افتراضياً وتفتح من الزر أسفل اليسار)
     const panel = document.createElement('div');
     panel.id = 'sbSyncPanel';
     panel.dir = 'rtl';
@@ -4250,11 +4602,11 @@
         <button type="button" id="sbClosePanel" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:14px;">✕</button>
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;">
-        <input id="sbUrl" type="text" placeholder="Supabase URL (https://xxx.supabase.co)" value="${cfg.url || ''}" style="padding:6px 8px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:11px;" />
+        <input id="sbUrl" type="text" placeholder="Supabase URL (https://xxx.supabase.co)" value="${cleanUrl(cfg.url || '')}" style="padding:6px 8px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:11px;" />
         <input id="sbKey" type="password" placeholder="Supabase anon / publishable key" value="${cfg.key || ''}" style="padding:6px 8px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:11px;" />
         <div style="display:flex;gap:6px;">
-          <input id="sbWs" type="text" placeholder="معرف الشركة / Workspace ID" value="${cfg.workspaceId || 'hyncoat-main'}" style="flex:1;padding:6px 8px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:11px;" />
-          <input id="sbTable" type="text" placeholder="الجدول" value="${cfg.table || 'app_sync'}" style="width:82px;padding:6px 8px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:11px;" />
+          <input id="sbWs" type="text" placeholder="معرف الشركة / Workspace ID" value="${cfg.workspaceId || 'hyncoat-quartz-sarlau'}" style="flex:1;padding:6px 8px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:11px;" />
+          <input id="sbTable" type="text" placeholder="الجدول" value="${cfg.table || 'app_state'}" style="width:88px;padding:6px 8px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:11px;" />
         </div>
         <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:#cbd5e1;margin-top:2px;">
           <input id="sbAuto" type="checkbox" ${cfg.autoSync !== false ? 'checked' : ''} />
@@ -4278,10 +4630,10 @@
 
     document.getElementById('sbSaveCfg').onclick = () => {
       const nextCfg = {
-        url: document.getElementById('sbUrl').value.trim(),
+        url: cleanUrl(document.getElementById('sbUrl').value),
         key: document.getElementById('sbKey').value.trim(),
-        workspaceId: document.getElementById('sbWs').value.trim() || 'hyncoat-main',
-        table: document.getElementById('sbTable').value.trim() || 'app_sync',
+        workspaceId: document.getElementById('sbWs').value.trim() || 'hyncoat-quartz-sarlau',
+        table: document.getElementById('sbTable').value.trim() || 'app_state',
         autoSync: document.getElementById('sbAuto').checked
       };
       saveCfg(nextCfg);
@@ -4292,31 +4644,44 @@
     document.getElementById('sbPullBtn').onclick = () => pullFromSupabase(false);
   }
 
-   let isBootstrapping = true;
-  let syncTimer = null;
-
-  function scheduleAutoSync() {
-    if (isBootstrapping) return;
+  function checkForChangesAndSync() {
+    if (isSyncing) return;
     const cfg = loadCfg();
     if (cfg.autoSync === false) return;
-    const currentSnap = JSON.stringify(collectAppState());
-    if (!window[SNAPSHOT_KEY] || currentSnap === window[SNAPSHOT_KEY]) return;
+
+    const currentState = collectAppState();
+    const currentSnap = JSON.stringify(currentState);
+    if (currentSnap === window[SNAPSHOT_KEY]) return;
+
+    if (window[SNAPSHOT_KEY]) {
+      try {
+        recordDeletions(JSON.parse(window[SNAPSHOT_KEY]), currentState);
+      } catch (_) {}
+    }
+
+    window[SNAPSHOT_KEY] = JSON.stringify(collectAppState());
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => {
       pushToSupabase(true);
-    }, 1200);
+    }, 1800);
   }
 
-  window.addEventListener('DOMContentLoaded', async () => {
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      pullFromSupabase(true);
+    }
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
     buildUI();
+    window[SNAPSHOT_KEY] = JSON.stringify(collectAppState());
     const cfg = loadCfg();
     if (cfg.url && cfg.key && cfg.workspaceId) {
-      await pullFromSupabase(true);
+      pullFromSupabase(true);
     }
-    window[SNAPSHOT_KEY] = JSON.stringify(collectAppState());
-    isBootstrapping = false;
-    setInterval(scheduleAutoSync, 2000);
+    setInterval(checkForChangesAndSync, 2000);
   });
 })();
 </script>
+
 </body>
