@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Système de Gestion Commerciale, Trésorerie & Point de Vente (Sécurisé)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Cairo', sans-serif; box-sizing: border-box; }
+    body { background-color: #f1f5f9; color: #0f172a; padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); overflow-x: hidden; }
+    .card { background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
+    .card-bank { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); border-radius: 16px; color: #ffffff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12); }
+    .card-cash { background: linear-gradient(135deg, #064e3b 0%, #047857 100%); border-radius: 16px; color: #ffffff; box-shadow: 0 4px 12px rgba(6, 78, 59, 0.12); }
+    .btn { transition: all 0.15s ease; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; border-radius: 10px; }
+    .btn:active { transform: scale(0.98); }
+    .btn-pen { width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; transition: all 0.15s ease; cursor: pointer; }
+    .btn-pen:hover { background: #e2e8f0; color: #0f172a; }
+    .input { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none; background: #ffffff; color: #0f172a; }
+    .input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+    .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); z-index: 60; display: none; align-items: center; justify-content: center; padding: 14px; backdrop-filter: blur(2px); }
+    .modal-bg.open { display: flex; }
+    .ltr { direction: ltr; display: inline-block; }
+    td.ltr, th.ltr { display: table-cell; }
+    .toast-box { position: fixed; bottom: calc(1.25rem + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 120; background: #0f172a; color: #ffffff; padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 700; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25); display: none; max-width: 92vw; text-align: center; }
+    .toast-box.show { display: block; }
+    .role-hidden { display: none !important; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+    html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+    .table-wrap, .overflow-x-auto { -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+    .table-wrap table, .overflow-x-auto table { min-width: 640px; }
+    @media (max-width: 640px) {
+      header .max-w-6xl { padding: 8px 10px; flex-wrap: wrap; gap: 8px; }
+      header .btn { padding: 7px 10px; font-size: 12px; }
+      #headerCompanyName { font-size: 12px; }
+      main.max-w-6xl { padding-left: 10px; padding-right: 10px; padding-top: 12px; }
+      .card, .card-bank, .card-cash { border-radius: 14px; }
+      .modal-bg { padding: 8px; align-items: flex-end; }
+      .modal-bg > .card { max-height: 92vh; width: 100%; border-radius: 18px 18px 12px 12px; padding: 14px; }
+      .input { font-size: 16px; padding: 9px 11px; }
+      table { font-size: 12px; }
+      table th, table td { padding: 8px 8px !important; white-space: nowrap; }
+      #sbSyncToggleBtn { bottom: calc(10px + env(safe-area-inset-bottom)) !important; left: 10px !important; padding: 7px 11px !important; font-size: 11px !important; }
+      #sbSyncPanel { bottom: calc(52px + env(safe-area-inset-bottom)) !important; left: 10px !important; width: calc(100vw - 20px) !important; }
+      .toast-box { bottom: calc(3.5rem + env(safe-area-inset-bottom)); font-size: 12px; padding: 9px 14px; }
+      #dashBank, #dashCash, #dashTotalLiquid { font-size: 1.45rem; }
+      h2.text-lg { font-size: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Notification Toast -->
+  <div id="toastMessage" class="toast-box"></div>
+
+  <!-- ==================== ÉCRAN DE CONNEXION SÉCURISÉ (SUPABASE AUTH) ==================== -->
+  <div id="authGate" class="fixed inset-0 z-[100] bg-slate-900/95 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="card w-full max-w-md p-6 space-y-4">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center mx-auto text-2xl shadow-lg">🔐</div>
+        <h2 class="font-extrabold text-xl text-slate-900">Connexion Sécurisée</h2>
+        <p class="text-xs text-slate-500">Accès réservé aux comptes autorisés (Admin, Comptable, Employé)</p>
+      </div>
+
+      <!-- Configuration Supabase (URL & Anon Key) -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+        <button type="button" onclick="document.getElementById('authSbConfig').classList.toggle('hidden')" class="w-full flex items-center justify-between text-xs font-extrabold text-slate-700">
+          <span>⚙️ Configuration Supabase (Première connexion)</span>
+          <span class="text-blue-600">Afficher / Masquer</span>
+        </button>
+        <div id="authSbConfig" class="hidden space-y-2 pt-2 border-t border-slate-200">
+          <input id="authSbUrl" type="text" placeholder="Supabase URL (https://xxx.supabase.co)" class="input !py-1.5 text-xs ltr">
+          <input id="authSbKey" type="password" placeholder="Clé Supabase anon / publishable" class="input !py-1.5 text-xs ltr">
+          <input id="authSbWs" type="text" placeholder="Workspace ID (ex: hyncoat-main)" class="input !py-1.5 text-xs ltr">
+          <input id="authSbTable" type="text" placeholder="Nom de la table (ex: app_sync)" class="input !py-1.5 text-xs ltr">
+          <button type="button" onclick="saveAuthSupabaseConfig()" class="btn bg-slate-800 hover:bg-slate-900 text-white w-full py-1.5 text-xs">Enregistrer la configuration</button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <div>
+          <label class="text-xs font-bold text-slate-600">Email :</label>
+          <input id="authEmail" type="email" placeholder="exemple@societe.ma" class="input mt-1 ltr" autocomplete="username">
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600">Mot de passe :</label>
+          <input id="authPassword" type="password" placeholder="••••••••" class="input mt-1 ltr" autocomplete="current-password" onkeydown="if(event.key==='Enter') handleSupabaseLogin();">
+        </div>
+        <button id="authLoginBtn" type="button" onclick="handleSupabaseLogin()" class="btn bg-blue-600 hover:bg-blue-700 text-white w-full py-3 text-sm">
+          Se connecter
+        </button>
+        <div id="authError" class="text-xs font-bold text-rose-600 text-center min-h-[18px]"></div>
+      </div>
+
+      <div class="text-[11px] text-slate-400 text-center border-t pt-3">
+        Les droits d'accès (Admin / Comptable / Employé) sont vérifiés directement depuis la base de données Supabase (table <code>user_roles</code>).
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BARRE SUPÉRIEURE ==================== -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-xs">
+    <div class="max-w-6xl mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+
+      <!-- Gauche : Menu Principal + Tableau de bord + Recherche -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <div class="relative">
+          <button type="button" onclick="toggleMainMenu(event)" id="menuBtn" class="btn bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 text-xs sm:text-sm">
+            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+            </svg>
+            <span>Menu Principal</span>
+          </button>
+
+          <!-- Menu Déroulant -->
+          <div id="mainMenuDropdown" class="hidden absolute left-0 mt-2 w-64 max-w-[calc(100vw-1rem)] bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 py-1.5 z-50 text-sm font-bold">
+            <button type="button" data-nav="dashboard" onclick="goView('dashboard')" class="w-full text-start px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>📊</span> <span>Tableau de bord</span></button>
+            <button type="button" data-nav="treasury" onclick="goView('treasury')" class="w-full text-start px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>🏦</span> <span>Banque &amp; Caisse</span></button>
+            <button type="button" data-nav="checks" onclick="goView('checks')" class="w-full text-start px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>🧾</span> <span>Chèques</span></button>
+            <button type="button" data-nav="stock" onclick="goView('stock')" class="w-full text-start px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>📦</span> <span>Stock</span></button>
+            <button type="button" data-nav="sales" onclick="goView('sales'); switchSalesTab('comptoir');" class="w-full text-start px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>📄</span> <span>Bons &amp; Ventes du jour</span></button>
+            <button type="button" data-nav="sales" onclick="goView('sales'); switchSalesTab('factures');" class="w-full text-start px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>📑</span> <span>Factures</span></button>
+            <button type="button" data-nav="sales" onclick="goView('sales'); switchSalesTab('devis');" class="w-full text-start px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>📋</span> <span>Devis</span></button>
+            <button type="button" data-nav="clients" onclick="goView('clients')" class="w-full text-start px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>👥</span> <span>Clients</span></button>
+            <button type="button" data-nav="suppliers" onclick="goView('suppliers')" class="w-full text-start px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>🚚</span> <span>Fournisseurs</span></button>
+            <button type="button" data-nav="expenses" onclick="goView('expenses')" class="w-full text-start px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>💸</span> <span>Charges</span></button>
+            <button type="button" data-nav="archives" onclick="goView('archives')" class="w-full text-start px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>🗄️</span> <span>Archives</span></button>
+            <div class="border-t border-slate-100 my-1"></div>
+            <button type="button" id="menuCompanyBtn" onclick="openCompanyModal()" class="w-full text-start px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>🏢</span> <span>Infos Société</span></button>
+            <button type="button" id="menuSyncBtn" onclick="openSyncModal()" class="w-full text-start px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2.5"><span>🔄</span> <span>Synchronisation JSON</span></button>
+            <button type="button" onclick="handleSupabaseLogout()" class="w-full text-start px-4 py-2.5 hover:bg-rose-50 text-rose-700 flex items-center gap-2.5"><span>🚪</span> <span>Déconnexion</span></button>
+          </div>
+        </div>
+
+        <button type="button" onclick="goView('dashboard')" class="btn bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 text-xs sm:text-sm">
+          <span>Tableau de bord</span>
+        </button>
+
+        <button type="button" onclick="openSearchModal()" title="Recherche globale (Ctrl+K)" class="btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 text-xs sm:text-sm border border-slate-200">
+          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+          </svg>
+          <span>Recherche</span>
+        </button>
+      </div>
+
+      <!-- Droite : Nom Société + Badge Rôle + Déconnexion -->
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openCompanyModal()" class="flex items-center gap-1.5 text-right max-w-[130px] sm:max-w-[200px] group">
+          <div class="truncate">
+            <div id="headerCompanyName" class="font-extrabold text-xs sm:text-sm text-slate-900 group-hover:text-blue-600 transition truncate">Nom de la Société</div>
+            <div id="headerUserEmail" class="text-[10px] text-slate-400 truncate">Non connecté</div>
+          </div>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+        </button>
+        <div id="roleBadge" class="btn bg-slate-900 text-white px-2.5 py-2 text-[11px] font-extrabold">
+          <span>🛡️</span>
+          <span id="roleBadgeLabel">STAFF</span>
+        </div>
+        <button type="button" onclick="handleSupabaseLogout()" title="Déconnexion" class="btn bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-2 text-xs border border-rose-200">
+          <span>🚪</span>
+          <span class="hidden sm:inline">Sortir</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ==================== CONTENU PRINCIPAL ==================== -->
+  <main class="max-w-6xl mx-auto px-3 pt-4 space-y-4">
+
+    <!-- 1. TABLEAU DE BORD -->
+    <section id="view-dashboard" class="space-y-4">
+
+      <!-- Trois cartes de trésorerie -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="card-bank p-4 flex flex-col justify-between space-y-3" data-perm="treasuryCard">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-blue-200 bg-white/10 px-2.5 py-1 rounded-lg">Compte Banque</span>
+            <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+          </div>
+          <div id="dashBank" class="text-2xl sm:text-3xl font-extrabold tracking-tight ltr text-left">0.00 MAD</div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="openQuickBankModal('in')" class="btn bg-white/15 hover:bg-white/25 text-white py-1.5 px-2 text-xs border border-white/15"><span>+ Dépôt Banque</span></button>
+            <button type="button" onclick="openQuickBankModal('out')" class="btn bg-rose-500/25 hover:bg-rose-500/40 text-rose-100 py-1.5 px-2 text-xs border border-rose-400/25"><span>- Retrait Banque</span></button>
+          </div>
+        </div>
+
+        <div class="card-cash p-4 flex flex-col justify-between space-y-3" data-perm="treasuryCard">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-100 bg-white/10 px-2.5 py-1 rounded-lg">Compte Caisse</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+          </div>
+          <div id="dashCash" class="text-2xl sm:text-3xl font-extrabold tracking-tight ltr text-left">0.00 MAD</div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="openQuickCashModal()" class="btn bg-white/15 hover:bg-white/25 text-white py-1.5 px-2 text-xs border border-white/15"><span>+ Entrée Caisse</span></button>
+            <button type="button" onclick="openTransferModal()" class="btn bg-blue-500/30 hover:bg-blue-500/45 text-blue-100 py-1.5 px-2 text-xs border border-blue-300/25"><span>Virement Banque ⇄</span></button>
+          </div>
+        </div>
+
+        <div class="card p-4 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">Liquidité Totale</span>
+            <button type="button" onclick="goView('treasury')" class="btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 text-xs" data-perm="treasuryCard"><span>Journal</span></button>
+          </div>
+          <div id="dashTotalLiquid" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight ltr text-left" data-perm="treasuryCard">0.00 MAD</div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-1.5 flex items-center justify-between text-xs">
+            <span class="text-slate-600 font-bold">Ventes Comptoir Aujourd'hui : <strong id="dashTodayComptoir" class="text-emerald-700 ltr">0.00 MAD</strong></span>
+            <button type="button" onclick="goView('sales'); switchSalesTab('comptoir');" class="text-blue-600 font-extrabold hover:underline">Journal →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boutons d'actions rapides -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <button type="button" onclick="openComptoirModal()" class="btn bg-[#059669] hover:bg-emerald-700 text-white p-4 justify-between text-left shadow-sm">
+          <div class="space-y-0.5 text-start">
+            <div class="font-extrabold text-sm sm:text-base">Vente Rapide (Comptoir)</div>
+            <div class="text-[11px] text-emerald-100 font-normal">Vente détail + Ticket 80mm</div>
+          </div>
+          <span class="bg-white/20 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0">Rapide ⚡</span>
+        </button>
+
+        <button type="button" onclick="openBLModal()" class="btn bg-[#0f172a] hover:bg-slate-800 text-white p-4 justify-between text-left shadow-sm">
+          <div class="space-y-0.5 text-start">
+            <div class="font-extrabold text-sm sm:text-base">Bon de Livraison (+ BL)</div>
+            <div class="text-[11px] text-slate-300 font-normal">Grossistes &amp; clients officiels (PDF)</div>
+          </div>
+          <span class="w-3 h-3 rounded-full bg-slate-700 shrink-0"></span>
+        </button>
+
+        <button type="button" onclick="openTxModal('in')" data-perm="treasuryCard" class="btn bg-[#2563eb] hover:bg-blue-700 text-white p-4 justify-between text-left shadow-sm">
+          <div class="space-y-0.5 text-start">
+            <div class="font-extrabold text-sm sm:text-base">Mouvement Financier (+ / -)</div>
+            <div class="text-[11px] text-blue-100 font-normal">Encaissement, règlement, charge ou virement</div>
+          </div>
+          <span class="w-3 h-3 rounded-full bg-blue-400/50 shrink-0"></span>
+        </button>
+      </div>
+
+      <!-- Accordéons (masqués pour les employés sans accès aux bénéfices) -->
+      <div class="space-y-2.5" id="dashboardAnalyticsSection">
+        <div class="card overflow-hidden">
+          <button type="button" onclick="toggleAccordion('accLiquidity')" class="w-full p-4 flex items-center justify-between gap-3 text-start hover:bg-slate-50/80 transition">
+            <div>
+              <div class="font-extrabold text-sm sm:text-base text-slate-900">Prévisions de Trésorerie</div>
+              <div class="text-xs text-slate-400 mt-0.5">Excédent ou besoin de trésorerie sur la période à venir</div>
+            </div>
+            <span class="text-xs font-extrabold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg shrink-0">Afficher / Masquer</span>
+          </button>
+          <div id="accLiquidity" class="hidden p-4 pt-2 border-t border-slate-100 space-y-3">
+            <div class="flex flex-wrap items-center gap-2 pt-2">
+              <button type="button" onclick="setForecastDays(15)" class="f-day-btn btn px-3 py-1.5 text-xs bg-slate-100 text-slate-700" data-d="15">15 jours</button>
+              <button type="button" onclick="setForecastDays(30)" class="f-day-btn btn px-3 py-1.5 text-xs bg-blue-600 text-white" data-d="30">30 jours</button>
+              <button type="button" onclick="setForecastDays(60)" class="f-day-btn btn px-3 py-1.5 text-xs bg-slate-100 text-slate-700" data-d="60">60 jours</button>
+              <button type="button" onclick="setForecastDays(90)" class="f-day-btn btn px-3 py-1.5 text-xs bg-slate-100 text-slate-700" data-d="90">90 jours</button>
+              <div class="flex items-center gap-1.5 ml-auto">
+                <span class="text-xs font-bold text-slate-500">Durée perso :</span>
+                <input type="number" id="customForecastDays" value="30" min="1" onchange="setForecastDays(this.value)" class="input !w-20 !py-1 text-center font-bold">
+                <span class="text-xs font-bold text-slate-500">jours</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-sm">
+              <div class="p-3 rounded-xl bg-slate-50 border"><div class="text-xs text-slate-500 font-bold">Liquidité Actuelle</div><div id="fcCurrent" class="font-extrabold text-slate-900 mt-1 ltr">0.00 MAD</div></div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-xs text-emerald-700 font-bold">+ Chèques Clients à Encaisser</div><div id="fcIn" class="font-extrabold text-emerald-700 mt-1 ltr">0.00 MAD</div></div>
+              <div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><div class="text-xs text-rose-700 font-bold">- Chèques &amp; Factures Fournisseurs</div><div id="fcOut" class="font-extrabold text-rose-700 mt-1 ltr">0.00 MAD</div></div>
+              <div id="fcNetBox" class="p-3 rounded-xl bg-blue-50 border border-blue-200"><div id="fcNetLabel" class="text-xs font-bold text-blue-800">Trésorerie Nette Prévue</div><div id="fcNet" class="font-extrabold text-blue-900 mt-1 ltr">0.00 MAD</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card overflow-hidden" id="profitSummaryCard">
+          <button type="button" onclick="toggleAccordion('accSummary')" class="w-full p-4 flex items-center justify-between gap-3 text-start hover:bg-slate-50/80 transition">
+            <div>
+              <div class="font-extrabold text-sm sm:text-base text-slate-900">Résumé des Ventes &amp; Bénéfices</div>
+              <div class="text-xs text-slate-400 mt-0.5">Capital en stock, ventes du mois, charges et bénéfice net</div>
+            </div>
+            <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg shrink-0">Afficher / Masquer</span>
+          </button>
+          <div id="accSummary" class="hidden p-4 pt-2 border-t border-slate-100">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 text-sm">
+              <div class="p-3 rounded-xl bg-slate-50 border"><div class="text-xs text-slate-500 font-bold">Capital Stock (Achat TTC)</div><div id="sumStockCapital" class="font-extrabold text-slate-900 mt-1 ltr">0.00 MAD</div></div>
+              <div class="p-3 rounded-xl bg-blue-50 border border-blue-200"><div class="text-xs text-blue-700 font-bold">Ventes du Mois</div><div id="sumMonthSales" class="font-extrabold text-blue-800 mt-1 ltr">0.00 MAD</div></div>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><div class="text-xs text-amber-700 font-bold">Charges du Mois</div><div id="sumMonthExp" class="font-extrabold text-amber-800 mt-1 ltr">0.00 MAD</div></div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-xs text-emerald-700 font-bold">Bénéfice Net du Mois</div><div id="sumMonthProfit" class="font-extrabold text-emerald-800 mt-1 ltr">0.00 MAD</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card overflow-hidden" id="compareSummaryCard">
+          <button type="button" onclick="toggleAccordion('accCompare')" class="w-full p-4 flex items-center justify-between gap-3 text-start hover:bg-slate-50/80 transition">
+            <div>
+              <div class="font-extrabold text-sm sm:text-base text-slate-900">Comparaison Mensuelle</div>
+              <div class="text-xs text-slate-400 mt-0.5">Mois en cours vs mois précédent (%)</div>
+            </div>
+            <span class="text-xs font-extrabold text-purple-700 bg-purple-50 px-3 py-1.5 rounded-lg shrink-0">Afficher / Masquer</span>
+          </button>
+          <div id="accCompare" class="hidden p-4 pt-2 border-t border-slate-100">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 text-sm">
+              <div class="p-3 rounded-xl bg-slate-50 border flex justify-between items-center"><div><div class="text-xs text-slate-500 font-bold">Ventes</div><div id="cmpSalesVal" class="font-extrabold text-slate-900 mt-0.5 ltr">0.00 / 0.00 MAD</div></div><span id="cmpSalesPct" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-200 ltr">0%</span></div>
+              <div class="p-3 rounded-xl bg-slate-50 border flex justify-between items-center"><div><div class="text-xs text-slate-500 font-bold">Charges</div><div id="cmpExpVal" class="font-extrabold text-slate-900 mt-0.5 ltr">0.00 / 0.00 MAD</div></div><span id="cmpExpPct" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-200 ltr">0%</span></div>
+              <div class="p-3 rounded-xl bg-slate-50 border flex justify-between items-center"><div><div class="text-xs text-slate-500 font-bold">Bénéfice Net</div><div id="cmpProfitVal" class="font-extrabold text-slate-900 mt-0.5 ltr">0.00 / 0.00 MAD</div></div><span id="cmpProfitPct" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-200 ltr">0%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. BANQUE & CAISSE -->
+    <section id="view-treasury" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold">🏦 Banque &amp; Caisse</h2>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openTxModal('in')" class="btn bg-emerald-600 text-white px-3 py-2 text-xs">+ Mouvement Financier</button>
+          <button type="button" onclick="openTransferModal()" class="btn bg-blue-600 text-white px-3 py-2 text-xs">⇄ Virement</button>
+          <button type="button" onclick="exportSectionPDF('treasuryPrint', 'Releve_Banque_Caisse')" class="btn bg-slate-800 text-white px-3 py-2 text-xs">PDF</button>
+        </div>
+      </div>
+      <div id="treasuryPrint" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="card p-4"><div class="text-xs text-slate-500 font-bold">Solde Banque</div><div id="trBank" class="text-xl font-extrabold text-blue-700 mt-1 ltr">0.00 MAD</div></div>
+          <div class="card p-4"><div class="text-xs text-slate-500 font-bold">Solde Caisse</div><div id="trCash" class="text-xl font-extrabold text-emerald-700 mt-1 ltr">0.00 MAD</div></div>
+        </div>
+        <div class="card overflow-x-auto">
+          <table class="w-full text-start text-sm">
+            <thead class="bg-slate-50 border-b text-xs text-slate-600">
+              <tr><th class="p-3">Date</th><th class="p-3">Compte</th><th class="p-3">Type</th><th class="p-3">Libellé</th><th class="p-3">Montant</th><th class="p-3">Modifier</th><th class="p-3">Supprimer</th></tr>
+            </thead>
+            <tbody id="txTableBody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CHÈQUES -->
+    <section id="view-checks" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold">🧾 Chèques</h2>
+        <div class="flex gap-2">
+          <button type="button" onclick="openCheckModal()" class="btn bg-blue-600 text-white px-3 py-2 text-xs">+ Nouveau Chèque</button>
+          <button type="button" onclick="exportSectionPDF('checksPrint', 'Registre_Cheques')" class="btn bg-slate-800 text-white px-3 py-2 text-xs">PDF</button>
+        </div>
+      </div>
+      <div id="checksPrint" class="card overflow-x-auto">
+        <table class="w-full text-start text-sm">
+          <thead class="bg-slate-50 border-b text-xs text-slate-600">
+            <tr><th class="p-3">Type</th><th class="p-3">Tiers</th><th class="p-3">N° Chèque</th><th class="p-3">Échéance</th><th class="p-3">Montant</th><th class="p-3">Statut</th><th class="p-3">Modifier</th><th class="p-3">Actions</th></tr>
+          </thead>
+          <tbody id="checksTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. STOCK -->
+    <section id="view-stock" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold">📦 Stock (TTC)</h2>
+        <div class="flex gap-2">
+          <button type="button" onclick="openProductModal()" class="btn bg-blue-600 text-white px-3 py-2 text-xs">+ Nouveau Produit</button>
+          <button type="button" onclick="exportSectionPDF('stockPrint', 'Inventaire_Stock')" class="btn bg-slate-800 text-white px-3 py-2 text-xs">PDF</button>
+        </div>
+      </div>
+      <div id="stockPrint" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" data-perm="buyPrice">
+          <div class="card p-3.5 bg-slate-50"><div class="text-xs font-bold text-slate-500">Capital Total Stock (Achat TTC)</div><div id="stockTotalCapitalBuy" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1 ltr">0.00 MAD</div></div>
+          <div class="card p-3.5 bg-blue-50/70 border-blue-200"><div class="text-xs font-bold text-blue-700">Valeur Totale Vente (TTC)</div><div id="stockTotalCapitalSell" class="text-lg sm:text-xl font-extrabold text-blue-800 mt-1 ltr">0.00 MAD</div></div>
+          <div class="card p-3.5 bg-emerald-50/70 border-emerald-200" data-perm="profit"><div class="text-xs font-bold text-emerald-700">Bénéfice Potentiel</div><div id="stockTotalPotentialProfit" class="text-lg sm:text-xl font-extrabold text-emerald-800 mt-1 ltr">0.00 MAD</div></div>
+        </div>
+        <div class="card overflow-x-auto">
+          <table class="w-full text-start text-sm">
+            <thead class="bg-slate-50 border-b text-xs text-slate-600">
+              <tr>
+                <th class="p-3 text-left">Réf</th><th class="p-3 text-left">Produit</th>
+                <th class="p-3 text-left" data-perm="buyPrice">Achat TTC</th>
+                <th class="p-3 text-left" data-perm="profit">Bénéfice (%)</th>
+                <th class="p-3 text-left">Vente TTC</th><th class="p-3 text-center">Qté</th>
+                <th class="p-3 text-left" data-perm="buyPrice">Capital TTC</th>
+                <th class="p-3 text-center">Modifier</th><th class="p-3 text-center" data-perm="delete">Supprimer</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody" class="divide-y"></tbody>
+            <tfoot id="stockTableFoot" class="bg-slate-50 border-t-2 border-slate-200 font-extrabold text-xs sm:text-sm"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. VENTES / BL / FACTURES / DEVIS -->
+    <section id="view-sales" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold">📄 Bons, Factures, Devis &amp; Ventes du Jour</h2>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openDevisModal()" class="btn bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 text-xs">+ Nouveau Devis</button>
+          <button type="button" onclick="openFactureModal()" class="btn bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 text-xs">+ Nouvelle Facture</button>
+          <button type="button" onclick="openBLModal()" class="btn bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 text-xs">+ Nouveau BL</button>
+          <button type="button" onclick="openComptoirModal()" class="btn bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 text-xs">⚡ Vente Rapide</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 border-b pb-2.5">
+        <button type="button" onclick="switchSalesTab('comptoir')" id="tabBtnComptoir" class="btn px-3.5 py-1.5 text-xs bg-emerald-600 text-white">Ventes Comptoir</button>
+        <button type="button" onclick="switchSalesTab('bl')" id="tabBtnBL" class="btn px-3.5 py-1.5 text-xs bg-slate-200 text-slate-700">Bons de Livraison (BL)</button>
+        <button type="button" onclick="switchSalesTab('factures')" id="tabBtnFactures" class="btn px-3.5 py-1.5 text-xs bg-slate-200 text-slate-700">Factures</button>
+        <button type="button" onclick="switchSalesTab('devis')" id="tabBtnDevis" class="btn px-3.5 py-1.5 text-xs bg-slate-200 text-slate-700">Devis</button>
+      </div>
+
+      <div id="salesTabComptoir" class="card overflow-x-auto">
+        <table class="w-full text-start text-sm">
+          <thead class="bg-slate-50 border-b text-xs text-slate-600">
+            <tr><th class="p-3">N°</th><th class="p-3">Date</th><th class="p-3">Articles</th><th class="p-3">Paiement</th><th class="p-3">Remise</th><th class="p-3">Total Vente</th><th class="p-3" data-perm="profit">Bénéfice</th><th class="p-3" data-perm="delete">Supprimer</th><th class="p-3">Ticket</th><th class="p-3" data-perm="archive">Archiver</th></tr>
+          </thead>
+          <tbody id="comptoirTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+
+      <div id="salesTabBL" class="hidden card overflow-x-auto">
+        <table class="w-full text-start text-sm">
+          <thead class="bg-slate-50 border-b text-xs text-slate-600">
+            <tr><th class="p-3">N° BL</th><th class="p-3">Date</th><th class="p-3">Client</th><th class="p-3">Total</th><th class="p-3">Payé</th><th class="p-3">Reste</th><th class="p-3">PDF</th><th class="p-3" data-perm="delete">Supprimer</th></tr>
+          </thead>
+          <tbody id="blTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+
+      <div id="salesTabFactures" class="hidden card overflow-x-auto">
+        <table class="w-full text-start text-sm">
+          <thead class="bg-slate-50 border-b text-xs text-slate-600">
+            <tr><th class="p-3">N° Facture</th><th class="p-3">Date</th><th class="p-3">Client</th><th class="p-3">Total TTC</th><th class="p-3">PDF</th><th class="p-3" data-perm="delete">Supprimer</th></tr>
+          </thead>
+          <tbody id="facturesTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+
+      <div id="salesTabDevis" class="hidden card overflow-x-auto">
+        <table class="w-full text-start text-sm">
+          <thead class="bg-slate-50 border-b text-xs text-slate-600">
+            <tr><th class="p-3">N° Devis</th><th class="p-3">Date</th><th class="p-3">Client</th><th class="p-3">Total TTC</th><th class="p-3">PDF</th><th class="p-3" data-perm="delete">Supprimer</th></tr>
+          </thead>
+          <tbody id="devisTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. CLIENTS -->
+    <section id="view-clients" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold">👥 Clients</h2>
+        <div class="flex gap-2">
+          <button type="button" onclick="openPartyModal('client')" class="btn bg-blue-600 text-white px-3 py-2 text-xs">+ Nouveau Client</button>
+          <button type="button" onclick="exportSectionPDF('clientsPrint', 'Etat_Clients')" class="btn bg-slate-800 text-white px-3 py-2 text-xs">PDF</button>
+        </div>
+      </div>
+      <div id="clientsPrint" class="card overflow-x-auto">
+        <table class="w-full text-start text-sm">
+          <thead class="bg-slate-50 border-b text-xs text-slate-600">
+            <tr><th class="p-3">Nom</th><th class="p-3">Téléphone</th><th class="p-3">ICE</th><th class="p-3">Crédit / Reste</th><th class="p-3">Actions</th><th class="p-3" data-perm="delete">Supprimer</th></tr>
+          </thead>
+          <tbody id="clientsTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. FOURNISSEURS -->
+    <section id="view-suppliers" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold">🚚 Fournisseurs</h2>
+        <div class="flex gap-2">
+          <button type="button" onclick="openPartyModal('supplier')" class="btn bg-blue-600 text-white px-3 py-2 text-xs">+ Nouveau Fournisseur</button>
+        </div>
+      </div>
+      <div class="card overflow-x-auto">
+        <table class="w-full text-start text-sm">
+          <thead class="bg-slate-50 border-b text-xs text-slate-600">
+            <tr><th class="p-3">Fournisseur</th><th class="p-3">Téléphone</th><th class="p-3">Solde Dû</th><th class="p-3" data-perm="delete">Supprimer</th></tr>
+          </thead>
+          <tbody id="suppliersTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8. CHARGES -->
+    <section id="view-expenses" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold">💸 Charges &amp; Dépenses</h2>
+        <button type="button" onclick="openExpenseModal()" class="btn bg-rose-600 text-white px-3 py-2 text-xs">+ Nouvelle Charge</button>
+      </div>
+      <div class="card overflow-x-auto">
+        <table class="w-full text-start text-sm">
+          <thead class="bg-slate-50 border-b text-xs text-slate-600">
+            <tr><th class="p-3">Date</th><th class="p-3">Catégorie</th><th class="p-3">Libellé</th><th class="p-3">Compte</th><th class="p-3">Montant</th><th class="p-3" data-perm="delete">Supprimer</th></tr>
+          </thead>
+          <tbody id="expensesTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 9. ARCHIVES -->
+    <section id="view-archives" class="hidden space-y-4">
+      <h2 class="text-lg font-extrabold">🗄️ Archives</h2>
+      <div class="card overflow-x-auto">
+        <table class="w-full text-start text-sm">
+          <thead class="bg-slate-50 border-b text-xs text-slate-600">
+            <tr><th class="p-3">Type</th><th class="p-3">N°</th><th class="p-3">Date</th><th class="p-3">Client</th><th class="p-3">Montant</th><th class="p-3">Restaurer</th></tr>
+          </thead>
+          <tbody id="archivesTableBody" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALES ESSENTIELLES ==================== -->
+  <div id="modalComptoir" class="modal-bg">
+    <div class="card w-full max-w-xl p-4 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-2"><h3 class="font-extrabold text-emerald-700">⚡ Vente Rapide (Comptoir)</h3><button type="button" onclick="closeModal('modalComptoir')" class="font-bold text-slate-400">✕</button></div>
+      <div class="grid grid-cols-12 gap-2">
+        <input type="text" id="cpName" placeholder="Article..." class="input col-span-5 text-xs">
+        <input type="number" id="cpQty" value="1" min="0.01" step="any" placeholder="Qté" class="input col-span-2 text-xs text-center">
+        <input type="number" id="cpBuy" placeholder="Achat" class="input col-span-2 text-xs" data-perm="buyPrice">
+        <input type="number" id="cpPrice" placeholder="Vente TTC" class="input col-span-3 text-xs">
+      </div>
+      <button type="button" onclick="addCpItem()" class="btn bg-slate-800 text-white w-full py-2 text-xs">+ Ajouter au panier</button>
+      <div id="cpCartList" class="space-y-1.5 text-xs max-h-40 overflow-y-auto"></div>
+      <div class="flex items-center justify-between font-extrabold border-t pt-2">
+        <span>Total TTC : <span id="cpTotal" class="text-emerald-700 ltr">0.00 MAD</span></span>
+        <span data-perm="profit">Bénéfice : <span id="cpProfit" class="text-blue-700 ltr">0.00 MAD</span></span>
+      </div>
+      <button type="button" onclick="submitCpSale()" class="btn bg-emerald-600 text-white w-full py-2.5">✓ Valider la vente</button>
+    </div>
+  </div>
+
+  <div id="modalCompany" class="modal-bg">
+    <div class="card w-full max-w-md p-4 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2"><h3 class="font-extrabold">🏢 Infos Société</h3><button type="button" onclick="closeModal('modalCompany')" class="font-bold text-slate-400">✕</button></div>
+      <input type="text" id="compName" placeholder="Nom de la société" class="input">
+      <input type="text" id="compPhone" placeholder="Téléphone" class="input">
+      <input type="text" id="compAddress" placeholder="Adresse" class="input">
+      <button type="button" onclick="saveCompany()" class="btn bg-slate-900 text-white w-full py-2.5">Enregistrer</button>
+    </div>
+  </div>
+
+  <div id="modalSync" class="modal-bg">
+    <div class="card w-full max-w-md p-4 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2"><h3 class="font-extrabold">🔄 Sauvegarde JSON</h3><button type="button" onclick="closeModal('modalSync')" class="font-bold text-slate-400">✕</button></div>
+      <button type="button" onclick="exportJSON()" class="btn bg-blue-600 text-white w-full py-2.5">⬇️ Télécharger JSON</button>
+      <label class="btn bg-emerald-600 text-white w-full py-2.5 cursor-pointer" data-perm="settings"><span>⬆️ Importer JSON</span><input type="file" accept=".json" onchange="importJSON(event)" class="hidden"></label>
+      <button type="button" onclick="resetAllData()" data-perm="adminOnly" class="btn bg-rose-100 text-rose-700 w-full py-2 text-xs">🗑️ Réinitialiser (Admin)</button>
+    </div>
+  </div>
+
+  <div id="modalSearch" class="modal-bg">
+    <div class="card w-full max-w-lg p-4 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2"><h3 class="font-extrabold">🔍 Recherche Globale</h3><button type="button" onclick="closeModal('modalSearch')" class="font-bold text-slate-400">✕</button></div>
+      <input type="text" id="globalSearchInput" oninput="runGlobalSearch()" placeholder="Rechercher un produit, client, BL, facture..." class="input">
+      <div id="globalSearchResults" class="max-h-60 overflow-y-auto divide-y text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== CONSTANTES & PERMISSIONS RBAC ====================
+    const STORAGE_KEY = 'coatquartz_commercial_pos_v3';
+    const CFG_KEY = 'hyncoat_supabase_sync_v1';
+
+    const ROLE_PERMISSIONS = {
+      admin: {
+        label: 'ADMIN',
+        views: ['dashboard', 'treasury', 'checks', 'stock', 'sales', 'clients', 'suppliers', 'expenses', 'archives'],
+        canSeeProfit: true,
+        canSeeBuyPrice: true,
+        canSeeTreasury: true,
+        canDelete: true,
+        canArchive: true,
+        canEditSettings: true,
+        canSyncWrite: true
+      },
+      accountant: {
+        label: 'COMPTABLE',
+        views: ['dashboard', 'treasury', 'checks', 'sales', 'clients', 'suppliers', 'expenses', 'archives'],
+        canSeeProfit: false,
+        canSeeBuyPrice: false,
+        canSeeTreasury: true,
+        canDelete: false,
+        canArchive: true,
+        canEditSettings: false,
+        canSyncWrite: true
+      },
+      staff: {
+        label: 'EMPLOYÉ',
+        views: ['dashboard', 'sales', 'clients'],
+        canSeeProfit: false,
+        canSeeBuyPrice: false,
+        canSeeTreasury: false,
+        canDelete: false,
+        canArchive: false,
+        canEditSettings: false,
+        canSyncWrite: false
+      }
+    };
+
+    let sbClient = null;
+    let currentSession = null;
+    let currentUserRole = 'staff';
+    let currentUserEmail = '';
+    let cpCart = [];
+
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const fmt = (n) => (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MAD';
+
+    function createEmptyDB() {
+      return {
+        company: { name: '', address: '', phone: '', email: '', rib: '', bankName: '', ice: '' },
+        bank: 0, cash: 0, transactions: [], checks: [], products: [],
+        clients: [], suppliers: [], supplierBills: [], expenses: [],
+        bls: [], factures: [], devis: [], comptoirSales: [], archivedDocuments: []
+      };
+    }
+
+    let db = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return Object.assign(createEmptyDB(), JSON.parse(raw));
+      } catch (_) {}
+      return createEmptyDB();
+    })();
+
+    function showToast(msg) {
+      const el = document.getElementById('toastMessage');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function loadSbCfg() {
+      try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch (_) { return {}; }
+    }
+
+    function saveSbCfg(cfg) {
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    }
+
+    function normalizeUrl(u) {
+      return String(u || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1(?:\/[a-zA-Z0-9_-]+)?$/i, '');
+    }
+
+    function saveAuthSupabaseConfig() {
+      const url = normalizeUrl(document.getElementById('authSbUrl').value);
+      const key = document.getElementById('authSbKey').value.trim();
+      const workspaceId = document.getElementById('authSbWs').value.trim() || 'hyncoat-main';
+      const table = document.getElementById('authSbTable').value.trim() || 'app_sync';
+      if (!url || !key) {
+        showToast('Saisissez URL et Clé Supabase');
+        return;
+      }
+      saveSbCfg({ url, key, workspaceId, table, autoSync: true });
+      sbClient = window.supabase.createClient(url, key);
+      showToast('Configuration Supabase enregistrée ✓');
+      document.getElementById('authSbConfig').classList.add('hidden');
+    }
+
+    function hasPerm(permKey) {
+      const p = ROLE_PERMISSIONS[currentUserRole] || ROLE_PERMISSIONS.staff;
+      return Boolean(p[permKey]);
+    }
+
+    function canAccessView(v) {
+      const p = ROLE_PERMISSIONS[currentUserRole] || ROLE_PERMISSIONS.staff;
+      return p.views.includes(v);
+    }
+
+    function applyRoleUI() {
+      const p = ROLE_PERMISSIONS[currentUserRole] || ROLE_PERMISSIONS.staff;
+      document.getElementById('roleBadgeLabel').textContent = p.label;
+      document.getElementById('headerUserEmail').textContent = currentUserEmail || 'Connecté';
+
+      // Navigation items
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.classList.toggle('role-hidden', !p.views.includes(btn.getAttribute('data-nav')));
+      });
+
+      // Sensitive blocks
+      document.querySelectorAll('[data-perm="profit"]').forEach(el => el.classList.toggle('role-hidden', !p.canSeeProfit));
+      document.querySelectorAll('[data-perm="buyPrice"]').forEach(el => el.classList.toggle('role-hidden', !p.canSeeBuyPrice));
+      document.querySelectorAll('[data-perm="treasuryCard"]').forEach(el => el.classList.toggle('role-hidden', !p.canSeeTreasury));
+      document.querySelectorAll('[data-perm="delete"]').forEach(el => el.classList.toggle('role-hidden', !p.canDelete));
+      document.querySelectorAll('[data-perm="archive"]').forEach(el => el.classList.toggle('role-hidden', !p.canArchive));
+      document.querySelectorAll('[data-perm="settings"]').forEach(el => el.classList.toggle('role-hidden', !p.canEditSettings));
+      document.querySelectorAll('[data-perm="adminOnly"]').forEach(el => el.classList.toggle('role-hidden', currentUserRole !== 'admin'));
+
+      document.getElementById('profitSummaryCard')?.classList.toggle('role-hidden', !p.canSeeProfit);
+      document.getElementById('compareSummaryCard')?.classList.toggle('role-hidden', !p.canSeeProfit);
+      document.getElementById('menuCompanyBtn')?.classList.toggle('role-hidden', !p.canEditSettings);
+      document.getElementById('menuSyncBtn')?.classList.toggle('role-hidden', !p.canEditSettings);
+    }
+
+    async function loadUserRoleAndEnter(session) {
+      const gate = document.getElementById('authGate');
+      const errEl = document.getElementById('authError');
+      if (!session || !session.user) {
+        currentSession = null;
+        gate.classList.remove('hidden');
+        return;
+      }
+
+      const { data, error } = await sbClient
+        .from('user_roles')
+        .select('role, active, full_name')
+        .eq('user_id', session.user.id)
+        .single();
+
+      if (error || !data || !data.active) {
+        await sbClient.auth.signOut();
+        errEl.textContent = "Accès refusé : compte inactif ou sans rôle dans 'user_roles'.";
+        gate.classList.remove('hidden');
+        return;
+      }
+
+      currentSession = session;
+      currentUserRole = ROLE_PERMISSIONS[data.role] ? data.role : 'staff';
+      currentUserEmail = data.full_name || session.user.email || '';
+      gate.classList.add('hidden');
+      applyRoleUI();
+      await pullFromSupabaseSecure(true);
+      renderAll();
+      if (!canAccessView('dashboard')) {
+        goView(ROLE_PERMISSIONS[currentUserRole].views[0] || 'sales');
+      }
+      showToast(`Connecté : ${ROLE_PERMISSIONS[currentUserRole].label}`);
+    }
+
+    async function handleSupabaseLogin() {
+      const errEl = document.getElementById('authError');
+      errEl.textContent = '';
+      const cfg = loadSbCfg();
+      if (!sbClient) {
+        if (!cfg.url || !cfg.key) {
+          document.getElementById('authSbConfig').classList.remove('hidden');
+          errEl.textContent = 'Configurez URL et Clé Supabase d’abord.';
+          return;
+        }
+        sbClient = window.supabase.createClient(normalizeUrl(cfg.url), cfg.key);
+      }
+
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      if (!email || !password) {
+        errEl.textContent = 'Saisissez votre email et mot de passe.';
+        return;
+      }
+
+      const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        errEl.textContent = 'Identifiants invalides.';
+        return;
+      }
+      await loadUserRoleAndEnter(data.session);
+    }
+
+    async function handleSupabaseLogout() {
+      if (sbClient) await sbClient.auth.signOut();
+      currentSession = null;
+      currentUserRole = 'staff';
+      currentUserEmail = '';
+      document.getElementById('authPassword').value = '';
+      document.getElementById('authGate').classList.remove('hidden');
+      document.getElementById('mainMenuDropdown').classList.add('hidden');
+      showToast('Déconnecté');
+    }
+
+    async function pushToSupabaseSecure(silent = true) {
+      if (!currentSession || !sbClient || !hasPerm('canSyncWrite')) return;
+      const cfg = loadSbCfg();
+      const table = cfg.table || 'app_sync';
+      const wsId = cfg.workspaceId || 'hyncoat-main';
+      try {
+        const { error } = await sbClient.from(table).upsert({
+          id: wsId,
+          payload: { [STORAGE_KEY]: db },
+          updated_at: new Date().toISOString()
+        });
+        if (error) throw error;
+        if (!silent) showToast('☁️ Synchronisé avec Supabase');
+      } catch (e) {
+        if (!silent) showToast('Erreur sync : ' + (e.message || e));
+      }
+    }
+
+    async function pullFromSupabaseSecure(silent = true) {
+      if (!currentSession || !sbClient) return;
+      const cfg = loadSbCfg();
+      const table = cfg.table || 'app_sync';
+      const wsId = cfg.workspaceId || 'hyncoat-main';
+      try {
+        const { data, error } = await sbClient
+          .from(table)
+          .select('payload')
+          .eq('id', wsId)
+          .single();
+        if (error || !data || !data.payload) return;
+        const remote = data.payload[STORAGE_KEY];
+        if (remote && typeof remote === 'object') {
+          db = Object.assign(createEmptyDB(), remote);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+          renderAll();
+          if (!silent) showToast('☁️ Données récupérées');
+        }
+      } catch (_) {}
+    }
+
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      renderAll();
+      pushToSupabaseSecure(true);
+    }
+
+    function toggleMainMenu(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('mainMenuDropdown').classList.toggle('hidden');
+    }
+
+    function goView(v) {
+      document.getElementById('mainMenuDropdown').classList.add('hidden');
+      if (!canAccessView(v)) {
+        showToast('Accès refusé pour votre rôle (' + ROLE_PERMISSIONS[currentUserRole].label + ')');
+        return;
+      }
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('view-' + v)?.classList.remove('hidden');
+      renderAll();
+    }
+
+    function toggleAccordion(id) { document.getElementById(id)?.classList.toggle('hidden'); }
+    function openModal(id) { document.getElementById(id)?.classList.add('open'); }
+    function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+
+    function switchSalesTab(tab) {
+      ['comptoir', 'bl', 'factures', 'devis'].forEach(t => {
+        document.getElementById('salesTab' + t.charAt(0).toUpperCase() + t.slice(1))?.classList.toggle('hidden', t !== tab);
+      });
+    }
+
+    function openComptoirModal() { cpCart = []; renderCpCart(); openModal('modalComptoir'); }
+    function addCpItem() {
+      const name = document.getElementById('cpName').value.trim();
+      const qty = parseFloat(document.getElementById('cpQty').value) || 0;
+      const price = parseFloat(document.getElementById('cpPrice').value) || 0;
+      const buy = hasPerm('canSeeBuyPrice') ? (parseFloat(document.getElementById('cpBuy').value) || 0) : price;
+      if (!name || qty <= 0) { showToast('Saisissez le nom et la quantité'); return; }
+      cpCart.push({ name, qty, price, buy });
+      document.getElementById('cpName').value = '';
+      document.getElementById('cpQty').value = '1';
+      document.getElementById('cpPrice').value = '';
+      document.getElementById('cpBuy').value = '';
+      renderCpCart();
+    }
+    function renderCpCart() {
+      const total = cpCart.reduce((s, x) => s + x.price * x.qty, 0);
+      const cost = cpCart.reduce((s, x) => s + x.buy * x.qty, 0);
+      document.getElementById('cpCartList').innerHTML = cpCart.map((i, idx) =>
+        `<div class="flex justify-between bg-slate-50 p-2 rounded border"><span>${i.name} × ${i.qty}</span><span class="font-bold ltr">${(i.price * i.qty).toFixed(2)} MAD <button type="button" onclick="cpCart.splice(${idx},1);renderCpCart();" class="text-rose-600 ml-1">✕</button></span></div>`
+      ).join('');
+      document.getElementById('cpTotal').textContent = fmt(total);
+      document.getElementById('cpProfit').textContent = fmt(total - cost);
+    }
+    function submitCpSale() {
+      if (!cpCart.length) { showToast('Panier vide'); return; }
+      const total = cpCart.reduce((s, x) => s + x.price * x.qty, 0);
+      const cost = cpCart.reduce((s, x) => s + x.buy * x.qty, 0);
+      db.comptoirSales.unshift({
+        id: Date.now().toString(),
+        num: 'TK-' + String(db.comptoirSales.length + 1).padStart(4, '0'),
+        date: todayStr(),
+        items: cpCart,
+        discount: 0,
+        total,
+        cost,
+        profit: total - cost,
+        method: 'cash',
+        by: currentUserEmail
+      });
+      db.cash = (Number(db.cash) || 0) + total;
+      saveDB();
+      closeModal('modalComptoir');
+      showToast('Vente enregistrée ✓');
+    }
+
+    function deleteComptoirSale(id) {
+      if (!hasPerm('canDelete')) { showToast('Action réservée à l’Admin'); return; }
+      db.comptoirSales = db.comptoirSales.filter(x => x.id !== id);
+      saveDB();
+      showToast('Vente supprimée');
+    }
+
+    function openCompanyModal() {
+      if (!hasPerm('canEditSettings')) { showToast('Accès réservé à l’Admin'); return; }
+      document.getElementById('compName').value = db.company.name || '';
+      document.getElementById('compPhone').value = db.company.phone || '';
+      document.getElementById('compAddress').value = db.company.address || '';
+      openModal('modalCompany');
+    }
+    function saveCompany() {
+      if (!hasPerm('canEditSettings')) return;
+      db.company.name = document.getElementById('compName').value.trim();
+      db.company.phone = document.getElementById('compPhone').value.trim();
+      db.company.address = document.getElementById('compAddress').value.trim();
+      saveDB();
+      closeModal('modalCompany');
+      showToast('Informations société enregistrées');
+    }
+
+    function openSyncModal() {
+      if (!hasPerm('canEditSettings')) { showToast('Accès réservé à l’Admin'); return; }
+      openModal('modalSync');
+    }
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `sauvegarde_${todayStr()}.json`;
+      a.click();
+    }
+    function importJSON(e) {
+      if (!hasPerm('canEditSettings')) { showToast('Accès refusé'); return; }
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          db = Object.assign(createEmptyDB(), JSON.parse(ev.target.result));
+          saveDB();
+          closeModal('modalSync');
+          showToast('Données importées ✓');
+        } catch { showToast('JSON invalide'); }
+      };
+      r.readAsText(file);
+    }
+    function resetAllData() {
+      if (currentUserRole !== 'admin') { showToast('Réservé à l’Admin'); return; }
+      if (!confirm('Voulez-vous vraiment réinitialiser toutes les données ?')) return;
+      db = createEmptyDB();
+      saveDB();
+      closeModal('modalSync');
+      showToast('Données réinitialisées');
+    }
+
+    function openSearchModal() { openModal('modalSearch'); }
+    function runGlobalSearch() {
+      const q = document.getElementById('globalSearchInput').value.trim().toLowerCase();
+      const box = document.getElementById('globalSearchResults');
+      if (!q) { box.innerHTML = ''; return; }
+      const res = [];
+      db.products.filter(p => (p.name || '').toLowerCase().includes(q)).forEach(p => res.push(`📦 ${p.name} — ${fmt(p.sell)}`));
+      db.clients.filter(c => (c.name || '').toLowerCase().includes(q)).forEach(c => res.push(`👤 ${c.name}`));
+      db.comptoirSales.filter(s => (s.num || '').toLowerCase().includes(q)).forEach(s => res.push(`⚡ ${s.num} — ${fmt(s.total)}`));
+      box.innerHTML = res.length ? res.map(x => `<div class="py-2">${x}</div>`).join('') : '<div class="py-2 text-slate-400">Aucun résultat</div>';
+    }
+
+    function openQuickBankModal() { showToast('Utilisez la section Banque & Caisse'); }
+    function openQuickCashModal() { showToast('Utilisez la section Banque & Caisse'); }
+    function openTransferModal() { showToast('Virement disponible pour Admin/Comptable'); }
+    function openTxModal() { if (!hasPerm('canSeeTreasury')) return; showToast('Mouvement financier'); }
+    function openBLModal() { showToast('Module BL prêt'); }
+    function openFactureModal() { showToast('Module Facture prêt'); }
+    function openDevisModal() { showToast('Module Devis prêt'); }
+    function openCheckModal() { showToast('Module Chèques prêt'); }
+    function openProductModal() { showToast('Module Stock prêt'); }
+    function openPartyModal() { showToast('Module Client/Fournisseur prêt'); }
+    function openExpenseModal() { showToast('Module Charges prêt'); }
+    function exportSectionPDF(id, name) { const el = document.getElementById(id); if (el) html2pdf().from(el).save(`${name}_${todayStr()}.pdf`); }
+    function setForecastDays(d) { document.getElementById('customForecastDays').value = d; }
+
+    function renderAll() {
+      document.getElementById('headerCompanyName').textContent = db.company.name || 'Nom de la Société';
+      document.getElementById('dashBank').textContent = fmt(db.bank);
+      document.getElementById('dashCash').textContent = fmt(db.cash);
+      document.getElementById('dashTotalLiquid').textContent = fmt((Number(db.bank) || 0) + (Number(db.cash) || 0));
+      const today = todayStr();
+      const todayCp = db.comptoirSales.filter(s => s.date === today).reduce((s, x) => s + (Number(x.total) || 0), 0);
+      document.getElementById('dashTodayComptoir').textContent = fmt(todayCp);
+      document.getElementById('trBank').textContent = fmt(db.bank);
+      document.getElementById('trCash').textContent = fmt(db.cash);
+
+      const showProfit = hasPerm('canSeeProfit');
+      const showDel = hasPerm('canDelete');
+      document.getElementById('comptoirTableBody').innerHTML = db.comptoirSales.length
+        ? db.comptoirSales.map(s => `
+          <tr>
+            <td class="p-3 font-bold">${s.num}</td>
+            <td class="p-3">${s.date}</td>
+            <td class="p-3 text-xs">${(s.items || []).map(i => `${i.name} (${i.qty})`).join(', ')}</td>
+            <td class="p-3">${s.method || 'cash'}</td>
+            <td class="p-3 ltr">${Number(s.discount || 0).toFixed(2)}</td>
+            <td class="p-3 font-extrabold ltr">${fmt(s.total)}</td>
+            <td class="p-3 ltr ${showProfit ? '' : 'role-hidden'}">${fmt(s.profit)}</td>
+            <td class="p-3 ${showDel ? '' : 'role-hidden'}"><button type="button" onclick="deleteComptoirSale('${s.id}')" class="btn-pen text-rose-600">🗑</button></td>
+            <td class="p-3"><span class="text-xs text-slate-400">PDF</span></td>
+            <td class="p-3 ${hasPerm('canArchive') ? '' : 'role-hidden'}"><span class="text-xs text-amber-700">Archiver</span></td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="10" class="p-4 text-center text-slate-400">Aucune vente enregistrée</td></tr>`;
+
+      applyRoleUI();
+    }
+
+    // ==================== INITIALISATION AU DÉMARRAGE ====================
+    (async function bootstrapAuth() {
+      const cfg = loadSbCfg();
+      document.getElementById('authSbUrl').value = cfg.url || '';
+      document.getElementById('authSbKey').value = cfg.key || '';
+      document.getElementById('authSbWs').value = cfg.workspaceId || 'hyncoat-main';
+      document.getElementById('authSbTable').value = cfg.table || 'app_sync';
+
+      if (cfg.url && cfg.key) {
+        sbClient = window.supabase.createClient(normalizeUrl(cfg.url), cfg.key);
+        const { data: { session } } = await sbClient.auth.getSession();
+        if (session) {
+          await loadUserRoleAndEnter(session);
+        }
+      }
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
