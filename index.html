@@ -6222,12 +6222,12 @@
     if (overlay) overlay.style.display = visible ? 'flex' : 'none';
   }
 
-  function requestHeaders(token = SUPABASE_KEY, prefer = '') {
+  function requestHeaders(token = '', prefer = '') {
     const headers = {
       apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json'
     };
+    if (token) headers.Authorization = `Bearer ${token}`;
     if (prefer) headers.Prefer = prefer;
     return headers;
   }
